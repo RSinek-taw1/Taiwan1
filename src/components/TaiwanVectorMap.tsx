@@ -63,7 +63,7 @@ export function TaiwanVectorMap({
   onRequestLocation,
 }: TaiwanVectorMapProps) {
   return (
-    <div className="p-4 rounded-3xl bg-white border-2 border-stone-900 shadow-sm space-y-3">
+    <div className="p-4 rounded-3xl bg-white border-2 border-stone-200 shadow-xs space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-black text-stone-900 flex items-center gap-1.5">
@@ -156,8 +156,8 @@ export function TaiwanVectorMap({
                   width="42"
                   height="24"
                   rx="12"
-                  fill="#1c1917"
-                  opacity={isSelected ? 0.9 : 0.25}
+                  fill="#78716c"
+                  opacity={isSelected ? 0.5 : 0.18}
                 />
                 <rect
                   x={node.x - 21}
@@ -166,7 +166,7 @@ export function TaiwanVectorMap({
                   height="24"
                   rx="12"
                   fill={isSelected ? "#f97316" : "#ffffff"}
-                  stroke={isSelected ? "#1c1917" : count > 0 ? "#f97316" : "#a8a29e"}
+                  stroke={isSelected ? "#c2410c" : count > 0 ? "#f97316" : "#d6d3d1"}
                   strokeWidth={isSelected ? 2 : 1.5}
                 />
                 <text

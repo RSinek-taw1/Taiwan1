@@ -334,7 +334,9 @@ export default function SquadDetailPage() {
             </p>
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="btn-3d w-full py-3.5 rounded-2xl bg-stone-900 text-white font-black text-sm"
+              className={`btn-3d w-full py-3.5 rounded-2xl text-white font-black text-sm ${
+                lockedPost.isOnline ? "bg-violet-600" : "bg-orange-500"
+              }`}
             >
               登入後看內容、自由報名+1、追蹤主揪
             </button>

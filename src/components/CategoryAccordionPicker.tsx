@@ -76,7 +76,7 @@ export function CategoryAccordionPicker({
         </div>
         <span
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black shrink-0 ${
-            selected ? "bg-white text-stone-900" : "bg-stone-900 text-white"
+            selected ? "bg-white text-stone-800" : "bg-stone-100 text-stone-700 border border-stone-300"
           }`}
         >
           {open ? (
@@ -93,7 +93,7 @@ export function CategoryAccordionPicker({
 
       {/* Expandable Panel: STEP 1 Choose Offline (Orange) vs Online (Violet) FIRST */}
       {open && (
-        <div className="p-4 rounded-3xl bg-white border-2 border-stone-900 shadow-xl space-y-4">
+        <div className="p-4 rounded-3xl bg-white border-2 border-stone-300 shadow-lg space-y-4">
           <div className="space-y-2">
             <div className="text-xs font-black text-stone-900 text-center">
               👇 第一步：請先選擇「線下實體（橘）」或「線上組隊（紫）」
@@ -252,8 +252,8 @@ export function CategoryAccordionPicker({
               }}
               className={`btn-3d-sm w-full py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 ${
                 value === "all" && activeTab === null
-                  ? "bg-stone-900 text-white"
-                  : "bg-white text-stone-900"
+                  ? "bg-stone-200 text-stone-800"
+                  : "bg-white text-stone-700"
               }`}
             >
               {value === "all" && activeTab === null && <Check className="w-3.5 h-3.5" />}

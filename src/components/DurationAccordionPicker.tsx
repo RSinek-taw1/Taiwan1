@@ -54,7 +54,7 @@ export function DurationAccordionPicker({
         </div>
         <span
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black shrink-0 ${
-            selected ? "bg-white text-stone-900" : "bg-stone-900 text-white"
+            selected ? "bg-white text-stone-800" : "bg-stone-100 text-stone-700 border border-stone-300"
           }`}
         >
           {open ? (
@@ -78,7 +78,7 @@ export function DurationAccordionPicker({
               setOpen(false);
             }}
             className={`btn-3d-sm w-full py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 ${
-              value === "all" ? "bg-stone-900 text-white" : "bg-white text-stone-900"
+              value === "all" ? "bg-stone-200 text-stone-800" : "bg-white text-stone-700"
             }`}
           >
             {value === "all" && <Check className="w-3.5 h-3.5" />}
