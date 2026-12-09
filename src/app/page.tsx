@@ -148,6 +148,7 @@ export default function HomePage() {
   const [wizardOpen, setWizardOpen] = useState(false);
 
   const feedRef = useRef<HTMLElement | null>(null);
+  const mapRef = useRef<HTMLElement | null>(null);
 
   const hasActiveFilters =
     mode !== "all" ||
@@ -358,6 +359,9 @@ export default function HomePage() {
                 setMode("offline");
                 setShowMap(true);
                 if (city === "線上") setCity("all");
+                setTimeout(() => {
+                  mapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 150);
               }
             }}
             className={`btn-3d py-5 px-3 rounded-3xl bg-orange-500 hover:bg-orange-600 text-white flex flex-col items-center justify-center text-center gap-2 ${
@@ -417,28 +421,9 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* Active Mode Banner for Offline (Orange) or Online (Violet) */}
-      {(mode === "offline" || mode === "online") && (
+      {/* Active Mode Banner for Online (Violet) only; offline jumps straight to the map */}
+      {mode === "online" && (
         <section className="px-4 mt-4">
-          {mode === "offline" && (
-            <div className="p-3.5 rounded-2xl bg-orange-500 text-white border-2 border-orange-600 shadow-sm flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <MapPin className="w-5 h-5 shrink-0" />
-                <div className="text-xs leading-snug">
-                  <div className="font-black">📍 目前模式：線下實體活動區（橘色）</div>
-                  <div className="text-[11px] text-orange-100">點選台灣地圖縣市或抓「離我最近」快速找團</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMode("all")}
-                className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-800 text-[11px] font-black shrink-0"
-              >
-                看全部
-              </button>
-            </div>
-          )}
-
           {mode === "online" && (
             <div className="p-3.5 rounded-2xl bg-violet-600 text-white border-2 border-violet-700 shadow-sm flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -466,7 +451,7 @@ export default function HomePage() {
       <SectionDivider />
 
       {/* Interactive Taiwan Vector Map Toggle & Canvas */}
-      <section className="px-4 space-y-3">
+      <section ref={mapRef} className="px-4 space-y-3 scroll-mt-20">
         <button
           onClick={() => setShowMap((v) => !v)}
           className={`btn-3d w-full py-3 px-4 rounded-2xl text-sm font-black flex items-center justify-center gap-2 ${
