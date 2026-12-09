@@ -36,6 +36,7 @@ import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { SquadWizardModal, type WizardFilterResult } from "@/components/SquadWizardModal";
 import { ReactionBar } from "@/components/ReactionBar";
 import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
+import { SectionDivider } from "@/components/SectionDivider";
 
 interface GuestPost {
   id: string;
@@ -433,7 +434,13 @@ export default function HomePage() {
 
       {/* Quick Join Strip (Nearest + Starting Soon) */}
       {quickJoin.length > 0 && !onlyBookmarked && (
-        <section className="mt-5">
+        <>
+          <SectionDivider
+            above="精靈與線上/線下切換"
+            below="⚡ 快速加團區"
+            accent={mode === "online" ? "violet" : mode === "offline" ? "orange" : "neutral"}
+          />
+          <section>
           <div className="px-4 flex items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-xl bg-white text-stone-900 flex items-center justify-center border-2 border-stone-900">
@@ -532,11 +539,18 @@ export default function HomePage() {
               );
             })}
           </div>
-        </section>
+          </section>
+        </>
       )}
 
+      <SectionDivider
+        above={quickJoin.length > 0 && !onlyBookmarked ? "快速加團區" : "精靈與線上/線下切換"}
+        below="🗺️ 台灣地圖與收藏區"
+        accent={mode === "online" ? "violet" : mode === "offline" ? "orange" : "neutral"}
+      />
+
       {/* Interactive Taiwan Vector Map Toggle & Quick Action Buttons */}
-      <section className="px-4 mt-4 space-y-2.5">
+      <section className="px-4 space-y-3">
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setShowMap((v) => !v)}
@@ -597,8 +611,14 @@ export default function HomePage() {
         )}
       </section>
 
+      <SectionDivider
+        above="台灣地圖與收藏區"
+        below="🔍 關鍵字・類別・時長篩選區"
+        accent={mode === "online" ? "violet" : mode === "offline" ? "orange" : "neutral"}
+      />
+
       {/* Search, Expandable Categories, Duration, Sort, and Clear All Button */}
-      <section ref={feedRef} className="px-4 mt-4 space-y-3">
+      <section ref={feedRef} className="px-4 space-y-3.5">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-stone-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -718,8 +738,14 @@ export default function HomePage() {
         </div>
       )}
 
+      <SectionDivider
+        above="條件篩選與排序區"
+        below={`📋 揪團活動列表（${loading ? "載入中" : `共 ${posts.length} 團`}）`}
+        accent={mode === "online" ? "violet" : mode === "offline" ? "orange" : "neutral"}
+      />
+
       {/* Feed List */}
-      <section className="px-4 mt-4 space-y-3.5 pb-20">
+      <section className="px-4 space-y-4 pb-20">
         {loading ? (
           Array.from({ length: 4 }).map((_, idx) => (
             <div
