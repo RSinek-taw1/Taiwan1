@@ -137,8 +137,10 @@ export function CategoryAccordionPicker({
           {/* Step 2: Offline Categories (Orange Theme) */}
           {activeTab === "offline" && (
             <div className="p-3.5 rounded-2xl bg-orange-50/70 border-2 border-orange-500 space-y-3.5">
-              <div className="text-xs font-black text-orange-950 flex items-center justify-between">
-                <span>📍 第二步：選擇線下實體活動類別</span>
+              <div className="space-y-2">
+                <div className="text-xs font-black text-orange-950">
+                  📍 第二步：選擇線下實體活動類別
+                </div>
                 {allowAll && (
                   <button
                     type="button"
@@ -147,9 +149,9 @@ export function CategoryAccordionPicker({
                       onModeChange?.("offline");
                       setOpen(false);
                     }}
-                    className="btn-3d-sm px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[11px] font-black"
+                    className="btn-3d w-full py-3 px-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-black text-center"
                   >
-                    看全部線下
+                    📍 看全部線下活動-不分類
                   </button>
                 )}
               </div>
@@ -193,8 +195,10 @@ export function CategoryAccordionPicker({
           {/* Step 2: Online Categories (Violet Theme) */}
           {activeTab === "online" && onlineGroup && (
             <div className="p-3.5 rounded-2xl bg-violet-50/70 border-2 border-violet-600 space-y-3">
-              <div className="text-xs font-black text-violet-950 flex items-center justify-between">
-                <span>🌐 第二步：選擇線上組隊類別</span>
+              <div className="space-y-2">
+                <div className="text-xs font-black text-violet-950">
+                  🌐 第二步：選擇線上組隊類別
+                </div>
                 {allowAll && (
                   <button
                     type="button"
@@ -203,9 +207,9 @@ export function CategoryAccordionPicker({
                       onModeChange?.("online");
                       setOpen(false);
                     }}
-                    className="btn-3d-sm px-2.5 py-1 rounded-lg bg-violet-600 text-white text-[11px] font-black"
+                    className="btn-3d w-full py-3 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-black text-center"
                   >
-                    看全部線上
+                    🌐 看全部線上活動-不分類
                   </button>
                 )}
               </div>
