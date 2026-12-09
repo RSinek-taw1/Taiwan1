@@ -13,8 +13,6 @@ import {
   MessageCircle,
   ChevronRight,
   LogIn,
-  Navigation,
-  Zap,
   Map as MapIcon,
   CalendarClock,
   Timer,
@@ -125,7 +123,6 @@ function formatTaiwanTime(iso: string) {
 export default function HomePage() {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [posts, setPosts] = useState<FeedPost[]>([]);
-  const [quickJoin, setQuickJoin] = useState<FeedPost[]>([]);
   const [cityCounts, setCityCounts] = useState<Record<string, number>>({});
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -209,7 +206,6 @@ export default function HomePage() {
       const data = await res.json();
       setAuthenticated(Boolean(data.authenticated));
       setCityCounts(data.cityCounts || {});
-      setQuickJoin(Array.isArray(data.quickJoin) ? data.quickJoin : []);
       setPosts(Array.isArray(data.posts) ? data.posts : []);
     } catch {
       setPosts([]);
@@ -363,7 +359,7 @@ export default function HomePage() {
             }`}
           >
             <MapPin className="w-4 h-4 shrink-0" />
-            <span>線下實體活動快速加團</span>
+            <span>線下實體活動</span>
           </button>
           <button
             onClick={() => {
@@ -383,7 +379,7 @@ export default function HomePage() {
             }`}
           >
             <Globe className="w-4 h-4 shrink-0" />
-            <span>線上Online組隊快速加團</span>
+            <span>線上Online組隊</span>
           </button>
         </div>
 
@@ -430,122 +426,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Quick Join Strip (Nearest + Starting Soon) */}
-      {quickJoin.length > 0 && !onlyBookmarked && (
-        <>
-          <SectionDivider
-            above="精靈與線上/線下切換"
-            below="⚡ 快速加團區"
-            accent={mode === "online" ? "violet" : mode === "offline" ? "orange" : "neutral"}
-          />
-          <section>
-          <div className="px-4 flex items-center justify-between gap-2 mb-2.5">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-white text-stone-900 flex items-center justify-center border-2 border-stone-900">
-                <Zap className="w-4 h-4 fill-orange-500 text-orange-500" />
-              </div>
-              <div>
-                <h2 className="text-sm font-black text-stone-900 leading-none">
-                  快速加團 · 馬上出發
-                </h2>
-                <p className="text-[11px] text-stone-500 mt-0.5 font-medium">
-                  {coords ? "已依離你最近 ＋ 即將開始排序" : "活動快開始囉，抓定位找離你最近的"}
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => requestLocation(true)}
-              disabled={locating}
-              className="btn-3d-sm px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 bg-orange-500 text-white"
-            >
-              <Navigation className="w-3.5 h-3.5" />
-              {locating ? "定位中..." : coords ? "已定位附近" : "離我最近"}
-            </button>
-          </div>
-
-          {gpsError && (
-            <p className="px-4 text-xs text-rose-700 font-bold mb-1.5">{gpsError}</p>
-          )}
-
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-1">
-            {quickJoin.map((item) => {
-              const cat = getCategoryDisplay(item.category, item.customCategory);
-              const isOnline = item.isOnline;
-
-              const cardInner = (
-                <div
-                  className={`w-60 shrink-0 p-3.5 rounded-2xl border-2 bg-white shadow-sm transition-all active:scale-[0.98] ${
-                    isOnline ? "border-violet-600" : "border-orange-500"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1 mb-1.5">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black text-white ${
-                        isOnline ? "bg-violet-600" : "bg-orange-500"
-                      }`}
-                    >
-                      {isOnline ? "🌐 線上" : `📍 ${item.city}`}
-                    </span>
-                    {!item.locked && item.distanceKm !== null ? (
-                      <span className="text-[10px] font-black text-orange-700 bg-orange-50 border border-orange-300 px-1.5 py-0.5 rounded-md">
-                        約 {item.distanceKm} km
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-bold text-stone-600">
-                        {cat.emoji} {cat.label}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-xs font-black text-stone-900 line-clamp-2 leading-snug min-h-[32px]">
-                    {item.title}
-                  </div>
-
-                  {item.locked ? (
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-orange-700 font-black">
-                      <span className="flex items-center gap-1">
-                        <Lock className="w-3 h-3" /> 登入看時間地點
-                      </span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </div>
-                  ) : (
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-stone-700">
-                      <span className="font-black text-orange-700">
-                        {formatTaiwanTime(item.startTime)}
-                      </span>
-                      <span className="font-black text-stone-900">
-                        {item.memberCount}/{item.maxMembers} 人
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-
-              return item.locked ? (
-                <button
-                  key={item.id}
-                  onClick={() => setLoginModalOpen(true)}
-                  className="text-left"
-                >
-                  {cardInner}
-                </button>
-              ) : (
-                <Link key={item.id} href={`/squad/${item.id}`}>
-                  {cardInner}
-                </Link>
-              );
-            })}
-          </div>
-          </section>
-        </>
-      )}
-
-      <SectionDivider
-        above={quickJoin.length > 0 && !onlyBookmarked ? "快速加團區" : "精靈與線上/線下切換"}
-        below="🗺️ 台灣地圖與收藏區"
-        accent={mode === "online" ? "violet" : mode === "offline" ? "orange" : "neutral"}
-      />
+      <SectionDivider />
 
       {/* Interactive Taiwan Vector Map Toggle & Quick Action Buttons */}
       <section className="px-4 space-y-3">
