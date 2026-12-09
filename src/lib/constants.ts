@@ -109,6 +109,8 @@ export const CATEGORY_GROUPS: CategoryGroup[] = [
       { id: "novelty", label: "新奇", emoji: "🤩", group: "lifestyle", badgeClass: OFFLINE_BADGE },
       { id: "chill", label: "放空", emoji: "☁️", group: "lifestyle", badgeClass: OFFLINE_BADGE },
       { id: "reading", label: "閱讀", emoji: "📚", group: "lifestyle", badgeClass: OFFLINE_BADGE },
+      { id: "movie", label: "電影", emoji: "🎬", group: "lifestyle", badgeClass: OFFLINE_BADGE },
+      { id: "karaoke", label: "K歌", emoji: "🎤", group: "lifestyle", badgeClass: OFFLINE_BADGE },
       { id: "offline_other", label: "線下其它", emoji: "✨", group: "lifestyle", badgeClass: OFFLINE_BADGE },
     ],
   },

@@ -505,7 +505,7 @@ export default function HomePage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋羽球、升旗、咖啡、甜點、逛展..."
+              placeholder="搜尋活動關鍵字　例如：咖啡、羽球、逛展、電影"
               className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white border-2 border-stone-300 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-orange-400"
             />
           </div>
