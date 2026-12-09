@@ -179,6 +179,18 @@ function CreateSquadForm() {
         </div>
       </header>
 
+      {/* Dynamic Theme Header Indicator: Orange for Offline, Violet for Online */}
+      <div
+        className={`mx-4 mt-3 px-4 py-2.5 rounded-2xl border-2 border-stone-900 text-white text-xs font-black flex items-center justify-center gap-2 ${
+          isOnline ? "bg-violet-600" : "bg-orange-500"
+        }`}
+      >
+        {isOnline ? <Globe className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+        <span>
+          {isOnline ? "目前正在發起：🌐 線上組隊活動（紫色區）" : "目前正在發起：📍 線下實體活動（橘色區）"}
+        </span>
+      </div>
+
       <form onSubmit={handleSubmit} className="p-4 space-y-5">
         {error && (
           <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
@@ -256,7 +268,11 @@ function CreateSquadForm() {
             }}
           />
           {(category === "offline_other" || category === "online_other") && (
-            <div className="p-3.5 rounded-2xl bg-amber-50 border-2 border-stone-900 space-y-1.5">
+            <div
+              className={`p-3.5 rounded-2xl border-2 border-stone-900 space-y-1.5 ${
+                category === "online_other" ? "bg-violet-50" : "bg-orange-50"
+              }`}
+            >
               <label className="text-xs font-black text-stone-900">
                 {category === "online_other"
                   ? "🌐 請自訂「線上其它」的活動類別 *"
@@ -492,10 +508,16 @@ function CreateSquadForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-3d-lg w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 hover:brightness-105 text-white font-black text-base flex items-center justify-center gap-2 disabled:opacity-60"
+          className={`btn-3d-lg w-full py-4 rounded-2xl text-white font-black text-base flex items-center justify-center gap-2 disabled:opacity-60 ${
+            isOnline ? "bg-violet-600 hover:bg-violet-700" : "bg-orange-500 hover:bg-orange-600"
+          }`}
         >
           <Send className="w-4 h-4" />
-          {submitting ? "發佈中..." : "立即發佈揪團 +1"}
+          {submitting
+            ? "發佈中..."
+            : isOnline
+            ? "立即發佈線上揪團 +1"
+            : "立即發佈線下揪團 +1"}
         </button>
       </form>
     </main>

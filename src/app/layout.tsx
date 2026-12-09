@@ -45,9 +45,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-Hant-TW">
-      <body className={`${notoSansTC.className} antialiased min-h-screen bg-[#faf8f5]`}>
+      <body className={`${notoSansTC.className} antialiased min-h-screen bg-stone-50`}>
         <PwaRegister />
-        <div className="mx-auto min-h-screen max-w-lg bg-[#faf8f5] shadow-[0_0_40px_rgba(0,0,0,0.04)] relative pb-24">
+        <div className="mx-auto min-h-screen max-w-lg bg-white shadow-[0_0_40px_rgba(0,0,0,0.05)] relative pb-24">
           {children}
           <BottomNav />
         </div>

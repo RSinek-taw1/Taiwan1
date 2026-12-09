@@ -270,7 +270,7 @@ export default function HomePage() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-600 text-white font-black text-xs tracking-tight shadow-sm">
+              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-stone-900 text-white font-black text-xs tracking-tight">
                 Taiwan+1
               </span>
               <h1 className="text-base font-black text-stone-900 tracking-tight">
@@ -312,13 +312,13 @@ export default function HomePage() {
 
       <PwaInstallBanner />
 
-      {/* Warm Mission Banner */}
-      <section className="mx-4 mt-3 p-3.5 rounded-3xl bg-gradient-to-br from-orange-50 via-rose-50/70 to-amber-50 border-2 border-orange-200">
-        <div className="flex items-center gap-1.5 text-orange-700 text-xs font-black">
-          <Sparkles className="w-3.5 h-3.5" />
+      {/* Clean White Mission Banner */}
+      <section className="mx-4 mt-3 p-3.5 rounded-3xl bg-white border-2 border-stone-200">
+        <div className="flex items-center gap-1.5 text-stone-900 text-xs font-black">
+          <Sparkles className="w-3.5 h-3.5 text-orange-500" />
           <span>沒有人應該一個人，一起終結孤單！</span>
         </div>
-        <p className="text-xs text-stone-700 leading-relaxed mt-1 font-medium">
+        <p className="text-xs text-stone-600 leading-relaxed mt-1 font-medium">
           讓全台灣人任何空出的時間，都可以找到志同道合的夥伴——戶外運動、重訓游泳、逛展探店、喝咖啡閱讀，甚至線上打遊戲看直播！
         </p>
       </section>
@@ -388,13 +388,32 @@ export default function HomePage() {
           </button>
         </div>
 
-        {/* Clear Active Mode Banner when viewing Online Squads */}
-        {mode === "online" && (
-          <div className="mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
+        {/* Clear Active Mode Banner for BOTH Offline (Orange) and Online (Violet) */}
+        {mode === "offline" && (
+          <div className="mt-3 p-3.5 rounded-2xl bg-orange-500 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Globe className="w-5 h-5 shrink-0 text-violet-200" />
+              <MapPin className="w-5 h-5 shrink-0" />
               <div className="text-xs leading-snug">
-                <div className="font-black">🌐 目前模式：只看「線上揪團活動」</div>
+                <div className="font-black">📍 目前模式：線下實體活動區（橘色）</div>
+                <div className="text-[11px] text-orange-100">點選台灣地圖縣市或抓「離我最近」快速找團</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMode("all")}
+              className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-900 text-[11px] font-black shrink-0"
+            >
+              看全部
+            </button>
+          </div>
+        )}
+
+        {mode === "online" && (
+          <div className="mt-3 p-3.5 rounded-2xl bg-violet-600 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Globe className="w-5 h-5 shrink-0" />
+              <div className="text-xs leading-snug">
+                <div className="font-black">🌐 目前模式：線上組隊活動區（紫色）</div>
                 <div className="text-[11px] text-violet-100">已自動收起台灣地圖，隨時隨地線上組隊！</div>
               </div>
             </div>
@@ -404,7 +423,7 @@ export default function HomePage() {
                 setMode("all");
                 setShowMap(true);
               }}
-              className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-violet-900 text-[11px] font-black shrink-0"
+              className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-900 text-[11px] font-black shrink-0"
             >
               看全部
             </button>
@@ -417,14 +436,14 @@ export default function HomePage() {
         <section className="mt-5">
           <div className="px-4 flex items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-amber-400 text-stone-900 flex items-center justify-center border border-stone-900 shadow-xs">
-                <Zap className="w-4 h-4 fill-stone-900" />
+              <div className="w-7 h-7 rounded-xl bg-white text-stone-900 flex items-center justify-center border-2 border-stone-900">
+                <Zap className="w-4 h-4 fill-orange-500 text-orange-500" />
               </div>
               <div>
                 <h2 className="text-sm font-black text-stone-900 leading-none">
                   快速加團 · 馬上出發
                 </h2>
-                <p className="text-[11px] text-stone-600 mt-0.5 font-medium">
+                <p className="text-[11px] text-stone-500 mt-0.5 font-medium">
                   {coords ? "已依離你最近 ＋ 即將開始排序" : "活動快開始囉，抓定位找離你最近的"}
                 </p>
               </div>
@@ -433,11 +452,7 @@ export default function HomePage() {
             <button
               onClick={() => requestLocation(true)}
               disabled={locating}
-              className={`btn-3d-sm px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 ${
-                coords
-                  ? "bg-emerald-600 text-white"
-                  : "bg-orange-500 text-white"
-              }`}
+              className="btn-3d-sm px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 bg-orange-500 text-white"
             >
               <Navigation className="w-3.5 h-3.5" />
               {locating ? "定位中..." : coords ? "已定位附近" : "離我最近"}
@@ -455,26 +470,24 @@ export default function HomePage() {
 
               const cardInner = (
                 <div
-                  className={`w-60 shrink-0 p-3.5 rounded-2xl border-2 shadow-sm transition-all active:scale-[0.98] ${
-                    isOnline
-                      ? "bg-violet-50 border-violet-600"
-                      : "bg-orange-50 border-orange-500"
+                  className={`w-60 shrink-0 p-3.5 rounded-2xl border-2 bg-white shadow-sm transition-all active:scale-[0.98] ${
+                    isOnline ? "border-violet-600" : "border-orange-500"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-black text-white ${
-                        isOnline ? "bg-violet-700" : "bg-orange-600"
+                        isOnline ? "bg-violet-600" : "bg-orange-500"
                       }`}
                     >
                       {isOnline ? "🌐 線上" : `📍 ${item.city}`}
                     </span>
                     {!item.locked && item.distanceKm !== null ? (
-                      <span className="text-[10px] font-black text-emerald-800 bg-white border border-emerald-400 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[10px] font-black text-orange-700 bg-orange-50 border border-orange-300 px-1.5 py-0.5 rounded-md">
                         約 {item.distanceKm} km
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-stone-700">
+                      <span className="text-[10px] font-bold text-stone-600">
                         {cat.emoji} {cat.label}
                       </span>
                     )}
@@ -529,14 +542,14 @@ export default function HomePage() {
             onClick={() => setShowMap((v) => !v)}
             className={`btn-3d py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
               showMap
-                ? "bg-sky-600 text-white"
-                : "bg-white text-stone-900 hover:bg-sky-50"
+                ? "bg-orange-500 text-white"
+                : "bg-white text-stone-900 hover:bg-stone-50"
             }`}
           >
             <MapIcon className="w-4 h-4" />
             {showMap ? "收起台灣地圖" : "展開台灣地圖"}
             {city !== "all" && (
-              <span className="px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-white text-stone-900 text-[10px]">
                 {city}
               </span>
             )}
@@ -546,11 +559,11 @@ export default function HomePage() {
             onClick={() => setOnlyBookmarked((v) => !v)}
             className={`btn-3d py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
               onlyBookmarked
-                ? "bg-amber-500 text-white"
-                : "bg-white text-stone-900 hover:bg-amber-50"
+                ? "bg-stone-900 text-white"
+                : "bg-white text-stone-900 hover:bg-stone-50"
             }`}
           >
-            <Bookmark className={`w-4 h-4 ${onlyBookmarked ? "fill-white" : "text-amber-600"}`} />
+            <Bookmark className={`w-4 h-4 ${onlyBookmarked ? "fill-white" : "text-stone-900"}`} />
             我的收藏
           </button>
         </div>
@@ -642,8 +655,10 @@ export default function HomePage() {
               onClick={() => setDuration(d.id as "all" | "short" | "medium" | "long")}
               className={`btn-3d-sm py-2 rounded-xl text-xs font-black ${
                 duration === d.id
-                  ? "bg-orange-500 text-white"
-                  : "bg-white text-stone-900 hover:bg-orange-50"
+                  ? mode === "online"
+                    ? "bg-violet-600 text-white"
+                    : "bg-orange-500 text-white"
+                  : "bg-white text-stone-900 hover:bg-stone-100"
               }`}
             >
               {d.label}
@@ -677,8 +692,8 @@ export default function HomePage() {
             onClick={handleClearAllFilters}
             className={`btn-3d-sm px-3.5 py-2.5 rounded-2xl text-xs font-black flex items-center gap-1.5 shrink-0 ${
               hasActiveFilters
-                ? "bg-rose-600 text-white"
-                : "bg-stone-200 text-stone-900 hover:bg-stone-300"
+                ? "bg-stone-900 text-white"
+                : "bg-white text-stone-900 hover:bg-stone-100"
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -839,19 +854,25 @@ export default function HomePage() {
                   </div>
 
                   {post.isJoined ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-[11px] font-black shrink-0">
                       {post.isHost ? "我是主揪" : "已 +1"}
                     </span>
                   ) : isClosed ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-stone-700 text-white text-[11px] font-black shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[11px] font-black shrink-0">
                       已結團
                     </span>
                   ) : isFull ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-black shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-800 text-[11px] font-black shrink-0">
                       已額滿
                     </span>
                   ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300 text-[11px] font-black shrink-0">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-black shrink-0 border ${
+                        isOnline
+                          ? "bg-violet-50 text-violet-700 border-violet-300"
+                          : "bg-orange-50 text-orange-700 border-orange-300"
+                      }`}
+                    >
                       招募中
                     </span>
                   )}
@@ -866,20 +887,20 @@ export default function HomePage() {
                 </p>
 
                 {/* Two-Stage Timing + Location */}
-                <div className="mt-3 flex flex-col gap-1.5 text-xs text-stone-700 bg-stone-100/90 rounded-2xl p-3 border border-stone-200">
+                <div className="mt-3 flex flex-col gap-1.5 text-xs text-stone-700 bg-white rounded-2xl p-3 border border-stone-200">
                   {post.recruitEndTime && (
-                    <div className="flex items-center gap-2 text-[11px] text-amber-800 font-black">
-                      <CalendarClock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <div className="flex items-center gap-2 text-[11px] text-stone-600 font-bold">
+                      <CalendarClock className={`w-3.5 h-3.5 shrink-0 ${isOnline ? "text-violet-600" : "text-orange-500"}`} />
                       <span>徵求至 {formatTaiwanTime(post.recruitEndTime)} 截止</span>
                     </div>
                   )}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Clock className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+                    <Clock className={`w-3.5 h-3.5 shrink-0 ${isOnline ? "text-violet-600" : "text-orange-500"}`} />
                     <span className="font-black text-stone-900">
                       {formatTaiwanTime(post.startTime)}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-white border border-stone-300 text-[11px] font-black text-stone-800">
-                      <Timer className="w-3 h-3 text-orange-600" />
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-stone-50 border border-stone-300 text-[11px] font-black text-stone-800">
+                      <Timer className={`w-3 h-3 ${isOnline ? "text-violet-600" : "text-orange-500"}`} />
                       {formatDuration(post.durationMinutes)}
                     </span>
                   </div>
@@ -888,12 +909,12 @@ export default function HomePage() {
                       {isOnline ? (
                         <Globe className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                       ) : (
-                        <MapPin className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                       )}
                       <span className="truncate font-bold">{post.locationDetail}</span>
                     </div>
                     {post.distanceKm !== null && (
-                      <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full shrink-0">
+                      <span className="text-[11px] font-black text-orange-700 bg-orange-50 border border-orange-300 px-2 py-0.5 rounded-full shrink-0">
                         距 {post.distanceKm} km
                       </span>
                     )}

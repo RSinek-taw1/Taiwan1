@@ -95,12 +95,12 @@ export function ReactionBar({
         onClick={(e) => toggle(e, "LIKE")}
         className={`${btnBase} ${
           liked
-            ? "bg-rose-600 text-white"
-            : "bg-white text-stone-900 hover:bg-rose-50"
+            ? "bg-stone-900 text-white"
+            : "bg-white text-stone-900 hover:bg-stone-100"
         }`}
         aria-label="按讚"
       >
-        <Heart className={`w-3.5 h-3.5 ${liked ? "fill-white text-white" : "text-rose-600"}`} />
+        <Heart className={`w-3.5 h-3.5 ${liked ? "fill-white text-white" : "text-stone-900"}`} />
         <span>{likeCount}</span>
       </button>
 
@@ -109,12 +109,12 @@ export function ReactionBar({
         onClick={(e) => toggle(e, "BOOKMARK")}
         className={`${btnBase} ${
           bookmarked
-            ? "bg-amber-500 text-white"
-            : "bg-white text-stone-900 hover:bg-amber-50"
+            ? "bg-stone-900 text-white"
+            : "bg-white text-stone-900 hover:bg-stone-100"
         }`}
         aria-label="收藏"
       >
-        <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-white text-white" : "text-amber-600"}`} />
+        <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-white text-white" : "text-stone-900"}`} />
         {!compact && <span>{bookmarked ? "已收藏" : "收藏"}</span>}
         {compact && bookmarkCount > 0 && <span>{bookmarkCount}</span>}
       </button>
@@ -122,17 +122,17 @@ export function ReactionBar({
       <button
         type="button"
         onClick={handleShare}
-        className={`${btnBase} bg-white text-stone-900 hover:bg-sky-50`}
+        className={`${btnBase} bg-white text-stone-900 hover:bg-stone-100`}
         aria-label="分享揪團"
       >
         {copied ? (
           <>
-            <Check className="w-3.5 h-3.5 text-emerald-600" />
-            <span className="text-emerald-700">已複製</span>
+            <Check className="w-3.5 h-3.5" />
+            <span>已複製</span>
           </>
         ) : (
           <>
-            <Share2 className="w-3.5 h-3.5 text-sky-600" />
+            <Share2 className="w-3.5 h-3.5" />
             {!compact && <span>分享</span>}
           </>
         )}

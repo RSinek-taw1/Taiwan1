@@ -27,6 +27,7 @@ export function CategoryAccordionPicker({
   );
 
   const selected = value !== "all" ? CATEGORY_MAP[value] : null;
+  const isSelectedOnline = selected?.group === "online_other";
   const offlineGroups = CATEGORY_GROUPS.filter((g) => g.id !== "online_other");
   const onlineGroup = CATEGORY_GROUPS.find((g) => g.id === "online_other");
 
@@ -34,7 +35,6 @@ export function CategoryAccordionPicker({
     setOpen((prev) => {
       const next = !prev;
       if (next && initialMode === "all" && value === "all") {
-        // Prompt user to choose Offline vs Online first!
         setActiveTab(null);
       } else if (next && initialMode !== "all") {
         setActiveTab(initialMode);
@@ -48,22 +48,26 @@ export function CategoryAccordionPicker({
     onModeChange?.(tab);
   }
 
+  const toggleButtonTheme = selected
+    ? isSelectedOnline
+      ? "bg-violet-600 text-white"
+      : "bg-orange-500 text-white"
+    : initialMode === "online"
+    ? "bg-violet-50 text-violet-950"
+    : initialMode === "offline"
+    ? "bg-orange-50 text-orange-950"
+    : "bg-white text-stone-900";
+
   return (
     <div className="space-y-2.5">
       {/* High-contrast 3D Expand Toggle Button */}
       <button
         type="button"
         onClick={handleToggleOpen}
-        className={`btn-3d w-full px-4 py-3.5 rounded-2xl font-black text-sm flex items-center justify-between gap-2 ${
-          selected
-            ? "bg-stone-900 text-white"
-            : open
-            ? "bg-orange-100 text-orange-950"
-            : "bg-white text-stone-900"
-        }`}
+        className={`btn-3d w-full px-4 py-3.5 rounded-2xl font-black text-sm flex items-center justify-between gap-2 ${toggleButtonTheme}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <LayoutGrid className={`w-4 h-4 shrink-0 ${selected ? "text-orange-400" : "text-orange-600"}`} />
+          <LayoutGrid className="w-4 h-4 shrink-0" />
           <span className="truncate">
             {selected
               ? `活動類別：${selected.emoji} ${selected.label}`
@@ -72,7 +76,7 @@ export function CategoryAccordionPicker({
         </div>
         <span
           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black shrink-0 ${
-            selected ? "bg-orange-500 text-white" : "bg-stone-900 text-white"
+            selected ? "bg-white text-stone-900" : "bg-stone-900 text-white"
           }`}
         >
           {open ? (
@@ -87,12 +91,12 @@ export function CategoryAccordionPicker({
         </span>
       </button>
 
-      {/* Expandable Panel: STEP 1 Choose Offline vs Online FIRST */}
+      {/* Expandable Panel: STEP 1 Choose Offline (Orange) vs Online (Violet) FIRST */}
       {open && (
-        <div className="p-4 rounded-3xl bg-white border-2 border-stone-900 shadow-xl space-y-4 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="p-4 rounded-3xl bg-white border-2 border-stone-900 shadow-xl space-y-4">
           <div className="space-y-2">
             <div className="text-xs font-black text-stone-900 text-center">
-              👇 第一步：請先選擇要找「線下實體」還是「線上組隊」
+              👇 第一步：請先選擇「線下實體（橘）」或「線上組隊（紫）」
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -101,13 +105,13 @@ export function CategoryAccordionPicker({
                 onClick={() => handleSelectTab("offline")}
                 className={`btn-3d py-4 px-3 rounded-2xl font-black text-sm flex flex-col items-center justify-center gap-1 ${
                   activeTab === "offline"
-                    ? "bg-orange-500 text-white ring-2 ring-orange-300"
-                    : "bg-orange-100 text-orange-950 hover:bg-orange-200"
+                    ? "bg-orange-500 text-white"
+                    : "bg-white text-orange-700 hover:bg-orange-50"
                 }`}
               >
                 <MapPin className="w-5 h-5" />
                 <span>📍 線下實體活動</span>
-                <span className={`text-[10px] font-bold ${activeTab === "offline" ? "text-orange-100" : "text-orange-800"}`}>
+                <span className={`text-[10px] font-bold ${activeTab === "offline" ? "text-orange-100" : "text-stone-500"}`}>
                   戶外・室內運動・吃喝玩樂
                 </span>
               </button>
@@ -117,22 +121,22 @@ export function CategoryAccordionPicker({
                 onClick={() => handleSelectTab("online")}
                 className={`btn-3d py-4 px-3 rounded-2xl font-black text-sm flex flex-col items-center justify-center gap-1 ${
                   activeTab === "online"
-                    ? "bg-violet-600 text-white ring-2 ring-violet-300"
-                    : "bg-violet-100 text-violet-950 hover:bg-violet-200"
+                    ? "bg-violet-600 text-white"
+                    : "bg-white text-violet-700 hover:bg-violet-50"
                 }`}
               >
                 <Globe className="w-5 h-5" />
                 <span>🌐 線上組隊活動</span>
-                <span className={`text-[10px] font-bold ${activeTab === "online" ? "text-violet-100" : "text-violet-800"}`}>
+                <span className={`text-[10px] font-bold ${activeTab === "online" ? "text-violet-100" : "text-stone-500"}`}>
                   遊戲・直播・線上其它
                 </span>
               </button>
             </div>
           </div>
 
-          {/* Step 2: Show Sub-categories based on Offline vs Online */}
+          {/* Step 2: Offline Categories (Orange Theme) */}
           {activeTab === "offline" && (
-            <div className="p-3 rounded-2xl bg-orange-50/70 border-2 border-orange-400 space-y-3.5 animate-in fade-in duration-150">
+            <div className="p-3.5 rounded-2xl bg-orange-50/70 border-2 border-orange-500 space-y-3.5">
               <div className="text-xs font-black text-orange-950 flex items-center justify-between">
                 <span>📍 第二步：選擇線下實體活動類別</span>
                 {allowAll && (
@@ -152,9 +156,7 @@ export function CategoryAccordionPicker({
 
               {offlineGroups.map((group) => (
                 <div key={group.id} className="space-y-2">
-                  <div
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-black flex items-center gap-1.5 ${group.headerClass}`}
-                  >
+                  <div className="px-3 py-1.5 rounded-xl bg-white border border-orange-300 text-xs font-black text-stone-900 flex items-center gap-1.5">
                     <span>{group.emoji}</span>
                     <span>{group.title}</span>
                   </div>
@@ -188,8 +190,9 @@ export function CategoryAccordionPicker({
             </div>
           )}
 
+          {/* Step 2: Online Categories (Violet Theme) */}
           {activeTab === "online" && onlineGroup && (
-            <div className="p-3.5 rounded-2xl bg-violet-50/80 border-2 border-violet-500 space-y-3 animate-in fade-in duration-150">
+            <div className="p-3.5 rounded-2xl bg-violet-50/70 border-2 border-violet-600 space-y-3">
               <div className="text-xs font-black text-violet-950 flex items-center justify-between">
                 <span>🌐 第二步：選擇線上組隊類別</span>
                 {allowAll && (
@@ -246,12 +249,10 @@ export function CategoryAccordionPicker({
               className={`btn-3d-sm w-full py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 ${
                 value === "all" && activeTab === null
                   ? "bg-stone-900 text-white"
-                  : "bg-stone-100 text-stone-900"
+                  : "bg-white text-stone-900"
               }`}
             >
-              {value === "all" && activeTab === null && (
-                <Check className="w-3.5 h-3.5 text-orange-400" />
-              )}
+              {value === "all" && activeTab === null && <Check className="w-3.5 h-3.5" />}
               ✨ 不分線上線下，顯示全部活動
             </button>
           )}

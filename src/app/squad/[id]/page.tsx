@@ -591,8 +591,10 @@ export default function SquadDetailPage() {
               disabled={joinLoading || (!post.isJoined && (isFull || post.status === "CLOSED"))}
               className={`btn-3d-lg w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50 ${
                 post.isJoined
-                  ? "bg-stone-100 hover:bg-stone-200 text-stone-900"
-                  : "bg-gradient-to-r from-orange-500 to-rose-600 text-white"
+                  ? "bg-white hover:bg-stone-100 text-stone-900"
+                  : post.isOnline
+                  ? "bg-violet-600 hover:bg-violet-700 text-white"
+                  : "bg-orange-500 hover:bg-orange-600 text-white"
               }`}
             >
               {post.isJoined ? (
