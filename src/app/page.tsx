@@ -342,49 +342,46 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* Online vs Offline High-Contrast Mode Switcher */}
+      {/* Online vs Offline Binary 2-Way High-Contrast Mode Switcher */}
       <section className="px-4 mt-5">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => {
-              setMode("all");
-              if (city === "線上") setCity("all");
+              if (mode === "offline") {
+                setMode("all");
+              } else {
+                setMode("offline");
+                setShowMap(true);
+                if (city === "線上") setCity("all");
+              }
             }}
-            className={`btn-3d py-3 rounded-2xl text-xs font-black ${
-              mode === "all"
-                ? "bg-stone-900 text-white"
-                : "bg-white text-stone-900 hover:bg-stone-100"
-            }`}
-          >
-            ✨ 全部活動
-          </button>
-          <button
-            onClick={() => {
-              setMode("offline");
-              if (city === "線上") setCity("all");
-            }}
-            className={`btn-3d py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
+            className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
               mode === "offline"
                 ? "bg-orange-500 text-white"
-                : "bg-orange-50 text-orange-900 hover:bg-orange-100"
+                : "bg-white text-orange-600 hover:bg-orange-50"
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" />
+            <MapPin className="w-4 h-4" />
             線下實體
           </button>
           <button
             onClick={() => {
-              setMode("online");
-              setCity("all");
-              setShowMap(false);
+              if (mode === "online") {
+                setMode("all");
+                setShowMap(true);
+              } else {
+                setMode("online");
+                setCity("all");
+                setShowMap(false);
+              }
             }}
-            className={`btn-3d py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
+            className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
               mode === "online"
                 ? "bg-violet-600 text-white"
-                : "bg-violet-50 text-violet-900 hover:bg-violet-100"
+                : "bg-white text-violet-700 hover:bg-violet-50"
             }`}
           >
-            <Globe className="w-3.5 h-3.5" />
+            <Globe className="w-4 h-4" />
             線上組隊
           </button>
         </div>
