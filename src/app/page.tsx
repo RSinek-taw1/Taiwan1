@@ -804,14 +804,15 @@ export default function HomePage() {
                   </h2>
 
                   {/* Locked Details Area */}
-                  <div className="mt-3 p-3 rounded-2xl bg-stone-100 border-2 border-dashed border-stone-400 flex items-center justify-between gap-2">
+                  <div className="mt-3 p-3 rounded-2xl bg-stone-50 border-2 border-dashed border-stone-400 space-y-2.5">
                     <div className="flex items-center gap-2 text-xs font-bold text-stone-700">
-                      <Lock className="w-4 h-4 text-orange-600 shrink-0" />
-                      <span>發文者、時間、地點與內容已隱藏</span>
+                      <Lock className="w-4 h-4 text-stone-900 shrink-0" />
+                      <span>發文者、時間、地點與活動內容已隱藏</span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-xl bg-stone-900 text-white text-xs font-black shrink-0 flex items-center">
-                      登入解鎖 <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
+                    <div className="btn-3d-sm w-full py-2.5 px-3 rounded-xl bg-stone-900 text-white text-xs font-black flex items-center justify-center gap-1">
+                      <span>登入後看內容、自由報名+1、追蹤主揪</span>
+                      <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                    </div>
                   </div>
 
                   {/* Guest-accessible Like / Bookmark / Share */}

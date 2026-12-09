@@ -334,9 +334,9 @@ export default function SquadDetailPage() {
             </p>
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold text-sm shadow-md"
+              className="btn-3d w-full py-3.5 rounded-2xl bg-stone-900 text-white font-black text-sm"
             >
-              立即登入解鎖
+              登入後看內容、自由報名+1、追蹤主揪
             </button>
           </div>
         </div>
