@@ -280,31 +280,55 @@ export default function HomePage() {
             </p>
           </div>
 
-          {user ? (
-            <Link
-              href="/profile"
-              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border-2 border-stone-900 shadow-xs hover:bg-stone-100 transition-colors active:scale-95"
-            >
-              <Avatar
-                displayName={user.displayName}
-                image={user.image}
-                avatarColor={user.avatarColor}
-                isAnonymous={user.isAnonymous}
-                size="sm"
-              />
-              <span className="text-xs font-black text-stone-900 max-w-[72px] truncate">
-                {user.isAnonymous ? "匿名中" : user.displayName}
-              </span>
-            </Link>
-          ) : (
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
-              onClick={() => setLoginModalOpen(true)}
-              className="btn-3d-sm flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-black"
+              type="button"
+              onClick={() => {
+                setOnlyBookmarked((v) => {
+                  const next = !v;
+                  if (next) {
+                    setTimeout(() => feedRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+                  }
+                  return next;
+                });
+              }}
+              className={`btn-3d-sm px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 ${
+                onlyBookmarked
+                  ? "bg-stone-900 text-white"
+                  : "bg-white text-stone-900 hover:bg-stone-100"
+              }`}
+              aria-label="我的收藏"
             >
-              <LogIn className="w-3.5 h-3.5 text-orange-400" />
-              登入 / +1
+              <Bookmark className={`w-3.5 h-3.5 ${onlyBookmarked ? "fill-white" : ""}`} />
+              <span>收藏</span>
             </button>
-          )}
+
+            {user ? (
+              <Link
+                href="/profile"
+                className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white border-2 border-stone-900 shadow-xs hover:bg-stone-100 transition-colors active:scale-95"
+              >
+                <Avatar
+                  displayName={user.displayName}
+                  image={user.image}
+                  avatarColor={user.avatarColor}
+                  isAnonymous={user.isAnonymous}
+                  size="sm"
+                />
+                <span className="text-xs font-black text-stone-900 max-w-[60px] truncate">
+                  {user.isAnonymous ? "匿名" : user.displayName}
+                </span>
+              </Link>
+            ) : (
+              <button
+                onClick={() => setLoginModalOpen(true)}
+                className="btn-3d-sm flex items-center gap-1 px-3 py-2 rounded-full bg-stone-900 text-white text-xs font-black"
+              >
+                <LogIn className="w-3.5 h-3.5 text-orange-400" />
+                登入
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -339,127 +363,72 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* Online vs Offline Binary 2-Way High-Contrast Mode Switcher */}
-      <section className="px-4 mt-5">
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => {
-              if (mode === "offline") {
-                setMode("all");
-              } else {
-                setMode("offline");
-                setShowMap(true);
-                if (city === "線上") setCity("all");
-              }
-            }}
-            className={`btn-3d py-3.5 px-2.5 rounded-2xl text-xs font-black flex flex-col items-center justify-center gap-1 text-center leading-snug ${
-              mode === "offline"
-                ? "bg-orange-500 text-white"
-                : "bg-white text-orange-600 hover:bg-orange-50"
-            }`}
-          >
-            <MapPin className="w-4 h-4 shrink-0" />
-            <span>線下實體活動</span>
-          </button>
-          <button
-            onClick={() => {
-              if (mode === "online") {
-                setMode("all");
-                setShowMap(true);
-              } else {
-                setMode("online");
-                setCity("all");
-                setShowMap(false);
-              }
-            }}
-            className={`btn-3d py-3.5 px-2.5 rounded-2xl text-xs font-black flex flex-col items-center justify-center gap-1 text-center leading-snug ${
-              mode === "online"
-                ? "bg-violet-600 text-white"
-                : "bg-white text-violet-700 hover:bg-violet-50"
-            }`}
-          >
-            <Globe className="w-4 h-4 shrink-0" />
-            <span>線上Online組隊</span>
-          </button>
-        </div>
-
-        {/* Clear Active Mode Banner for BOTH Offline (Orange) and Online (Violet) */}
-        {mode === "offline" && (
-          <div className="mt-3 p-3.5 rounded-2xl bg-orange-500 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <MapPin className="w-5 h-5 shrink-0" />
-              <div className="text-xs leading-snug">
-                <div className="font-black">📍 目前模式：線下實體活動區（橘色）</div>
-                <div className="text-[11px] text-orange-100">點選台灣地圖縣市或抓「離我最近」快速找團</div>
+      {/* Active Mode Banner for Offline (Orange) or Online (Violet) */}
+      {(mode === "offline" || mode === "online") && (
+        <section className="px-4 mt-4">
+          {mode === "offline" && (
+            <div className="p-3.5 rounded-2xl bg-orange-500 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <MapPin className="w-5 h-5 shrink-0" />
+                <div className="text-xs leading-snug">
+                  <div className="font-black">📍 目前模式：線下實體活動區（橘色）</div>
+                  <div className="text-[11px] text-orange-100">點選台灣地圖縣市或抓「離我最近」快速找團</div>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setMode("all")}
+                className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-900 text-[11px] font-black shrink-0"
+              >
+                看全部
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setMode("all")}
-              className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-900 text-[11px] font-black shrink-0"
-            >
-              看全部
-            </button>
-          </div>
-        )}
+          )}
 
-        {mode === "online" && (
-          <div className="mt-3 p-3.5 rounded-2xl bg-violet-600 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <Globe className="w-5 h-5 shrink-0" />
-              <div className="text-xs leading-snug">
-                <div className="font-black">🌐 目前模式：線上組隊活動區（紫色）</div>
-                <div className="text-[11px] text-violet-100">已自動收起台灣地圖，隨時隨地線上組隊！</div>
+          {mode === "online" && (
+            <div className="p-3.5 rounded-2xl bg-violet-600 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Globe className="w-5 h-5 shrink-0" />
+                <div className="text-xs leading-snug">
+                  <div className="font-black">🌐 目前模式：線上組隊活動區（紫色）</div>
+                  <div className="text-[11px] text-violet-100">已自動收起台灣地圖，隨時隨地線上組隊！</div>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("all");
+                  setShowMap(true);
+                }}
+                className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-900 text-[11px] font-black shrink-0"
+              >
+                看全部
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("all");
-                setShowMap(true);
-              }}
-              className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-900 text-[11px] font-black shrink-0"
-            >
-              看全部
-            </button>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      )}
 
       <SectionDivider />
 
-      {/* Interactive Taiwan Vector Map Toggle & Quick Action Buttons */}
+      {/* Interactive Taiwan Vector Map Toggle & Canvas */}
       <section className="px-4 space-y-3">
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => setShowMap((v) => !v)}
-            className={`btn-3d py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
-              showMap
-                ? "bg-orange-500 text-white"
-                : "bg-white text-stone-900 hover:bg-stone-50"
-            }`}
-          >
-            <MapIcon className="w-4 h-4" />
-            {showMap ? "收起台灣地圖" : "展開台灣地圖"}
-            {city !== "all" && (
-              <span className="px-1.5 py-0.5 rounded-md bg-white text-stone-900 text-[10px]">
-                {city}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setOnlyBookmarked((v) => !v)}
-            className={`btn-3d py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
-              onlyBookmarked
-                ? "bg-stone-900 text-white"
-                : "bg-white text-stone-900 hover:bg-stone-50"
-            }`}
-          >
-            <Bookmark className={`w-4 h-4 ${onlyBookmarked ? "fill-white" : "text-stone-900"}`} />
-            我的收藏
-          </button>
-        </div>
+        <button
+          onClick={() => setShowMap((v) => !v)}
+          className={`btn-3d w-full py-3 px-4 rounded-2xl text-sm font-black flex items-center justify-center gap-2 ${
+            showMap
+              ? "bg-orange-500 text-white"
+              : "bg-white text-stone-900 hover:bg-stone-50"
+          }`}
+        >
+          <MapIcon className="w-4 h-4" />
+          {showMap ? "收起台灣互動地圖" : "展開台灣互動地圖"}
+          {city !== "all" && (
+            <span className="px-2 py-0.5 rounded-md bg-white text-stone-900 text-xs">
+              {city}
+            </span>
+          )}
+        </button>
 
         {showMap && (
           <TaiwanVectorMap
