@@ -24,7 +24,6 @@ import {
 import {
   formatDuration,
   getCategoryDisplay,
-  TAIWAN_CITIES,
 } from "@/lib/constants";
 import { getOrCreateGuestId } from "@/lib/guestId";
 import { Avatar } from "@/components/Avatar";
@@ -509,20 +508,6 @@ export default function HomePage() {
               className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white border-2 border-stone-300 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-orange-400"
             />
           </div>
-
-          <select
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            aria-label="選擇縣市或線上"
-            className="px-3 py-2.5 rounded-2xl bg-white border-2 border-stone-300 text-xs font-black text-stone-800 focus:outline-none focus:border-orange-400"
-          >
-            <option value="all">全台灣</option>
-            {TAIWAN_CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c === "線上" ? "🌐 線上組隊" : c}
-              </option>
-            ))}
-          </select>
         </div>
 
         {/* Expandable Grouped Activity Categories ("全部活動類別") */}
