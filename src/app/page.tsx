@@ -148,6 +148,7 @@ export default function HomePage() {
 
   const feedRef = useRef<HTMLElement | null>(null);
   const mapRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLElement | null>(null);
 
   const hasActiveFilters =
     mode !== "all" ||
@@ -175,6 +176,10 @@ export default function HomePage() {
           setSort("nearest");
         }
         setLocating(false);
+        // Jump straight to the activity list so the nearest results are visible right away
+        setTimeout(() => {
+          listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 400);
       },
       () => {
         setGpsError("無法取得定位，請確認手機已允許瀏覽器定位權限");
@@ -592,7 +597,7 @@ export default function HomePage() {
       />
 
       {/* Feed List */}
-      <section className="px-4 space-y-4 pb-20">
+      <section ref={listRef} className="px-4 space-y-4 pb-20 scroll-mt-20">
         {loading ? (
           Array.from({ length: 4 }).map((_, idx) => (
             <div
