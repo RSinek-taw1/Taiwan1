@@ -580,7 +580,13 @@ export default function HomePage() {
         {/* Expandable Grouped Activity Categories ("全部活動類別") */}
         <CategoryAccordionPicker
           value={category}
+          initialMode={mode}
           onChange={(catId) => setCategory(catId)}
+          onModeChange={(nextMode) => {
+            setMode(nextMode);
+            if (nextMode === "online") setCity("all");
+            if (nextMode === "offline" && city === "線上") setCity("all");
+          }}
           allowAll={true}
         />
 

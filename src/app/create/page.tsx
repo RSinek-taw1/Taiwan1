@@ -240,7 +240,12 @@ function CreateSquadForm() {
           <label className="text-xs font-black text-stone-900">活動類別</label>
           <CategoryAccordionPicker
             value={category}
+            initialMode={isOnline ? "online" : "offline"}
             allowAll={false}
+            onModeChange={(nextMode) => {
+              if (nextMode === "online") setIsOnline(true);
+              if (nextMode === "offline") setIsOnline(false);
+            }}
             onChange={(catId) => {
               setCategory(catId);
               if (catId === "gaming" || catId === "streaming" || catId === "online_other") {
