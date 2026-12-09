@@ -355,14 +355,14 @@ export default function HomePage() {
                 if (city === "線上") setCity("all");
               }
             }}
-            className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
+            className={`btn-3d py-3.5 px-2.5 rounded-2xl text-xs font-black flex flex-col items-center justify-center gap-1 text-center leading-snug ${
               mode === "offline"
                 ? "bg-orange-500 text-white"
                 : "bg-white text-orange-600 hover:bg-orange-50"
             }`}
           >
-            <MapPin className="w-4 h-4" />
-            線下實體
+            <MapPin className="w-4 h-4 shrink-0" />
+            <span>線下實體活動快速加團</span>
           </button>
           <button
             onClick={() => {
@@ -375,14 +375,14 @@ export default function HomePage() {
                 setShowMap(false);
               }
             }}
-            className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
+            className={`btn-3d py-3.5 px-2.5 rounded-2xl text-xs font-black flex flex-col items-center justify-center gap-1 text-center leading-snug ${
               mode === "online"
                 ? "bg-violet-600 text-white"
                 : "bg-white text-violet-700 hover:bg-violet-50"
             }`}
           >
-            <Globe className="w-4 h-4" />
-            線上組隊
+            <Globe className="w-4 h-4 shrink-0" />
+            <span>線上Online組隊快速加團</span>
           </button>
         </div>
 
