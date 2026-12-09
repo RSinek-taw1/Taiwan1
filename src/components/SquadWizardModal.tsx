@@ -15,9 +15,11 @@ import {
 } from "lucide-react";
 import { CATEGORY_GROUPS, DURATION_OPTIONS } from "@/lib/constants";
 
+import type { DurationFilterValue } from "@/components/DurationAccordionPicker";
+
 export interface WizardFilterResult {
   mode: "all" | "offline" | "online";
-  duration: "all" | "short" | "medium" | "long";
+  duration: DurationFilterValue;
   category: string;
   useNearest: boolean;
 }
@@ -37,7 +39,7 @@ export function SquadWizardModal({
   const [step, setStep] = useState(1);
   const [intent, setIntent] = useState<"find" | "host" | null>(null);
   const [mode, setMode] = useState<"all" | "offline" | "online">("all");
-  const [duration, setDuration] = useState<"all" | "short" | "medium" | "long">("all");
+  const [duration, setDuration] = useState<DurationFilterValue>("all");
   const [hostDuration, setHostDuration] = useState<number>(120);
   const [category, setCategory] = useState<string>("all");
 
@@ -270,13 +272,15 @@ export function SquadWizardModal({
               {[
                 { id: "short", label: "⚡ 1 小時內快閃", sub: "輕鬆無負擔" },
                 { id: "medium", label: "☕ 1 ~ 3 小時", sub: "最剛好的人氣時長" },
-                { id: "long", label: "⛰️ 3 小時以上", sub: "深度玩、半天/全天" },
+                { id: "long", label: "🌤️ 3 ~ 6 小時", sub: "半天行程" },
+                { id: "one_day", label: "🚗 一日（旅遊）", sub: "整天輕旅行" },
+                { id: "multi_day", label: "🧳 多日（旅遊）", sub: "過夜/兩天一夜以上" },
                 { id: "all", label: "✨ 不限時長", sub: "全部都顯示" },
               ].map((opt) => (
                 <button
                   key={opt.id}
                   onClick={() => {
-                    setDuration(opt.id as "all" | "short" | "medium" | "long");
+                    setDuration(opt.id as DurationFilterValue);
                     setStep(5);
                   }}
                   className="p-3.5 rounded-2xl border-2 border-stone-800 bg-white hover:bg-orange-50 hover:border-orange-500 text-left shadow-xs active:scale-95"

@@ -27,7 +27,7 @@ const createPostSchema = z.object({
     .nullable()
     .refine((v) => !v || !Number.isNaN(Date.parse(v)), "徵求截止時間格式有誤"),
   startTime: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "請選擇有效活動開始時間"),
-  durationMinutes: z.number().int().min(15).max(1440).default(120),
+  durationMinutes: z.number().int().min(15).max(43200).default(120),
   timeFlexibility: z.string().trim().max(40).optional().default("準時集合"),
   description: z.string().trim().min(5, "請輸入至少 5 字的活動說明").max(1000),
   maxMembers: z.number().int().min(2).max(50).default(4),
@@ -108,7 +108,11 @@ export async function GET(request: NextRequest) {
     } else if (duration === "medium") {
       where.durationMinutes = { gt: 60, lte: 180 };
     } else if (duration === "long") {
-      where.durationMinutes = { gt: 180 };
+      where.durationMinutes = { gt: 180, lte: 360 };
+    } else if (duration === "one_day") {
+      where.durationMinutes = { gt: 360, lte: 1440 };
+    } else if (duration === "multi_day") {
+      where.durationMinutes = { gt: 1440 };
     }
 
     if (mine === "bookmarked" && actorKey) {

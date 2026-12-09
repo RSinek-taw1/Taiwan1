@@ -36,6 +36,7 @@ import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { SquadWizardModal, type WizardFilterResult } from "@/components/SquadWizardModal";
 import { ReactionBar } from "@/components/ReactionBar";
 import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
+import { DurationAccordionPicker, type DurationFilterValue } from "@/components/DurationAccordionPicker";
 import { SectionDivider } from "@/components/SectionDivider";
 
 interface GuestPost {
@@ -134,7 +135,7 @@ export default function HomePage() {
   const [mode, setMode] = useState<"all" | "offline" | "online">("all");
   const [city, setCity] = useState("all");
   const [category, setCategory] = useState("all");
-  const [duration, setDuration] = useState<"all" | "short" | "medium" | "long">("all");
+  const [duration, setDuration] = useState<DurationFilterValue>("all");
   const [sort, setSort] = useState<string>("latest");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [query, setQuery] = useState("");
@@ -659,29 +660,12 @@ export default function HomePage() {
           allowAll={true}
         />
 
-        {/* Duration Filter Pills */}
-        <div className="grid grid-cols-4 gap-1.5">
-          {[
-            { id: "all", label: "不限時長" },
-            { id: "short", label: "≤1小時" },
-            { id: "medium", label: "1~3小時" },
-            { id: "long", label: "3小時+" },
-          ].map((d) => (
-            <button
-              key={d.id}
-              onClick={() => setDuration(d.id as "all" | "short" | "medium" | "long")}
-              className={`btn-3d-sm py-2 rounded-xl text-xs font-black ${
-                duration === d.id
-                  ? mode === "online"
-                    ? "bg-violet-600 text-white"
-                    : "bg-orange-500 text-white"
-                  : "bg-white text-stone-900 hover:bg-stone-100"
-              }`}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
+        {/* Expandable Duration Filter ("依活動時長篩選") */}
+        <DurationAccordionPicker
+          value={duration}
+          onChange={(d) => setDuration(d)}
+          theme={mode === "online" ? "violet" : "orange"}
+        />
 
         {/* Sort Selector + Clear All Filters/Sort High-Contrast Button */}
         <div className="flex items-center gap-2">

@@ -158,12 +158,20 @@ export const DURATION_OPTIONS = [
   { minutes: 120, label: "2 小時" },
   { minutes: 180, label: "3 小時" },
   { minutes: 240, label: "4 小時（半天）" },
-  { minutes: 360, label: "6 小時" },
-  { minutes: 480, label: "8 小時（一整天）" },
+  { minutes: 360, label: "6 小時（半天+）" },
+  { minutes: 720, label: "一日（旅遊／一整天）" },
+  { minutes: 2880, label: "多日（旅遊／2天1夜）" },
+  { minutes: 4320, label: "多日（旅遊／3天2夜）" },
+  { minutes: 5760, label: "多日（旅遊／4天以上）" },
 ] as const;
 
 export function formatDuration(minutes: number): string {
   if (minutes < 60) return `預計 ${minutes} 分鐘`;
+  if (minutes >= 2880) {
+    const days = Math.round(minutes / 1440);
+    return `預計 ${days} 日（多日旅遊）`;
+  }
+  if (minutes >= 480) return "預計 一日（旅遊/整天）";
   const hrs = minutes / 60;
   if (Number.isInteger(hrs)) return `預計 ${hrs} 小時`;
   return `預計 ${hrs.toFixed(1)} 小時`;
