@@ -1,12 +1,11 @@
 "use client";
 
-import { Globe, MapPin, Navigation, RotateCcw } from "lucide-react";
+import { MapPin, Navigation, RotateCcw } from "lucide-react";
 
 interface TaiwanVectorMapProps {
   selectedCity: string;
   cityCounts: Record<string, number>;
   onSelectCity: (city: string) => void;
-  onSelectOnline?: () => void;
   hasGps?: boolean;
   locating?: boolean;
   gpsError?: string;
@@ -58,14 +57,11 @@ export function TaiwanVectorMap({
   selectedCity,
   cityCounts,
   onSelectCity,
-  onSelectOnline,
   hasGps = false,
   locating = false,
   gpsError = "",
   onRequestLocation,
 }: TaiwanVectorMapProps) {
-  const onlineCount = cityCounts["線上"] || 0;
-
   return (
     <div className="p-4 rounded-3xl bg-white border-2 border-stone-900 shadow-sm space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -88,22 +84,6 @@ export function TaiwanVectorMap({
           </button>
         )}
       </div>
-
-      {/* HUGE "我要找線上揪團" Violet 3D Button */}
-      <button
-        type="button"
-        onClick={() => {
-          if (onSelectOnline) {
-            onSelectOnline();
-          } else {
-            onSelectCity("線上");
-          }
-        }}
-        className="btn-3d w-full py-3.5 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-black text-sm flex items-center justify-center gap-2"
-      >
-        <Globe className="w-5 h-5 shrink-0" />
-        <span>🌐 我要找線上揪團（目前 {onlineCount} 團）</span>
-      </button>
 
       {/* Clean White & Orange Interactive SVG Map */}
       <div className="relative w-full bg-white rounded-2xl border-2 border-orange-300 overflow-hidden p-3 space-y-2">

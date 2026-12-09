@@ -345,8 +345,8 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* HUGE CENTERED WIZARD CTA BUTTON — ABOVE ALL ACTIVITIES */}
-      <section className="px-4 mt-4">
+      {/* HUGE CENTERED WIZARD CTA BUTTON + ONLINE SQUAD CTA RIGHT BELOW */}
+      <section className="px-4 mt-4 space-y-3">
         <button
           type="button"
           onClick={() => setWizardOpen(true)}
@@ -360,6 +360,27 @@ export default function HomePage() {
           <div className="text-xs font-bold text-white/95">
             我想找團加 🙋 還是當主揪開團 📣 ？點我一步步照心情配對 →
           </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (mode === "online") {
+              setMode("all");
+              setShowMap(true);
+            } else {
+              setMode("online");
+              setCity("all");
+              setShowMap(false);
+              setTimeout(() => {
+                feedRef.current?.scrollIntoView({ behavior: "smooth" });
+              }, 120);
+            }
+          }}
+          className="btn-3d w-full py-3.5 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-black text-sm flex items-center justify-center gap-2"
+        >
+          <Globe className="w-5 h-5 shrink-0" />
+          <span>我要找線上揪團（目前 {cityCounts["線上"] || 0} 團）</span>
         </button>
       </section>
 
@@ -438,14 +459,6 @@ export default function HomePage() {
             locating={locating}
             gpsError={gpsError}
             onRequestLocation={() => requestLocation(true)}
-            onSelectOnline={() => {
-              setMode("online");
-              setCity("all");
-              setShowMap(false);
-              setTimeout(() => {
-                feedRef.current?.scrollIntoView({ behavior: "smooth" });
-              }, 120);
-            }}
             onSelectCity={(c) => {
               setCity(c);
               if (c === "線上") {
