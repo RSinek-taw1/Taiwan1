@@ -17,11 +17,11 @@ import {
 import {
   buildGoogleMapsLink,
   DURATION_OPTIONS,
-  SQUAD_CATEGORIES,
   TAIWAN_CITIES,
   TIME_FLEX_OPTIONS,
 } from "@/lib/constants";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
+import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
 
 function formatLocalInput(hoursAhead: number) {
   const d = new Date(Date.now() + hoursAhead * 60 * 60 * 1000);
@@ -40,7 +40,7 @@ function CreateSquadForm() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState(searchParams.get("category") || "badminton");
+  const [category, setCategory] = useState(searchParams.get("category") || "indoor_ball");
   const [isOnline, setIsOnline] = useState(searchParams.get("mode") === "online");
   const [city, setCity] = useState("台北市");
   const [district, setDistrict] = useState("");
@@ -232,31 +232,19 @@ function CreateSquadForm() {
           <p className="text-[11px] text-stone-400">未登入訪客只看得到標題、縣市/線上與活動分類。</p>
         </div>
 
-        {/* Category */}
+        {/* Category (Expandable Grouped Picker) */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-stone-700">活動分類</label>
-          <div className="grid grid-cols-3 gap-2">
-            {SQUAD_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  setCategory(cat.id);
-                  if (cat.id === "gaming" || cat.id === "streaming") {
-                    setIsOnline(true);
-                  }
-                }}
-                className={`py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                  category === cat.id
-                    ? "bg-stone-900 text-white border-stone-900 shadow-xs"
-                    : "bg-white text-stone-700 border-stone-200 hover:border-stone-300"
-                }`}
-              >
-                <span>{cat.emoji}</span>
-                <span className="truncate">{cat.label}</span>
-              </button>
-            ))}
-          </div>
+          <label className="text-xs font-black text-stone-900">活動類別</label>
+          <CategoryAccordionPicker
+            value={category}
+            allowAll={false}
+            onChange={(catId) => {
+              setCategory(catId);
+              if (catId === "gaming" || catId === "streaming") {
+                setIsOnline(true);
+              }
+            }}
+          />
         </div>
 
         {/* Two-Stage Timing Card */}

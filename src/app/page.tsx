@@ -19,11 +19,13 @@ import {
   CalendarClock,
   Timer,
   Bookmark,
+  RotateCcw,
+  ArrowUp,
+  RefreshCw,
 } from "lucide-react";
 import {
   CATEGORY_MAP,
   formatDuration,
-  SQUAD_CATEGORIES,
   TAIWAN_CITIES,
 } from "@/lib/constants";
 import { getOrCreateGuestId } from "@/lib/guestId";
@@ -33,6 +35,7 @@ import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { SquadWizardModal, type WizardFilterResult } from "@/components/SquadWizardModal";
 import { ReactionBar } from "@/components/ReactionBar";
+import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
 
 interface GuestPost {
   id: string;
@@ -122,6 +125,7 @@ export default function HomePage() {
   const [cityCounts, setCityCounts] = useState<Record<string, number>>({});
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Filters
   const [mode, setMode] = useState<"all" | "offline" | "online">("all");
@@ -143,6 +147,15 @@ export default function HomePage() {
   const [wizardOpen, setWizardOpen] = useState(false);
 
   const feedRef = useRef<HTMLElement | null>(null);
+
+  const hasActiveFilters =
+    mode !== "all" ||
+    city !== "all" ||
+    category !== "all" ||
+    duration !== "all" ||
+    sort !== "latest" ||
+    onlyBookmarked ||
+    query.trim() !== "";
 
   const requestLocation = useCallback((alsoSortNearest = true) => {
     if (!("geolocation" in navigator)) {
@@ -198,6 +211,7 @@ export default function HomePage() {
       setPosts([]);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, [mode, city, category, duration, sort, onlyBookmarked, query, coords]);
 
@@ -214,6 +228,22 @@ export default function HomePage() {
     }, 150);
     return () => clearTimeout(t);
   }, [loadFeed]);
+
+  function handleClearAllFilters() {
+    setMode("all");
+    setCity("all");
+    setCategory("all");
+    setDuration("all");
+    setSort("latest");
+    setOnlyBookmarked(false);
+    setQuery("");
+  }
+
+  function handleBackToTopAndRefresh() {
+    setRefreshing(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    loadFeed();
+  }
 
   function handleWizardApply(res: WizardFilterResult) {
     setMode(res.mode);
@@ -234,18 +264,18 @@ export default function HomePage() {
   return (
     <main className="min-h-screen">
       {/* Top Sticky Brand Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/70 px-4 py-3">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-900/10 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-xs tracking-tight shadow-xs">
+              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-600 text-white font-black text-xs tracking-tight shadow-sm">
                 Taiwan+1
               </span>
               <h1 className="text-base font-black text-stone-900 tracking-tight">
                 全台灣組隊搜尋器
               </h1>
             </div>
-            <p className="text-[11px] text-stone-500 mt-0.5 font-medium">
+            <p className="text-[11px] text-stone-600 mt-0.5 font-bold">
               全台揪團組隊隨時隨地+1 · 永久免費使用
             </p>
           </div>
@@ -253,7 +283,7 @@ export default function HomePage() {
           {user ? (
             <Link
               href="/profile"
-              className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200/80 transition-colors"
+              className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border-2 border-stone-900 shadow-xs hover:bg-stone-100 transition-colors active:scale-95"
             >
               <Avatar
                 displayName={user.displayName}
@@ -262,16 +292,16 @@ export default function HomePage() {
                 isAnonymous={user.isAnonymous}
                 size="sm"
               />
-              <span className="text-xs font-bold text-stone-700 max-w-[72px] truncate">
+              <span className="text-xs font-black text-stone-900 max-w-[72px] truncate">
                 {user.isAnonymous ? "匿名中" : user.displayName}
               </span>
             </Link>
           ) : (
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold shadow-xs active:scale-95 transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-black shadow-md active:scale-95 transition-all border-2 border-stone-900"
             >
-              <LogIn className="w-3.5 h-3.5" />
+              <LogIn className="w-3.5 h-3.5 text-orange-400" />
               登入 / +1
             </button>
           )}
@@ -281,36 +311,46 @@ export default function HomePage() {
       <PwaInstallBanner />
 
       {/* Warm Mission Banner */}
-      <section className="mx-4 mt-3 p-3.5 rounded-3xl bg-gradient-to-br from-orange-50 via-rose-50/70 to-amber-50 border border-orange-200/60">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-orange-600 text-xs font-black">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>沒有人應該一個人，一起終結孤單！</span>
-          </div>
-          <button
-            onClick={() => setWizardOpen(true)}
-            className="px-2.5 py-1 rounded-full bg-white text-orange-600 border border-orange-200 text-[11px] font-black shadow-xs active:scale-95"
-          >
-            ✨ 精靈幫我選
-          </button>
+      <section className="mx-4 mt-3 p-3.5 rounded-3xl bg-gradient-to-br from-orange-50 via-rose-50/70 to-amber-50 border-2 border-orange-200">
+        <div className="flex items-center gap-1.5 text-orange-700 text-xs font-black">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>沒有人應該一個人，一起終結孤單！</span>
         </div>
-        <p className="text-[11px] text-stone-600 leading-relaxed mt-1">
-          任何空出的時間，都能找到志同道合的夥伴——慢跑、羽球、讀書、喝咖啡、探店、爬山，或線上打遊戲看直播！
+        <p className="text-xs text-stone-700 leading-relaxed mt-1 font-medium">
+          讓全台灣人任何空出的時間，都可以找到志同道合的夥伴——戶外運動、重訓游泳、逛展探店、喝咖啡閱讀，甚至線上打遊戲看直播！
         </p>
       </section>
 
+      {/* HUGE CENTERED WIZARD CTA BUTTON — ABOVE ALL ACTIVITIES */}
+      <section className="px-4 mt-4">
+        <button
+          type="button"
+          onClick={() => setWizardOpen(true)}
+          className="w-full py-4 px-5 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white border-2 border-stone-900 shadow-[0_6px_0_0_#1c1917] hover:brightness-105 active:translate-y-1 active:shadow-[0_2px_0_0_#1c1917] transition-all flex flex-col items-center justify-center text-center gap-1"
+        >
+          <div className="flex items-center justify-center gap-2 text-lg font-black tracking-wide">
+            <Sparkles className="w-5 h-5 fill-yellow-300 text-yellow-200" />
+            <span>精靈幫我選！</span>
+            <Sparkles className="w-5 h-5 fill-yellow-300 text-yellow-200" />
+          </div>
+          <div className="text-xs font-bold text-white/95">
+            我想找團加 🙋 還是當主揪開團 📣 ？點我一步步照心情配對 →
+          </div>
+        </button>
+      </section>
+
       {/* Online vs Offline High-Contrast Mode Switcher */}
-      <section className="px-4 mt-3.5">
-        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-stone-200/70">
+      <section className="px-4 mt-5">
+        <div className="grid grid-cols-3 gap-2">
           <button
             onClick={() => {
               setMode("all");
               if (city === "線上") setCity("all");
             }}
-            className={`py-2.5 rounded-xl text-xs font-black transition-all ${
+            className={`py-3 rounded-2xl border-2 text-xs font-black transition-all active:scale-95 shadow-xs ${
               mode === "all"
-                ? "bg-stone-900 text-white shadow-sm"
-                : "text-stone-600 hover:text-stone-900"
+                ? "bg-stone-900 text-white border-stone-900 shadow-md"
+                : "bg-white text-stone-900 border-stone-800 hover:bg-stone-100"
             }`}
           >
             ✨ 全部活動
@@ -320,10 +360,10 @@ export default function HomePage() {
               setMode("offline");
               if (city === "線上") setCity("all");
             }}
-            className={`py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 ${
+            className={`py-3 rounded-2xl border-2 text-xs font-black transition-all active:scale-95 flex items-center justify-center gap-1 shadow-xs ${
               mode === "offline"
-                ? "bg-orange-500 text-white shadow-sm shadow-orange-500/30"
-                : "text-orange-700 bg-orange-50/70 hover:bg-orange-100/70"
+                ? "bg-orange-500 text-white border-orange-700 shadow-md shadow-orange-500/30"
+                : "bg-orange-50 text-orange-900 border-orange-500 hover:bg-orange-100"
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
@@ -334,10 +374,10 @@ export default function HomePage() {
               setMode("online");
               setCity("all");
             }}
-            className={`py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 ${
+            className={`py-3 rounded-2xl border-2 text-xs font-black transition-all active:scale-95 flex items-center justify-center gap-1 shadow-xs ${
               mode === "online"
-                ? "bg-violet-600 text-white shadow-sm shadow-violet-600/30"
-                : "text-violet-700 bg-violet-50/70 hover:bg-violet-100/70"
+                ? "bg-violet-600 text-white border-violet-800 shadow-md shadow-violet-600/30"
+                : "bg-violet-50 text-violet-900 border-violet-600 hover:bg-violet-100"
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
@@ -348,18 +388,18 @@ export default function HomePage() {
 
       {/* Quick Join Strip (Nearest + Starting Soon) */}
       {quickJoin.length > 0 && !onlyBookmarked && (
-        <section className="mt-4">
-          <div className="px-4 flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-1.5">
-              <div className="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
-                <Zap className="w-3.5 h-3.5 fill-amber-500" />
+        <section className="mt-5">
+          <div className="px-4 flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-amber-400 text-stone-900 flex items-center justify-center border border-stone-900 shadow-xs">
+                <Zap className="w-4 h-4 fill-stone-900" />
               </div>
               <div>
                 <h2 className="text-sm font-black text-stone-900 leading-none">
                   快速加團 · 馬上出發
                 </h2>
-                <p className="text-[10px] text-stone-500 mt-0.5">
-                  {coords ? "已依離你最近 ＋ 即將開始排序" : "活動快開始囉，開啟定位找離你最近的"}
+                <p className="text-[11px] text-stone-600 mt-0.5 font-medium">
+                  {coords ? "已依離你最近 ＋ 即將開始排序" : "活動快開始囉，抓定位找離你最近的"}
                 </p>
               </div>
             </div>
@@ -367,19 +407,19 @@ export default function HomePage() {
             <button
               onClick={() => requestLocation(true)}
               disabled={locating}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 ${
+              className={`px-3.5 py-2 rounded-2xl border-2 text-xs font-black flex items-center gap-1.5 transition-all active:scale-95 shadow-xs ${
                 coords
-                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                  : "bg-orange-500 text-white shadow-xs"
+                  ? "bg-emerald-600 text-white border-emerald-800"
+                  : "bg-orange-500 text-white border-stone-900 shadow-sm"
               }`}
             >
-              <Navigation className="w-3 h-3" />
+              <Navigation className="w-3.5 h-3.5" />
               {locating ? "定位中..." : coords ? "已定位附近" : "離我最近"}
             </button>
           </div>
 
           {gpsError && (
-            <p className="px-4 text-[11px] text-rose-600 font-medium mb-1.5">{gpsError}</p>
+            <p className="px-4 text-xs text-rose-700 font-bold mb-1.5">{gpsError}</p>
           )}
 
           <div className="flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-1">
@@ -389,26 +429,26 @@ export default function HomePage() {
 
               const cardInner = (
                 <div
-                  className={`w-60 shrink-0 p-3.5 rounded-2xl border-2 shadow-xs transition-all active:scale-[0.98] ${
+                  className={`w-60 shrink-0 p-3.5 rounded-2xl border-2 shadow-sm transition-all active:scale-[0.98] ${
                     isOnline
-                      ? "bg-violet-50/40 border-violet-200/80"
-                      : "bg-orange-50/40 border-orange-200/80"
+                      ? "bg-violet-50 border-violet-600"
+                      : "bg-orange-50 border-orange-500"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-black text-white ${
-                        isOnline ? "bg-violet-600" : "bg-orange-500"
+                        isOnline ? "bg-violet-700" : "bg-orange-600"
                       }`}
                     >
                       {isOnline ? "🌐 線上" : `📍 ${item.city}`}
                     </span>
                     {!item.locked && item.distanceKm !== null ? (
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[10px] font-black text-emerald-800 bg-white border border-emerald-400 px-1.5 py-0.5 rounded-md">
                         約 {item.distanceKm} km
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-stone-500">
+                      <span className="text-[10px] font-bold text-stone-700">
                         {cat.emoji} {cat.label}
                       </span>
                     )}
@@ -419,18 +459,18 @@ export default function HomePage() {
                   </div>
 
                   {item.locked ? (
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-orange-600 font-bold">
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-orange-700 font-black">
                       <span className="flex items-center gap-1">
                         <Lock className="w-3 h-3" /> 登入看時間地點
                       </span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </div>
                   ) : (
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-stone-600">
-                      <span className="font-bold text-orange-600">
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-stone-700">
+                      <span className="font-black text-orange-700">
                         {formatTaiwanTime(item.startTime)}
                       </span>
-                      <span className="font-bold text-stone-700">
+                      <span className="font-black text-stone-900">
                         {item.memberCount}/{item.maxMembers} 人
                       </span>
                     </div>
@@ -456,21 +496,21 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Interactive Taiwan Vector Map Toggle & Canvas */}
+      {/* Interactive Taiwan Vector Map Toggle & Quick Action Buttons */}
       <section className="px-4 mt-4 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setShowMap((v) => !v)}
-            className={`px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 border transition-all ${
+            className={`py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 border-2 shadow-xs transition-all active:scale-95 ${
               showMap
-                ? "bg-sky-50 text-sky-800 border-sky-200"
-                : "bg-white text-stone-700 border-stone-200"
+                ? "bg-sky-600 text-white border-sky-800"
+                : "bg-white text-stone-900 border-stone-800 hover:bg-sky-50"
             }`}
           >
-            <MapIcon className="w-4 h-4 text-sky-600" />
-            {showMap ? "收起台灣互動地圖" : "展開台灣互動地圖"}
+            <MapIcon className="w-4 h-4" />
+            {showMap ? "收起台灣地圖" : "展開台灣地圖"}
             {city !== "all" && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[10px]">
                 {city}
               </span>
             )}
@@ -478,13 +518,13 @@ export default function HomePage() {
 
           <button
             onClick={() => setOnlyBookmarked((v) => !v)}
-            className={`px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 border transition-all ${
+            className={`py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 border-2 shadow-xs transition-all active:scale-95 ${
               onlyBookmarked
-                ? "bg-amber-100 text-amber-800 border-amber-300"
-                : "bg-white text-stone-700 border-stone-200"
+                ? "bg-amber-500 text-white border-amber-700"
+                : "bg-white text-stone-900 border-stone-800 hover:bg-amber-50"
             }`}
           >
-            <Bookmark className={`w-3.5 h-3.5 ${onlyBookmarked ? "fill-amber-600" : ""}`} />
+            <Bookmark className={`w-4 h-4 ${onlyBookmarked ? "fill-white" : "text-amber-600"}`} />
             我的收藏
           </button>
         </div>
@@ -502,17 +542,17 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Search, City Dropdown, Duration Filter & Sort */}
-      <section ref={feedRef} className="px-4 mt-4 space-y-2.5">
+      {/* Search, Expandable Categories, Duration, Sort, and Clear All Button */}
+      <section ref={feedRef} className="px-4 mt-4 space-y-3">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋羽球、元旦升旗、拉麵、讀書、遊戲..."
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400/60"
+              placeholder="搜尋羽球、升旗、咖啡、甜點、逛展..."
+              className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white border-2 border-stone-800 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
           </div>
 
@@ -520,7 +560,7 @@ export default function HomePage() {
             value={city}
             onChange={(e) => setCity(e.target.value)}
             aria-label="選擇縣市或線上"
-            className="px-3 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs font-bold text-stone-700 focus:outline-none focus:ring-2 focus:ring-orange-400/60"
+            className="px-3 py-2.5 rounded-2xl bg-white border-2 border-stone-800 text-xs font-black text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-400"
           >
             <option value="all">全台灣</option>
             {TAIWAN_CITIES.map((c) => (
@@ -531,57 +571,37 @@ export default function HomePage() {
           </select>
         </div>
 
-        {/* Category Pills */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar py-0.5">
-          <button
-            onClick={() => setCategory("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border transition-all ${
-              category === "all"
-                ? "bg-stone-900 text-white border-stone-900"
-                : "bg-white text-stone-600 border-stone-200 hover:border-stone-300"
-            }`}
-          >
-            全部主題
-          </button>
-          {SQUAD_CATEGORIES.map((cat) => (
+        {/* Expandable Grouped Activity Categories ("全部活動類別") */}
+        <CategoryAccordionPicker
+          value={category}
+          onChange={(catId) => setCategory(catId)}
+          allowAll={true}
+        />
+
+        {/* Duration Filter Pills */}
+        <div className="grid grid-cols-4 gap-1.5">
+          {[
+            { id: "all", label: "不限時長" },
+            { id: "short", label: "≤1小時" },
+            { id: "medium", label: "1~3小時" },
+            { id: "long", label: "3小時+" },
+          ].map((d) => (
             <button
-              key={cat.id}
-              onClick={() => setCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition-all flex items-center gap-1 ${
-                category === cat.id
-                  ? "bg-orange-500 text-white border-orange-500 shadow-xs"
-                  : "bg-white text-stone-600 border-stone-200 hover:border-stone-300"
+              key={d.id}
+              onClick={() => setDuration(d.id as "all" | "short" | "medium" | "long")}
+              className={`py-2 rounded-xl border-2 text-xs font-black transition-all active:scale-95 ${
+                duration === d.id
+                  ? "bg-orange-500 text-white border-orange-700 shadow-xs"
+                  : "bg-white text-stone-900 border-stone-400 hover:border-stone-800"
               }`}
             >
-              <span>{cat.emoji}</span>
-              <span>{cat.label}</span>
+              {d.label}
             </button>
           ))}
         </div>
 
-        {/* Duration Filter + Sort Row */}
-        <div className="flex items-center justify-between gap-2 flex-wrap pt-0.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {[
-              { id: "all", label: "不限時長" },
-              { id: "short", label: "≤1小時" },
-              { id: "medium", label: "1~3小時" },
-              { id: "long", label: "3小時+" },
-            ].map((d) => (
-              <button
-                key={d.id}
-                onClick={() => setDuration(d.id as "all" | "short" | "medium" | "long")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition-colors ${
-                  duration === d.id
-                    ? "bg-orange-100 text-orange-700"
-                    : "bg-white border border-stone-200 text-stone-500"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-
+        {/* Sort Selector + Clear All Filters/Sort High-Contrast Button */}
+        <div className="flex items-center gap-2">
           <select
             value={sort}
             onChange={(e) => {
@@ -592,7 +612,7 @@ export default function HomePage() {
               }
             }}
             aria-label="排序方式"
-            className="px-2.5 py-1 rounded-xl bg-white border border-stone-200 text-[11px] font-bold text-stone-700"
+            className="flex-1 px-3 py-2.5 rounded-2xl bg-white border-2 border-stone-800 text-xs font-black text-stone-900"
           >
             <option value="latest">排序：最新發佈</option>
             <option value="soonest">排序：即將開始</option>
@@ -600,19 +620,32 @@ export default function HomePage() {
             <option value="duration_asc">排序：時長由短到長</option>
             <option value="duration_desc">排序：時長由長到短</option>
           </select>
+
+          <button
+            type="button"
+            onClick={handleClearAllFilters}
+            className={`px-3.5 py-2.5 rounded-2xl border-2 text-xs font-black flex items-center gap-1.5 shrink-0 transition-all active:scale-95 shadow-xs ${
+              hasActiveFilters
+                ? "bg-rose-600 text-white border-rose-800"
+                : "bg-stone-200 text-stone-800 border-stone-400 hover:bg-stone-300"
+            }`}
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            清空分類排序
+          </button>
         </div>
       </section>
 
       {/* Guest Info Strip */}
       {!loading && !authenticated && (
-        <div className="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-stone-900 text-white flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs">
+        <div className="mx-4 mt-3 px-4 py-3 rounded-2xl bg-stone-900 text-white border-2 border-stone-900 flex items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-2 text-xs font-bold">
             <Lock className="w-4 h-4 text-orange-400 shrink-0" />
             <span>訪客模式僅見標題與分類（可直接按讚／收藏／分享）</span>
           </div>
           <button
             onClick={() => setLoginModalOpen(true)}
-            className="px-3 py-1 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold shrink-0"
+            className="px-3.5 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-black shrink-0 border border-white/30 active:scale-95"
           >
             登入解鎖
           </button>
@@ -620,12 +653,12 @@ export default function HomePage() {
       )}
 
       {/* Feed List */}
-      <section className="px-4 mt-4 space-y-3 pb-16">
+      <section className="px-4 mt-4 space-y-3.5 pb-20">
         {loading ? (
           Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="p-4 rounded-3xl bg-white border border-stone-200/70 animate-pulse space-y-3"
+              className="p-4 rounded-3xl bg-white border-2 border-stone-200 animate-pulse space-y-3"
             >
               <div className="flex gap-2">
                 <div className="h-5 w-16 bg-stone-200 rounded-full" />
@@ -636,37 +669,46 @@ export default function HomePage() {
             </div>
           ))
         ) : posts.length === 0 ? (
-          <div className="text-center py-14 px-6 bg-white rounded-3xl border border-stone-200/70">
-            <div className="text-3xl mb-2">🔍</div>
-            <p className="font-bold text-stone-800">
+          <div className="text-center py-14 px-6 bg-white rounded-3xl border-2 border-stone-300 space-y-3">
+            <div className="text-3xl">🔍</div>
+            <p className="font-black text-stone-900">
               {onlyBookmarked ? "你還沒有收藏任何揪團" : "目前這個條件還沒有揪團"}
             </p>
-            <p className="text-xs text-stone-500 mt-1">
-              不如你來當第一個主揪，或是點右下角「找團精靈」重新篩選！
+            <p className="text-xs text-stone-600">
+              你可以點擊下方清空所有條件，或自己發起第一個揪團！
             </p>
-            <Link
-              href="/create"
-              className="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white text-sm font-bold shadow-sm"
-            >
-              立即發起揪團 +1
-            </Link>
+            <div className="flex items-center justify-center gap-2 pt-1">
+              {hasActiveFilters && (
+                <button
+                  onClick={handleClearAllFilters}
+                  className="px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-black"
+                >
+                  清空分類排序
+                </button>
+              )}
+              <Link
+                href="/create"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-black shadow-sm"
+              >
+                發起開團 +1
+              </Link>
+            </div>
           </div>
         ) : (
           posts.map((post) => {
             const cat = CATEGORY_MAP[post.category] || CATEGORY_MAP.other;
             const isOnline = post.isOnline;
 
-            // Color-coded border accent: Orange for Offline, Violet for Online
             const accentBorder = isOnline
-              ? "border-l-4 border-l-violet-500"
-              : "border-l-4 border-l-orange-500";
+              ? "border-l-[6px] border-l-violet-600"
+              : "border-l-[6px] border-l-orange-500";
 
             if (post.locked) {
               return (
                 <article
                   key={post.id}
                   onClick={() => setLoginModalOpen(true)}
-                  className={`p-4 rounded-3xl bg-white border border-stone-200/80 ${accentBorder} shadow-xs hover:border-orange-300 transition-all cursor-pointer`}
+                  className={`p-4 rounded-3xl bg-white border-2 border-stone-300 ${accentBorder} shadow-sm hover:border-stone-900 transition-all cursor-pointer`}
                 >
                   <div className="flex items-center gap-1.5 flex-wrap mb-2">
                     <span
@@ -678,29 +720,29 @@ export default function HomePage() {
                       {isOnline ? "線上組隊" : `實體 · ${post.city}`}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cat.badgeClass}`}
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border ${cat.badgeClass}`}
                     >
                       {cat.emoji} {cat.label}
                     </span>
                   </div>
 
-                  <h2 className="text-base font-bold text-stone-900 leading-snug">
+                  <h2 className="text-base font-black text-stone-900 leading-snug">
                     {post.title}
                   </h2>
 
                   {/* Locked Details Area */}
-                  <div className="mt-3 p-3 rounded-2xl bg-stone-50 border border-dashed border-stone-200 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs text-stone-500">
-                      <Lock className="w-4 h-4 text-orange-500 shrink-0" />
-                      <span>發文者、時間、詳細地點與活動內容已隱藏</span>
+                  <div className="mt-3 p-3 rounded-2xl bg-stone-100 border-2 border-dashed border-stone-400 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-stone-700">
+                      <Lock className="w-4 h-4 text-orange-600 shrink-0" />
+                      <span>發文者、時間、地點與內容已隱藏</span>
                     </div>
-                    <span className="text-xs font-bold text-orange-600 shrink-0 flex items-center">
+                    <span className="px-2.5 py-1 rounded-xl bg-stone-900 text-white text-xs font-black shrink-0 flex items-center">
                       登入解鎖 <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
 
                   {/* Guest-accessible Like / Bookmark / Share */}
-                  <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between">
+                  <div className="mt-3 pt-2.5 border-t border-stone-200 flex items-center justify-between gap-2">
                     <ReactionBar
                       postId={post.id}
                       title={post.title}
@@ -710,7 +752,7 @@ export default function HomePage() {
                       initialBookmarked={post.isBookmarked}
                       compact
                     />
-                    <span className="text-[11px] text-stone-400">可先按讚收藏再登入</span>
+                    <span className="text-[11px] font-bold text-stone-500">訪客可先讚/收藏</span>
                   </div>
                 </article>
               );
@@ -723,7 +765,7 @@ export default function HomePage() {
               <Link
                 key={post.id}
                 href={`/squad/${post.id}`}
-                className={`block p-4 rounded-3xl bg-white border border-stone-200/80 ${accentBorder} shadow-xs hover:border-orange-300 transition-all`}
+                className={`block p-4 rounded-3xl bg-white border-2 border-stone-300 ${accentBorder} shadow-sm hover:border-stone-900 transition-all`}
               >
                 {/* Badges Row */}
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -739,68 +781,68 @@ export default function HomePage() {
                         : `實體 · ${post.city}${post.district ? ` ${post.district}` : ""}`}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${cat.badgeClass}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black border ${cat.badgeClass}`}
                     >
                       {cat.emoji} {cat.label}
                     </span>
                   </div>
 
                   {post.isJoined ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black shrink-0">
                       {post.isHost ? "我是主揪" : "已 +1"}
                     </span>
                   ) : isClosed ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[11px] font-bold shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-stone-700 text-white text-[11px] font-black shrink-0">
                       已結團
                     </span>
                   ) : isFull ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[11px] font-bold shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-black shrink-0">
                       已額滿
                     </span>
                   ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-600 text-[11px] font-bold shrink-0">
+                    <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300 text-[11px] font-black shrink-0">
                       招募中
                     </span>
                   )}
                 </div>
 
                 {/* Title & Snippet */}
-                <h2 className="text-base font-bold text-stone-900 leading-snug">
+                <h2 className="text-base font-black text-stone-900 leading-snug">
                   {post.title}
                 </h2>
-                <p className="text-xs text-stone-600 mt-1.5 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-stone-700 mt-1.5 line-clamp-2 leading-relaxed font-medium">
                   {post.description}
                 </p>
 
                 {/* Two-Stage Timing + Location */}
-                <div className="mt-3 flex flex-col gap-1.5 text-xs text-stone-600 bg-stone-50/90 rounded-2xl p-3">
+                <div className="mt-3 flex flex-col gap-1.5 text-xs text-stone-700 bg-stone-100/90 rounded-2xl p-3 border border-stone-200">
                   {post.recruitEndTime && (
-                    <div className="flex items-center gap-2 text-[11px] text-amber-700 font-bold">
+                    <div className="flex items-center gap-2 text-[11px] text-amber-800 font-black">
                       <CalendarClock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                       <span>徵求至 {formatTaiwanTime(post.recruitEndTime)} 截止</span>
                     </div>
                   )}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Clock className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                    <Clock className="w-3.5 h-3.5 text-orange-600 shrink-0" />
                     <span className="font-black text-stone-900">
                       {formatTaiwanTime(post.startTime)}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-white border border-stone-200 text-[11px] font-bold text-stone-700">
-                      <Timer className="w-3 h-3 text-orange-500" />
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-white border border-stone-300 text-[11px] font-black text-stone-800">
+                      <Timer className="w-3 h-3 text-orange-600" />
                       {formatDuration(post.durationMinutes)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       {isOnline ? (
-                        <Globe className="w-3.5 h-3.5 text-violet-500 shrink-0" />
+                        <Globe className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                       ) : (
-                        <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                       )}
-                      <span className="truncate">{post.locationDetail}</span>
+                      <span className="truncate font-bold">{post.locationDetail}</span>
                     </div>
                     {post.distanceKm !== null && (
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">
+                      <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full shrink-0">
                         距 {post.distanceKm} km
                       </span>
                     )}
@@ -808,7 +850,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Footer: Author + ReactionBar + Stats */}
-                <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2 flex-wrap">
+                <div className="mt-3 pt-2.5 border-t border-stone-200 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 min-w-0">
                     <Avatar
                       displayName={post.author.displayName}
@@ -817,12 +859,12 @@ export default function HomePage() {
                       isAnonymous={post.author.isAnonymous}
                       size="sm"
                     />
-                    <span className="text-xs font-bold text-stone-700 truncate max-w-[110px]">
+                    <span className="text-xs font-black text-stone-800 truncate max-w-[105px]">
                       {post.author.displayName}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <ReactionBar
                       postId={post.id}
                       title={post.title}
@@ -832,11 +874,11 @@ export default function HomePage() {
                       initialBookmarked={post.isBookmarked}
                       compact
                     />
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-stone-700">
-                      <Users className="w-3.5 h-3.5 text-orange-500" />
+                    <span className="inline-flex items-center gap-1 text-xs font-black text-stone-900">
+                      <Users className="w-3.5 h-3.5 text-orange-600" />
                       {post.memberCount}/{post.maxMembers}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-xs text-stone-400">
+                    <span className="inline-flex items-center gap-0.5 text-xs font-bold text-stone-600">
                       <MessageCircle className="w-3.5 h-3.5" />
                       {post.commentCount}
                     </span>
@@ -848,14 +890,20 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Floating Genie Wizard Button */}
+      {/* Floating High-Contrast Back to Top & Refresh Button */}
       <div className="fixed bottom-24 right-4 sm:right-[max(1rem,calc(50%-240px))] z-30">
         <button
-          onClick={() => setWizardOpen(true)}
-          className="px-4 py-3 rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white font-black text-xs shadow-xl shadow-orange-500/30 flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-transform"
+          type="button"
+          onClick={handleBackToTopAndRefresh}
+          className="px-4 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white border-2 border-white font-black text-xs shadow-xl flex items-center gap-1.5 active:scale-95 transition-transform"
+          aria-label="回到頂部並刷新頁面"
         >
-          <Sparkles className="w-4 h-4" />
-          找團精靈
+          {refreshing ? (
+            <RefreshCw className="w-4 h-4 animate-spin text-orange-400" />
+          ) : (
+            <ArrowUp className="w-4 h-4 text-orange-400" />
+          )}
+          回頂部刷新
         </button>
       </div>
 

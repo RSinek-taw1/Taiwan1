@@ -55,24 +55,86 @@ export interface CategoryOption {
   id: string;
   label: string;
   emoji: string;
+  group: "outdoor" | "indoor" | "lifestyle" | "online_other";
   badgeClass: string;
 }
 
-export const SQUAD_CATEGORIES: CategoryOption[] = [
-  { id: "badminton", label: "羽球運動", emoji: "🏸", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  { id: "running", label: "慢跑健身", emoji: "🏃", badgeClass: "bg-sky-50 text-sky-700 border-sky-200" },
-  { id: "dining", label: "吃飯探店", emoji: "🍜", badgeClass: "bg-amber-50 text-amber-700 border-amber-200" },
-  { id: "coffee", label: "喝咖啡放空", emoji: "☕", badgeClass: "bg-orange-50 text-orange-700 border-orange-200" },
-  { id: "study", label: "讀書自習", emoji: "📚", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-  { id: "hiking", label: "爬山戶外", emoji: "⛰️", badgeClass: "bg-teal-50 text-teal-700 border-teal-200" },
-  { id: "gaming", label: "線上遊戲", emoji: "🎮", badgeClass: "bg-violet-50 text-violet-700 border-violet-200" },
-  { id: "streaming", label: "看直播/用App", emoji: "📺", badgeClass: "bg-pink-50 text-pink-700 border-pink-200" },
-  { id: "other", label: "其他揪團", emoji: "✨", badgeClass: "bg-stone-100 text-stone-700 border-stone-200" },
+export interface CategoryGroup {
+  id: CategoryOption["group"];
+  title: string;
+  emoji: string;
+  headerClass: string;
+  items: CategoryOption[];
+}
+
+export const CATEGORY_GROUPS: CategoryGroup[] = [
+  {
+    id: "outdoor",
+    title: "戶外活動",
+    emoji: "🏞️",
+    headerClass: "bg-emerald-50 text-emerald-900 border-emerald-200",
+    items: [
+      { id: "outdoor_ball", label: "戶外球類運動", emoji: "🏀", group: "outdoor", badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-300" },
+      { id: "outdoor_hiking", label: "登山", emoji: "⛰️", group: "outdoor", badgeClass: "bg-teal-50 text-teal-800 border-teal-300" },
+      { id: "outdoor_spots", label: "景點", emoji: "📸", group: "outdoor", badgeClass: "bg-lime-50 text-lime-800 border-lime-300" },
+    ],
+  },
+  {
+    id: "indoor",
+    title: "室內運動",
+    emoji: "🏋️",
+    headerClass: "bg-sky-50 text-sky-900 border-sky-200",
+    items: [
+      { id: "indoor_sport", label: "運動", emoji: "🏃", group: "indoor", badgeClass: "bg-sky-50 text-sky-800 border-sky-300" },
+      { id: "indoor_gym", label: "重訓", emoji: "🏋️", group: "indoor", badgeClass: "bg-blue-50 text-blue-800 border-blue-300" },
+      { id: "indoor_ball", label: "室內球類運動", emoji: "🏸", group: "indoor", badgeClass: "bg-cyan-50 text-cyan-800 border-cyan-300" },
+      { id: "indoor_swim", label: "游泳", emoji: "🏊", group: "indoor", badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-300" },
+    ],
+  },
+  {
+    id: "lifestyle",
+    title: "吃喝玩樂・生活探索",
+    emoji: "✨",
+    headerClass: "bg-amber-50 text-amber-900 border-amber-200",
+    items: [
+      { id: "exhibition", label: "逛展", emoji: "🖼️", group: "lifestyle", badgeClass: "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-300" },
+      { id: "event", label: "活動", emoji: "🎪", group: "lifestyle", badgeClass: "bg-rose-50 text-rose-800 border-rose-300" },
+      { id: "shopping", label: "購物", emoji: "🛍️", group: "lifestyle", badgeClass: "bg-pink-50 text-pink-800 border-pink-300" },
+      { id: "dining", label: "美食探店", emoji: "🍜", group: "lifestyle", badgeClass: "bg-amber-50 text-amber-800 border-amber-300" },
+      { id: "coffee", label: "咖啡", emoji: "☕", group: "lifestyle", badgeClass: "bg-orange-50 text-orange-800 border-orange-300" },
+      { id: "dessert", label: "甜點", emoji: "🍰", group: "lifestyle", badgeClass: "bg-rose-50 text-rose-800 border-rose-300" },
+      { id: "novelty", label: "新奇", emoji: "🤩", group: "lifestyle", badgeClass: "bg-yellow-50 text-yellow-800 border-yellow-300" },
+      { id: "chill", label: "放空", emoji: "☁️", group: "lifestyle", badgeClass: "bg-sky-50 text-sky-800 border-sky-300" },
+      { id: "reading", label: "閱讀", emoji: "📚", group: "lifestyle", badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-300" },
+    ],
+  },
+  {
+    id: "online_other",
+    title: "線上組隊・其它",
+    emoji: "🌐",
+    headerClass: "bg-violet-50 text-violet-900 border-violet-200",
+    items: [
+      { id: "gaming", label: "線上遊戲", emoji: "🎮", group: "online_other", badgeClass: "bg-violet-50 text-violet-800 border-violet-300" },
+      { id: "streaming", label: "看直播/用App", emoji: "📺", group: "online_other", badgeClass: "bg-purple-50 text-purple-800 border-purple-300" },
+      { id: "other", label: "其它", emoji: "✨", group: "online_other", badgeClass: "bg-stone-100 text-stone-800 border-stone-300" },
+    ],
+  },
 ];
 
-export const CATEGORY_MAP: Record<string, CategoryOption> = Object.fromEntries(
+export const SQUAD_CATEGORIES: CategoryOption[] = CATEGORY_GROUPS.flatMap((g) => g.items);
+
+const baseMap: Record<string, CategoryOption> = Object.fromEntries(
   SQUAD_CATEGORIES.map((c) => [c.id, c])
 );
+
+// Backwards-compatible aliases for legacy category keys
+export const CATEGORY_MAP: Record<string, CategoryOption> = {
+  ...baseMap,
+  badminton: baseMap.indoor_ball,
+  running: baseMap.indoor_sport,
+  study: baseMap.reading,
+  hiking: baseMap.outdoor_hiking,
+};
 
 export const DURATION_OPTIONS = [
   { minutes: 30, label: "30 分鐘（快閃）" },

@@ -71,7 +71,7 @@ async function main() {
     {
       authorId: yu.id,
       title: "今晚大安運動中心羽球歡樂場，缺 2 位新手友善！",
-      category: "badminton",
+      category: "indoor_ball",
       isOnline: false,
       city: "台北市",
       district: "大安區",
@@ -91,7 +91,7 @@ async function main() {
     {
       authorId: yu.id,
       title: "元旦總統府升旗典禮！一起熱血跨完年迎新年曙光 🇹🇼",
-      category: "other",
+      category: "event",
       isOnline: false,
       city: "台北市",
       district: "中正區",
@@ -111,7 +111,7 @@ async function main() {
     {
       authorId: mina.id,
       title: "明天下午勤美旁安靜咖啡廳，一起帶筆電讀書/工作 3 小時",
-      category: "study",
+      category: "reading",
       isOnline: false,
       city: "台中市",
       district: "西區",
@@ -151,7 +151,7 @@ async function main() {
     {
       authorId: yu.id,
       title: "週末早上象山輕鬆爬山看台北 101，下山一起吃早餐",
-      category: "hiking",
+      category: "outdoor_hiking",
       isOnline: false,
       city: "台北市",
       district: "信義區",
@@ -211,7 +211,7 @@ async function main() {
     {
       authorId: yu.id,
       title: "高雄愛河畔輕鬆慢跑 5K，配速 6:30~7:00 邊跑邊聊",
-      category: "running",
+      category: "indoor_sport",
       isOnline: false,
       city: "高雄市",
       district: "鹽埕區",
