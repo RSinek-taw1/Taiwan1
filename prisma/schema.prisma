@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String          @id @default(cuid())
+  email             String?         @unique
+  provider          String          @default("demo") // "google" | "line" | "demo"
+  providerAccountId String?
+  name              String?
+  displayName       String
+  isAnonymous       Boolean         @default(false)
+  anonymousCode     String          @default("0000")
+  image             String?
+  avatarColor       String          @default("from-orange-400 to-rose-500")
+  bio               String          @default("")
+  city              String          @default("台北市")
+  interests         String          @default("")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  posts             SquadPost[]
+  memberships       SquadMember[]
+  messages          SquadMessage[]
+  comments          PublicComment[]
+  following         Follow[]        @relation("UserFollowing")
+  followers         Follow[]        @relation("UserFollowers")
+
+  @@unique([provider, providerAccountId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+}
+
+model SquadPost {
+  id              String          @id @default(cuid())
+  authorId        String
+  title           String
+  category        String          // badminton, running, study, coffee, dining, hiking, gaming, streaming, other
+  isOnline        Boolean         @default(false)
+  city            String          // 22 縣市 or "線上"
+  district        String          @default("")
+  locationDetail  String
+  startTime       DateTime
+  timeFlexibility String          @default("準時集合")
+  description     String
+  maxMembers      Int             @default(4)
+  status          String          @default("OPEN") // OPEN | FULL | CLOSED
+  authorAnonymous Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  author          User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  members         SquadMember[]
+  messages        SquadMessage[]
+  comments        PublicComment[]
+}
+
+model SquadMember {
+  id        String    @id @default(cuid())
+  postId    String
+  userId    String
+  status    String    @default("APPROVED") // APPROVED | LEFT | REMOVED
+  note      String    @default("")
+  createdAt DateTime  @default(now())
+
+  post      SquadPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model SquadMessage {
+  id        String    @id @default(cuid())
+  postId    String
+  senderId  String
+  content   String
+  createdAt DateTime  @default(now())
+
+  post      SquadPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  sender    User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model PublicComment {
+  id        String    @id @default(cuid())
+  postId    String
+  authorId  String
+  content   String
+  createdAt DateTime  @default(now())
+
+  post      SquadPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}

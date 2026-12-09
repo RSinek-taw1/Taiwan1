@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --bg-warm: #faf8f5;
+  --brand-orange: #ff6b35;
+  --brand-rose: #f43f5e;
+}
+
+html,
+body {
+  background-color: var(--bg-warm);
+  color: #1c1917;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Hide scrollbar for horizontal filter pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
