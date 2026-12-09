@@ -4,12 +4,19 @@ import { getCurrentUser } from "@/auth";
 import { getPublicUserName } from "@/lib/constants";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await context.params;
     const currentUser = await getCurrentUser();
+    const { searchParams } = new URL(request.url);
+    const guestId = (searchParams.get("guestId") || request.headers.get("x-guest-id") || "").trim();
+    const actorKey = currentUser
+      ? `user:${currentUser.id}`
+      : guestId
+      ? `guest:${guestId}`
+      : null;
 
     if (!currentUser) {
       const guestPost = await prisma.squadPost.findUnique({
@@ -20,6 +27,7 @@ export async function GET(
           category: true,
           isOnline: true,
           city: true,
+          reactions: { select: { type: true, actorKey: true } },
         },
       });
       if (!guestPost) {
@@ -29,7 +37,21 @@ export async function GET(
         {
           authenticated: false,
           locked: true,
-          post: guestPost,
+          post: {
+            id: guestPost.id,
+            title: guestPost.title,
+            category: guestPost.category,
+            isOnline: guestPost.isOnline,
+            city: guestPost.city,
+            likeCount: guestPost.reactions.filter((r) => r.type === "LIKE").length,
+            bookmarkCount: guestPost.reactions.filter((r) => r.type === "BOOKMARK").length,
+            isLiked: actorKey
+              ? guestPost.reactions.some((r) => r.type === "LIKE" && r.actorKey === actorKey)
+              : false,
+            isBookmarked: actorKey
+              ? guestPost.reactions.some((r) => r.type === "BOOKMARK" && r.actorKey === actorKey)
+              : false,
+          },
           message: "請先透過 Google 或 LINE 登入，即可解鎖發文者、時間、地點與完整內容並 +1 組隊",
         },
         { status: 401 }
@@ -82,6 +104,9 @@ export async function GET(
           },
           orderBy: { createdAt: "asc" },
         },
+        reactions: {
+          select: { type: true, actorKey: true },
+        },
       },
     });
 
@@ -104,7 +129,12 @@ export async function GET(
         city: post.city,
         district: post.district,
         locationDetail: post.locationDetail,
+        googleMapsUrl: post.googleMapsUrl,
+        latitude: post.latitude,
+        longitude: post.longitude,
+        recruitEndTime: post.recruitEndTime ? post.recruitEndTime.toISOString() : null,
         startTime: post.startTime.toISOString(),
+        durationMinutes: post.durationMinutes,
         timeFlexibility: post.timeFlexibility,
         description: post.description,
         maxMembers: post.maxMembers,
@@ -112,6 +142,14 @@ export async function GET(
         status: post.status,
         isHost,
         isJoined,
+        likeCount: post.reactions.filter((r) => r.type === "LIKE").length,
+        bookmarkCount: post.reactions.filter((r) => r.type === "BOOKMARK").length,
+        isLiked: actorKey
+          ? post.reactions.some((r) => r.type === "LIKE" && r.actorKey === actorKey)
+          : false,
+        isBookmarked: actorKey
+          ? post.reactions.some((r) => r.type === "BOOKMARK" && r.actorKey === actorKey)
+          : false,
         createdAt: post.createdAt.toISOString(),
         author: {
           id: authorIsAnon ? null : post.author.id,

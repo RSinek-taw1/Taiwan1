@@ -30,6 +30,7 @@ model User {
   comments          PublicComment[]
   following         Follow[]        @relation("UserFollowing")
   followers         Follow[]        @relation("UserFollowers")
+  reactions         PostReaction[]
 
   @@unique([provider, providerAccountId])
 }
@@ -55,7 +56,12 @@ model SquadPost {
   city            String          // 22 縣市 or "線上"
   district        String          @default("")
   locationDetail  String
-  startTime       DateTime
+  googleMapsUrl   String          @default("")
+  latitude        Float?
+  longitude       Float?
+  recruitEndTime  DateTime?       // 徵求期截止時間 (ex: 即日起徵求至 12/31 23:00)
+  startTime       DateTime        // 活動預計開始日期與時間 (ex: 1/1 06:00)
+  durationMinutes Int             @default(120) // 預計活動時長（分鐘）
   timeFlexibility String          @default("準時集合")
   description     String
   maxMembers      Int             @default(4)
@@ -68,6 +74,21 @@ model SquadPost {
   members         SquadMember[]
   messages        SquadMessage[]
   comments        PublicComment[]
+  reactions       PostReaction[]
+}
+
+model PostReaction {
+  id        String    @id @default(cuid())
+  postId    String
+  userId    String?
+  actorKey  String    // "user:<id>" or "guest:<uuid>" — allows both members and guests to like/bookmark!
+  type      String    // "LIKE" | "BOOKMARK"
+  createdAt DateTime  @default(now())
+
+  post      SquadPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, actorKey, type])
 }
 
 model SquadMember {

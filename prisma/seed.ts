@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding Taiwan+1 database...");
+  console.log("Seeding Taiwan+1 database with timing, coordinates, and sample squads...");
 
   const users = await Promise.all([
     prisma.user.upsert({
@@ -61,12 +61,8 @@ async function main() {
 
   const [yu, mina, jay] = users;
 
-  // Check if posts already exist
-  const existingCount = await prisma.squadPost.count();
-  if (existingCount > 0) {
-    console.log("Seed posts already exist, skipping.");
-    return;
-  }
+  // Clear old posts to re-seed cleanly with new fields
+  await prisma.squadPost.deleteMany({});
 
   const now = new Date();
   const hoursFromNow = (h: number) => new Date(now.getTime() + h * 60 * 60 * 1000);
@@ -80,10 +76,36 @@ async function main() {
       city: "台北市",
       district: "大安區",
       locationDetail: "大安運動中心 3 樓羽球場（第 4 面）",
-      startTime: hoursFromNow(5),
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E5%AE%89%E9%81%8B%E5%8B%95%E4%B8%AD%E5%BF%83",
+      latitude: 25.0211,
+      longitude: 121.5463,
+      recruitEndTime: hoursFromNow(2),
+      startTime: hoursFromNow(3),
+      durationMinutes: 120,
       timeFlexibility: "準時集合",
-      description: "已經訂好 2 小時場地！程度初階到中下都歡迎，主要想流汗認識新朋友，場地費與球費現場平分（約 $150/人）。打完不想續攤也沒關係，各自回家～",
+      description:
+        "已經訂好 2 小時場地！程度初階到中下都歡迎，主要想流汗認識新朋友，場地費與球費現場平分（約 $150/人）。打完不想續攤也沒關係，各自回家～",
       maxMembers: 4,
+      authorAnonymous: false,
+    },
+    {
+      authorId: yu.id,
+      title: "元旦總統府升旗典禮！一起熱血跨完年迎新年曙光 🇹🇼",
+      category: "other",
+      isOnline: false,
+      city: "台北市",
+      district: "中正區",
+      locationDetail: "捷運台大醫院站 1 號出口集合",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E7%B8%BD%E7%B5%B1%E5%BA%9C%E5%8D%87%E6%97%97",
+      latitude: 25.0402,
+      longitude: 121.5119,
+      recruitEndTime: new Date("2026-12-31T23:00:00+08:00"),
+      startTime: new Date("2027-01-01T06:00:00+08:00"),
+      durationMinutes: 120,
+      timeFlexibility: "準時集合",
+      description:
+        "即日起徵求至 12/31 23:00！1/1 早上 06:00 集合，預計 2 個小時一起參加元旦升旗典禮，結束後想一起喝熱豆漿也歡迎，沒有人應該一個人過新年！",
+      maxMembers: 8,
       authorAnonymous: false,
     },
     {
@@ -93,24 +115,36 @@ async function main() {
       isOnline: false,
       city: "台中市",
       district: "西區",
-      locationDetail: "勤美誠品綠園道旁獨立咖啡廳（成團後聊天室給店名）",
+      locationDetail: "勤美誠品綠園道旁獨立咖啡廳",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E5%8B%A4%E7%BE%8E%E8%AA%A0%E5%93%81%E7%B6%A0%E5%9C%92%E9%81%93",
+      latitude: 24.1511,
+      longitude: 120.6639,
+      recruitEndTime: hoursFromNow(16),
       startTime: hoursFromNow(20),
+      durationMinutes: 180,
       timeFlexibility: "前後 30 分鐘可協調",
-      description: "自己在家容易滑手機分心，想找 2-3 位夥伴一起去咖啡廳各自專心讀書或趕進度！可以完全不聊天，休息時間再小聊一下就好，社恐友善。",
+      description:
+        "自己在家容易滑手機分心，想找 2-3 位夥伴一起去咖啡廳各自專心讀書或趕進度！可以完全不聊天，休息時間再小聊一下就好，社恐友善。",
       maxMembers: 4,
       authorAnonymous: false,
     },
     {
       authorId: jay.id,
-      title: "今晚 10 點線上開語音一起看棒球直播＋聊天，不當邊緣人",
+      title: "今晚線上開語音一起看棒球直播＋聊天，不當邊緣人",
       category: "streaming",
       isOnline: true,
       city: "線上",
-      district: "不限地區",
+      district: "線上組隊",
       locationDetail: "App 內建聊天室同步開聊（也可自選 Discord 語音）",
-      startTime: hoursFromNow(3),
+      googleMapsUrl: "",
+      latitude: null,
+      longitude: null,
+      recruitEndTime: hoursFromNow(1.5),
+      startTime: hoursFromNow(2),
+      durationMinutes: 150,
       timeFlexibility: "隨時可約、彈性配合",
-      description: "一個人看轉播好無聊，想找幾個同好一起邊看比賽邊吐槽！只打字不開麥也可以，隨時加入隨時離開。",
+      description:
+        "一個人看轉播好無聊，想找幾個同好一起邊看比賽邊吐槽！只打字不開麥也可以，隨時加入隨時離開。",
       maxMembers: 8,
       authorAnonymous: true,
     },
@@ -122,9 +156,15 @@ async function main() {
       city: "台北市",
       district: "信義區",
       locationDetail: "捷運象山站 2 號出口集合",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E6%8D%B7%E9%81%8B%E8%B1%A1%E5%B1%B1%E7%AB%99",
+      latitude: 25.0328,
+      longitude: 121.5696,
+      recruitEndTime: hoursFromNow(36),
       startTime: hoursFromNow(42),
+      durationMinutes: 120,
       timeFlexibility: "準時集合",
-      description: "步調很慢，大概走 1.5 小時拍照吹風。一個人爬山有點無聊，找 3 位夥伴邊走邊聊，下山去吃附近豆漿店，吃完就解散！",
+      description:
+        "步調很慢，大概走 1.5 小時拍照吹風。一個人爬山有點無聊，找 3 位夥伴邊走邊聊，下山去吃附近豆漿店，吃完就解散！",
       maxMembers: 4,
       authorAnonymous: false,
     },
@@ -136,9 +176,15 @@ async function main() {
       city: "台南市",
       district: "中西區",
       locationDetail: "國華街附近拉麵名店（店門口集合）",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8D%97%E5%9C%8B%E8%8F%AF%E8%A1%97",
+      latitude: 22.9932,
+      longitude: 120.1972,
+      recruitEndTime: hoursFromNow(24),
       startTime: hoursFromNow(28),
+      durationMinutes: 90,
       timeFlexibility: "前後 30 分鐘可協調",
-      description: "這間店一個人吃沒辦法點唐揚雞跟煎餃，想找 1-2 位愛吃拉麵的夥伴一起排隊分食！各付各的 AA 制。",
+      description:
+        "這間店一個人吃沒辦法點唐揚雞跟煎餃，想找 1-2 位愛吃拉麵的夥伴一起排隊分食！各付各的 AA 制。",
       maxMembers: 3,
       authorAnonymous: false,
     },
@@ -148,11 +194,17 @@ async function main() {
       category: "gaming",
       isOnline: true,
       city: "線上",
-      district: "不限地區",
+      district: "線上組隊",
       locationDetail: "台服英雄聯盟（+1 後在團內聊天室交換 ID）",
-      startTime: hoursFromNow(2),
+      googleMapsUrl: "",
+      latitude: null,
+      longitude: null,
+      recruitEndTime: hoursFromNow(1),
+      startTime: hoursFromNow(1.5),
+      durationMinutes: 60,
       timeFlexibility: "隨時可約、彈性配合",
-      description: "下班想放鬆玩個 2~3 場 ARAM，不壓力、不氣氛，只求大家開心玩。缺 3 位，新手老手都可以！",
+      description:
+        "下班想放鬆玩個 2~3 場 ARAM，不壓力、不氣氛，只求大家開心玩。缺 3 位，新手老手都可以！",
       maxMembers: 5,
       authorAnonymous: false,
     },
@@ -164,10 +216,36 @@ async function main() {
       city: "高雄市",
       district: "鹽埕區",
       locationDetail: "高雄流行音樂中心海風廣場集合",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E9%AB%98%E9%9B%84%E6%B5%81%E8%A1%8C%E9%9F%B3%E6%A8%82%E4%B8%AD%E5%BF%83",
+      latitude: 22.6186,
+      longitude: 120.2873,
+      recruitEndTime: hoursFromNow(14),
       startTime: hoursFromNow(18),
+      durationMinutes: 60,
       timeFlexibility: "前後 30 分鐘可協調",
-      description: "吹著海風慢慢跑，主要是養成運動習慣，跑完可以一起在超商買瓶水拉筋聊個天。",
+      description:
+        "吹著海風慢慢跑，主要是養成運動習慣，跑完可以一起在超商買瓶水拉筋聊個天。",
       maxMembers: 6,
+      authorAnonymous: false,
+    },
+    {
+      authorId: mina.id,
+      title: "花蓮七星潭看海發呆喝咖啡，短暫放空 1 小時",
+      category: "coffee",
+      isOnline: false,
+      city: "花蓮縣",
+      district: "新城鄉",
+      locationDetail: "七星潭風景區海岸咖啡車旁",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=%E8%8A%B1%E8%93%AE%E4%B8%83%E6%98%9F%E6%BD%AD",
+      latitude: 24.0277,
+      longitude: 121.6292,
+      recruitEndTime: hoursFromNow(10),
+      startTime: hoursFromNow(12),
+      durationMinutes: 60,
+      timeFlexibility: "前後 30 分鐘可協調",
+      description:
+        "天氣不錯想看海吹風，找也在花蓮的夥伴一起買杯咖啡坐著聽海浪聲，聊不聊都隨意！",
+      maxMembers: 3,
       authorAnonymous: false,
     },
   ];
@@ -176,7 +254,6 @@ async function main() {
     const post = await prisma.squadPost.create({
       data,
     });
-    // Host is automatically a member
     await prisma.squadMember.create({
       data: {
         postId: post.id,
@@ -189,7 +266,17 @@ async function main() {
       data: {
         postId: post.id,
         senderId: data.authorId,
-        content: "歡迎大家 +1 加入！有任何問題都可以直接在團內聊天室說，不用先加私人 LINE 也沒關係喔～",
+        content:
+          "歡迎大家 +1 加入！有任何問題都可以直接在團內聊天室說，不用先加私人 LINE 也沒關係喔～",
+      },
+    });
+    // Add a couple initial likes so cards feel alive
+    await prisma.postReaction.create({
+      data: {
+        postId: post.id,
+        userId: data.authorId,
+        actorKey: `user:${data.authorId}`,
+        type: "LIKE",
       },
     });
   }

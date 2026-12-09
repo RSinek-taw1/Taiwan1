@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
-import { getPublicUserName, SQUAD_CATEGORIES, TAIWAN_CITIES } from "@/lib/constants";
+import {
+  CITY_COORDINATES,
+  getPublicUserName,
+  haversineDistanceKm,
+  SQUAD_CATEGORIES,
+  TAIWAN_CITIES,
+} from "@/lib/constants";
 
 const createPostSchema = z.object({
   title: z.string().trim().min(3, "標題至少 3 個字").max(60, "標題最多 60 個字"),
@@ -11,7 +17,16 @@ const createPostSchema = z.object({
   city: z.string().refine((v) => (TAIWAN_CITIES as readonly string[]).includes(v), "請選擇有效縣市或線上"),
   district: z.string().trim().max(30).optional().default(""),
   locationDetail: z.string().trim().min(2, "請填寫集合地點或線上方式").max(120),
-  startTime: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "請選擇有效時間"),
+  googleMapsUrl: z.string().trim().max(500).optional().default(""),
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
+  recruitEndTime: z
+    .string()
+    .optional()
+    .nullable()
+    .refine((v) => !v || !Number.isNaN(Date.parse(v)), "徵求截止時間格式有誤"),
+  startTime: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "請選擇有效活動開始時間"),
+  durationMinutes: z.number().int().min(15).max(1440).default(120),
   timeFlexibility: z.string().trim().max(40).optional().default("準時集合"),
   description: z.string().trim().min(5, "請輸入至少 5 字的活動說明").max(1000),
   maxMembers: z.number().int().min(2).max(50).default(4),
@@ -22,13 +37,45 @@ export async function GET(request: NextRequest) {
   try {
     const currentUser = await getCurrentUser();
     const { searchParams } = new URL(request.url);
+    const mode = searchParams.get("mode") || "all"; // all | offline | online
     const city = searchParams.get("city") || "";
     const category = searchParams.get("category") || "";
     const q = (searchParams.get("q") || "").trim();
     const timeFilter = searchParams.get("time") || "all";
+    const duration = searchParams.get("duration") || "all"; // all | short | medium | long
+    const sort = searchParams.get("sort") || "latest"; // latest | soonest | duration_asc | duration_desc | nearest | quick_join
     const mine = searchParams.get("mine") || "";
+    const guestId = (searchParams.get("guestId") || request.headers.get("x-guest-id") || "").trim();
+    const latParam = searchParams.get("lat");
+    const lngParam = searchParams.get("lng");
+    const userLat = latParam !== null && latParam !== "" ? Number(latParam) : null;
+    const userLng = lngParam !== null && lngParam !== "" ? Number(lngParam) : null;
+    const hasGps =
+      userLat !== null && userLng !== null && !Number.isNaN(userLat) && !Number.isNaN(userLng);
+
+    const actorKey = currentUser
+      ? `user:${currentUser.id}`
+      : guestId
+      ? `guest:${guestId}`
+      : null;
+
+    // Also compute city counts for the Taiwan Vector Map (all open/active posts)
+    const cityGroups = await prisma.squadPost.groupBy({
+      by: ["city"],
+      _count: { _all: true },
+    });
+    const cityCounts: Record<string, number> = {};
+    for (const g of cityGroups) {
+      cityCounts[g.city] = g._count._all;
+    }
 
     const where: Record<string, unknown> = {};
+
+    if (mode === "online") {
+      where.isOnline = true;
+    } else if (mode === "offline") {
+      where.isOnline = false;
+    }
 
     if (city && city !== "all") {
       if (city === "線上") {
@@ -51,12 +98,26 @@ export async function GET(request: NextRequest) {
           { district: { contains: q } },
         ];
       } else {
-        // Guests can only search by title
         where.title = { contains: q };
       }
     }
 
-    if (currentUser && mine === "hosted") {
+    if (duration === "short") {
+      where.durationMinutes = { lte: 60 };
+    } else if (duration === "medium") {
+      where.durationMinutes = { gt: 60, lte: 180 };
+    } else if (duration === "long") {
+      where.durationMinutes = { gt: 180 };
+    }
+
+    if (mine === "bookmarked" && actorKey) {
+      where.reactions = {
+        some: {
+          actorKey,
+          type: "BOOKMARK",
+        },
+      };
+    } else if (currentUser && mine === "hosted") {
       where.authorId = currentUser.id;
     } else if (currentUser && mine === "joined") {
       where.members = {
@@ -81,31 +142,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // STRICT GUEST ISOLATION: Only select title, city, isOnline, category for guests
-    if (!currentUser) {
-      const guestPosts = await prisma.squadPost.findMany({
-        where,
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          isOnline: true,
-          city: true,
-        },
-        orderBy: { createdAt: "desc" },
-        take: 40,
-      });
-
-      return NextResponse.json({
-        authenticated: false,
-        posts: guestPosts.map((p) => ({
-          ...p,
-          locked: true,
-        })),
-      });
-    }
-
-    const posts = await prisma.squadPost.findMany({
+    const rawPosts = await prisma.squadPost.findMany({
       where,
       include: {
         author: {
@@ -123,30 +160,112 @@ export async function GET(request: NextRequest) {
           where: { status: "APPROVED" },
           select: { userId: true },
         },
+        reactions: {
+          select: { type: true, actorKey: true },
+        },
         _count: {
           select: { comments: true, messages: true },
         },
       },
       orderBy: [{ createdAt: "desc" }],
-      take: 50,
+      take: 60,
     });
 
-    const formatted = posts.map((post) => {
+    // Compute distance & sorting in memory (fast for <=60 items and supports GPS Haversine + quick_join)
+    const nowMs = Date.now();
+    const enriched = rawPosts.map((post) => {
+      const coords =
+        post.latitude != null && post.longitude != null
+          ? { lat: post.latitude, lng: post.longitude }
+          : !post.isOnline && CITY_COORDINATES[post.city]
+          ? CITY_COORDINATES[post.city]
+          : null;
+
+      const distanceKm =
+        hasGps && coords ? haversineDistanceKm(userLat!, userLng!, coords.lat, coords.lng) : null;
+
+      const likeCount = post.reactions.filter((r) => r.type === "LIKE").length;
+      const bookmarkCount = post.reactions.filter((r) => r.type === "BOOKMARK").length;
+      const isLiked = actorKey
+        ? post.reactions.some((r) => r.type === "LIKE" && r.actorKey === actorKey)
+        : false;
+      const isBookmarked = actorKey
+        ? post.reactions.some((r) => r.type === "BOOKMARK" && r.actorKey === actorKey)
+        : false;
+
+      // Quick-join score: prioritize open upcoming squads that are close in time AND close in distance
+      const hoursUntilStart = (post.startTime.getTime() - nowMs) / (1000 * 60 * 60);
+      const isUpcoming = hoursUntilStart > -1;
+      const timePenalty = isUpcoming ? Math.max(0, hoursUntilStart) : 9999;
+      const distPenalty = distanceKm !== null ? distanceKm * 0.6 : post.isOnline ? 8 : 50;
+      const statusPenalty = post.status === "OPEN" ? 0 : 10000;
+      const quickJoinScore = statusPenalty + timePenalty + distPenalty;
+
+      return {
+        post,
+        distanceKm,
+        likeCount,
+        bookmarkCount,
+        isLiked,
+        isBookmarked,
+        quickJoinScore,
+      };
+    });
+
+    if (sort === "soonest") {
+      enriched.sort((a, b) => a.post.startTime.getTime() - b.post.startTime.getTime());
+    } else if (sort === "duration_asc") {
+      enriched.sort((a, b) => a.post.durationMinutes - b.post.durationMinutes);
+    } else if (sort === "duration_desc") {
+      enriched.sort((a, b) => b.post.durationMinutes - a.post.durationMinutes);
+    } else if (sort === "nearest") {
+      enriched.sort((a, b) => (a.distanceKm ?? 99999) - (b.distanceKm ?? 99999));
+    } else if (sort === "quick_join") {
+      enriched.sort((a, b) => a.quickJoinScore - b.quickJoinScore);
+    }
+
+    // Also compute top 4 Quick-Join squads for the home highlight strip
+    const quickJoinCandidates = [...enriched]
+      .filter((item) => item.post.status === "OPEN")
+      .sort((a, b) => a.quickJoinScore - b.quickJoinScore)
+      .slice(0, 5);
+
+    const formatForGuest = (item: (typeof enriched)[number]) => ({
+      id: item.post.id,
+      locked: true as const,
+      title: item.post.title,
+      category: item.post.category,
+      isOnline: item.post.isOnline,
+      city: item.post.city,
+      likeCount: item.likeCount,
+      bookmarkCount: item.bookmarkCount,
+      isLiked: item.isLiked,
+      isBookmarked: item.isBookmarked,
+    });
+
+    const formatForMember = (item: (typeof enriched)[number]) => {
+      const { post } = item;
       const isAnon = post.authorAnonymous || post.author.isAnonymous;
       const memberCount = post.members.length;
-      const isJoined = post.members.some((m) => m.userId === currentUser.id);
-      const isHost = post.authorId === currentUser.id;
+      const isJoined = post.members.some((m) => m.userId === currentUser!.id);
+      const isHost = post.authorId === currentUser!.id;
 
       return {
         id: post.id,
-        locked: false,
+        locked: false as const,
         title: post.title,
         category: post.category,
         isOnline: post.isOnline,
         city: post.city,
         district: post.district,
         locationDetail: post.locationDetail,
+        googleMapsUrl: post.googleMapsUrl,
+        latitude: post.latitude,
+        longitude: post.longitude,
+        distanceKm: item.distanceKm,
+        recruitEndTime: post.recruitEndTime ? post.recruitEndTime.toISOString() : null,
         startTime: post.startTime.toISOString(),
+        durationMinutes: post.durationMinutes,
         timeFlexibility: post.timeFlexibility,
         description: post.description,
         maxMembers: post.maxMembers,
@@ -156,6 +275,10 @@ export async function GET(request: NextRequest) {
         isHost,
         commentCount: post._count.comments,
         messageCount: post._count.messages,
+        likeCount: item.likeCount,
+        bookmarkCount: item.bookmarkCount,
+        isLiked: item.isLiked,
+        isBookmarked: item.isBookmarked,
         createdAt: post.createdAt.toISOString(),
         author: {
           id: isAnon ? null : post.author.id,
@@ -165,11 +288,22 @@ export async function GET(request: NextRequest) {
           avatarColor: post.author.avatarColor,
         },
       };
-    });
+    };
+
+    if (!currentUser) {
+      return NextResponse.json({
+        authenticated: false,
+        cityCounts,
+        quickJoin: quickJoinCandidates.map(formatForGuest),
+        posts: enriched.map(formatForGuest),
+      });
+    }
 
     return NextResponse.json({
       authenticated: true,
-      posts: formatted,
+      cityCounts,
+      quickJoin: quickJoinCandidates.map(formatForMember),
+      posts: enriched.map(formatForMember),
     });
   } catch (error) {
     console.error("GET /api/posts error:", error);
@@ -197,6 +331,10 @@ export async function POST(request: NextRequest) {
     const isOnline = data.isOnline || data.city === "線上";
     const city = isOnline ? "線上" : data.city;
 
+    const fallbackCoords = !isOnline ? CITY_COORDINATES[city] : null;
+    const latitude = isOnline ? null : data.latitude ?? fallbackCoords?.lat ?? null;
+    const longitude = isOnline ? null : data.longitude ?? fallbackCoords?.lng ?? null;
+
     const post = await prisma.squadPost.create({
       data: {
         authorId: currentUser.id,
@@ -206,7 +344,12 @@ export async function POST(request: NextRequest) {
         city,
         district: isOnline ? "線上組隊" : data.district,
         locationDetail: data.locationDetail,
+        googleMapsUrl: isOnline ? "" : data.googleMapsUrl,
+        latitude,
+        longitude,
+        recruitEndTime: data.recruitEndTime ? new Date(data.recruitEndTime) : null,
         startTime: new Date(data.startTime),
+        durationMinutes: data.durationMinutes,
         timeFlexibility: data.timeFlexibility,
         description: data.description,
         maxMembers: data.maxMembers,

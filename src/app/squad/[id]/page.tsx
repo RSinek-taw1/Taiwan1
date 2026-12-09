@@ -18,10 +18,19 @@ import {
   CheckCircle2,
   XCircle,
   Shield,
+  CalendarClock,
+  Timer,
+  ExternalLink,
 } from "lucide-react";
-import { CATEGORY_MAP } from "@/lib/constants";
+import {
+  buildGoogleMapsLink,
+  CATEGORY_MAP,
+  formatDuration,
+} from "@/lib/constants";
+import { getOrCreateGuestId } from "@/lib/guestId";
 import { Avatar } from "@/components/Avatar";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
+import { ReactionBar } from "@/components/ReactionBar";
 
 interface SquadDetail {
   id: string;
@@ -31,7 +40,12 @@ interface SquadDetail {
   city: string;
   district: string;
   locationDetail: string;
+  googleMapsUrl: string;
+  latitude: number | null;
+  longitude: number | null;
+  recruitEndTime: string | null;
   startTime: string;
+  durationMinutes: number;
   timeFlexibility: string;
   description: string;
   maxMembers: number;
@@ -39,6 +53,10 @@ interface SquadDetail {
   status: string;
   isHost: boolean;
   isJoined: boolean;
+  likeCount: number;
+  bookmarkCount: number;
+  isLiked: boolean;
+  isBookmarked: boolean;
   author: {
     id: string | null;
     displayName: string;
@@ -88,6 +106,17 @@ interface ChatMessage {
   };
 }
 
+function formatDateTime(iso: string) {
+  return new Date(iso).toLocaleString("zh-TW", {
+    month: "numeric",
+    day: "numeric",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
 export default function SquadDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -100,6 +129,10 @@ export default function SquadDetailPage() {
     category: string;
     isOnline: boolean;
     city: string;
+    likeCount: number;
+    bookmarkCount: number;
+    isLiked: boolean;
+    isBookmarked: boolean;
   } | null>(null);
   const [post, setPost] = useState<SquadDetail | null>(null);
   const [error, setError] = useState("");
@@ -108,19 +141,18 @@ export default function SquadDetailPage() {
   const [activeTab, setActiveTab] = useState<"chat" | "comments">("chat");
   const [joinLoading, setJoinLoading] = useState(false);
 
-  // In-app Squad Chat
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [sendingChat, setSendingChat] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Public Q&A comments
   const [commentInput, setCommentInput] = useState("");
   const [sendingComment, setSendingComment] = useState(false);
 
   const loadPost = useCallback(async () => {
     try {
-      const res = await fetch(`/api/posts/${id}`);
+      const guestId = getOrCreateGuestId();
+      const res = await fetch(`/api/posts/${id}?guestId=${encodeURIComponent(guestId)}`);
       const data = await res.json();
       if (res.status === 401 && data.locked) {
         setLockedPost(data.post);
@@ -252,7 +284,7 @@ export default function SquadDetailPage() {
     );
   }
 
-  // Locked Guest View
+  // Locked Guest View (still allows Like, Bookmark, Share!)
   if (lockedPost) {
     const cat = CATEGORY_MAP[lockedPost.category] || CATEGORY_MAP.other;
     return (
@@ -265,15 +297,28 @@ export default function SquadDetailPage() {
         </button>
 
         <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-sm space-y-4">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${
+                lockedPost.isOnline ? "bg-violet-600" : "bg-orange-500"
+              }`}
+            >
+              {lockedPost.isOnline ? "🌐 線上組隊" : `📍 實體 · ${lockedPost.city}`}
+            </span>
             <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${cat.badgeClass}`}>
               {cat.emoji} {cat.label}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-700">
-              {lockedPost.city}
-            </span>
           </div>
           <h1 className="text-xl font-black text-stone-900">{lockedPost.title}</h1>
+
+          <ReactionBar
+            postId={lockedPost.id}
+            title={lockedPost.title}
+            initialLikeCount={lockedPost.likeCount}
+            initialBookmarkCount={lockedPost.bookmarkCount}
+            initialLiked={lockedPost.isLiked}
+            initialBookmarked={lockedPost.isBookmarked}
+          />
 
           <div className="p-5 rounded-2xl bg-orange-50/70 border border-orange-200/80 text-center space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-white text-orange-500 flex items-center justify-center mx-auto shadow-xs">
@@ -315,21 +360,22 @@ export default function SquadDetailPage() {
   }
 
   const cat = CATEGORY_MAP[post.category] || CATEGORY_MAP.other;
-  const formattedTime = new Date(post.startTime).toLocaleString("zh-TW", {
-    month: "numeric",
-    day: "numeric",
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-
   const isFull = post.memberCount >= post.maxMembers;
+  const mapsUrl = !post.isOnline
+    ? buildGoogleMapsLink(
+        post.googleMapsUrl,
+        post.locationDetail,
+        post.city,
+        post.district,
+        post.latitude,
+        post.longitude
+      )
+    : "";
 
   return (
     <main className="min-h-screen pb-10">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/70 px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/70 px-4 py-3 flex items-center justify-between">
         <button
           onClick={() => router.back()}
           className="p-2 -ml-2 rounded-full hover:bg-stone-100 text-stone-700"
@@ -343,14 +389,24 @@ export default function SquadDetailPage() {
 
       <div className="p-4 space-y-4">
         {/* Main Squad Card */}
-        <section className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs space-y-4">
+        <section
+          className={`p-5 rounded-3xl bg-white border border-stone-200/80 border-t-4 ${
+            post.isOnline ? "border-t-violet-600" : "border-t-orange-500"
+          } shadow-xs space-y-4`}
+        >
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${
+                  post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                }`}
+              >
+                {post.isOnline
+                  ? "🌐 線上組隊"
+                  : `📍 實體 · ${post.city}${post.district ? ` ${post.district}` : ""}`}
+              </span>
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${cat.badgeClass}`}>
                 {cat.emoji} {cat.label}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-700">
-                {post.city} {post.district && !post.isOnline ? post.district : ""}
               </span>
             </div>
             <span
@@ -367,6 +423,16 @@ export default function SquadDetailPage() {
           </div>
 
           <h1 className="text-xl font-black text-stone-900 leading-snug">{post.title}</h1>
+
+          {/* Like / Bookmark / Share */}
+          <ReactionBar
+            postId={post.id}
+            title={post.title}
+            initialLikeCount={post.likeCount}
+            initialBookmarkCount={post.bookmarkCount}
+            initialLiked={post.isLiked}
+            initialBookmarked={post.isBookmarked}
+          />
 
           {/* Author Row */}
           <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50">
@@ -400,27 +466,60 @@ export default function SquadDetailPage() {
             )}
           </div>
 
-          {/* Time & Location */}
-          <div className="space-y-2 text-sm text-stone-700">
+          {/* Two-Stage Timing & Google Maps Location */}
+          <div className="space-y-2.5 text-sm text-stone-700 bg-stone-50/70 p-3.5 rounded-2xl border border-stone-100">
+            {post.recruitEndTime && (
+              <div className="flex items-start gap-2.5 pb-2 border-b border-stone-200/60">
+                <CalendarClock className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                <div>
+                  <div className="text-xs font-bold text-amber-800">徵求期</div>
+                  <div className="text-xs text-stone-700 font-bold">
+                    即日起徵求至 {formatDateTime(post.recruitEndTime)}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-orange-500 mt-0.5 shrink-0" />
               <div>
-                <div className="font-bold text-stone-900">{formattedTime}</div>
-                <div className="text-xs text-stone-500">{post.timeFlexibility}</div>
+                <div className="font-black text-stone-900 flex items-center gap-2 flex-wrap">
+                  <span>活動時間：{formatDateTime(post.startTime)}</span>
+                  <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-white border border-orange-200 text-orange-700 text-xs font-bold">
+                    <Timer className="w-3 h-3" />
+                    {formatDuration(post.durationMinutes)}
+                  </span>
+                </div>
+                <div className="text-xs text-stone-500 mt-0.5">{post.timeFlexibility}</div>
               </div>
             </div>
-            <div className="flex items-start gap-2.5">
-              {post.isOnline ? (
-                <Globe className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" />
-              ) : (
-                <MapPin className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
-              )}
-              <div className="font-medium text-stone-800">{post.locationDetail}</div>
+
+            <div className="flex items-start justify-between gap-2 pt-1">
+              <div className="flex items-start gap-2.5 min-w-0">
+                {post.isOnline ? (
+                  <Globe className="w-4 h-4 text-violet-500 mt-0.5 shrink-0" />
+                ) : (
+                  <MapPin className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
+                )}
+                <div className="font-medium text-stone-800 break-words">{post.locationDetail}</div>
+              </div>
             </div>
+
+            {mapsUrl && (
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 w-full py-2.5 px-3 rounded-xl bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                開啟 Google Maps 導航至集合地點
+              </a>
+            )}
           </div>
 
           {/* Description */}
-          <div className="pt-2 border-t border-stone-100">
+          <div className="pt-1">
             <p className="text-sm text-stone-700 whitespace-pre-wrap leading-relaxed">
               {post.description}
             </p>

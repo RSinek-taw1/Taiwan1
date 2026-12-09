@@ -1,17 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Globe, MapPin, Send, Ghost } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ArrowLeft,
+  Globe,
+  MapPin,
+  Send,
+  Ghost,
+  CalendarClock,
+  Clock,
+  Timer,
+  Navigation,
+  ExternalLink,
+} from "lucide-react";
+import {
+  buildGoogleMapsLink,
+  DURATION_OPTIONS,
   SQUAD_CATEGORIES,
   TAIWAN_CITIES,
   TIME_FLEX_OPTIONS,
 } from "@/lib/constants";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
 
-function defaultDateTimeLocal() {
-  const d = new Date(Date.now() + 2 * 60 * 60 * 1000);
+function formatLocalInput(hoursAhead: number) {
+  const d = new Date(Date.now() + hoursAhead * 60 * 60 * 1000);
   d.setMinutes(0, 0, 0);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
@@ -19,18 +32,29 @@ function defaultDateTimeLocal() {
   )}:${pad(d.getMinutes())}`;
 }
 
-export default function CreateSquadPage() {
+function CreateSquadForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("badminton");
-  const [isOnline, setIsOnline] = useState(false);
+  const [category, setCategory] = useState(searchParams.get("category") || "badminton");
+  const [isOnline, setIsOnline] = useState(searchParams.get("mode") === "online");
   const [city, setCity] = useState("台北市");
   const [district, setDistrict] = useState("");
   const [locationDetail, setLocationDetail] = useState("");
-  const [startTime, setStartTime] = useState(defaultDateTimeLocal());
+  const [googleMapsUrl, setGoogleMapsUrl] = useState("");
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const [recruitEndTime, setRecruitEndTime] = useState(formatLocalInput(2));
+  const [startTime, setStartTime] = useState(formatLocalInput(4));
+  const [durationMinutes, setDurationMinutes] = useState(
+    Number(searchParams.get("duration")) || 120
+  );
   const [timeFlexibility, setTimeFlexibility] = useState<string>(TIME_FLEX_OPTIONS[0]);
   const [maxMembers, setMaxMembers] = useState(4);
   const [description, setDescription] = useState("");
@@ -51,6 +75,31 @@ export default function CreateSquadPage() {
       .finally(() => setCheckingAuth(false));
   }, []);
 
+  function captureCurrentGps() {
+    if (!("geolocation" in navigator)) {
+      setError("你的裝置瀏覽器不支援定位功能");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setLatitude(lat);
+        setLongitude(lng);
+        if (!googleMapsUrl) {
+          setGoogleMapsUrl(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
+        }
+        setLocating(false);
+      },
+      () => {
+        setError("無法取得目前定位，仍可手動輸入地點或貼上 Google Maps 連結");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -67,7 +116,12 @@ export default function CreateSquadPage() {
           city: isOnline ? "線上" : city,
           district: isOnline ? "線上組隊" : district,
           locationDetail,
+          googleMapsUrl: isOnline ? "" : googleMapsUrl,
+          latitude: isOnline ? null : latitude,
+          longitude: isOnline ? null : longitude,
+          recruitEndTime: recruitEndTime ? new Date(recruitEndTime).toISOString() : null,
           startTime: new Date(startTime).toISOString(),
+          durationMinutes: Number(durationMinutes),
           timeFlexibility,
           maxMembers: Number(maxMembers),
           description,
@@ -101,9 +155,14 @@ export default function CreateSquadPage() {
     );
   }
 
+  const previewMapUrl =
+    !isOnline && locationDetail.trim()
+      ? buildGoogleMapsLink(googleMapsUrl, locationDetail, city, district, latitude, longitude)
+      : "";
+
   return (
-    <main className="min-h-screen pb-10">
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/70 px-4 py-3 flex items-center gap-3">
+    <main className="min-h-screen pb-12">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/70 px-4 py-3 flex items-center gap-3">
         <button
           onClick={() => router.back()}
           className="p-2 -ml-2 rounded-full hover:bg-stone-100 text-stone-700"
@@ -113,7 +172,7 @@ export default function CreateSquadPage() {
         </button>
         <div>
           <h1 className="text-base font-black text-stone-900">發起新揪團 +1</h1>
-          <p className="text-[11px] text-stone-500">填寫想做的事、時間與地點，立刻找夥伴</p>
+          <p className="text-[11px] text-stone-500">設定徵求期、活動時間時長與地點，馬上找夥伴</p>
         </div>
       </header>
 
@@ -123,6 +182,37 @@ export default function CreateSquadPage() {
             {error}
           </div>
         )}
+
+        {/* Physical vs Online High-Contrast Switch */}
+        <div className="space-y-2">
+          <label className="text-xs font-bold text-stone-700">活動型態（顏色區分）</label>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsOnline(false)}
+              className={`py-3.5 rounded-2xl border-2 text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
+                !isOnline
+                  ? "bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/25"
+                  : "bg-orange-50/50 text-orange-700 border-orange-200"
+              }`}
+            >
+              <MapPin className="w-4 h-4" />
+              線下實體見面
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsOnline(true)}
+              className={`py-3.5 rounded-2xl border-2 text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
+                isOnline
+                  ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-600/25"
+                  : "bg-violet-50/50 text-violet-700 border-violet-200"
+              }`}
+            >
+              <Globe className="w-4 h-4" />
+              線上組隊活動
+            </button>
+          </div>
+        </div>
 
         {/* Title */}
         <div className="space-y-1.5">
@@ -136,7 +226,7 @@ export default function CreateSquadPage() {
             maxLength={60}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="例如：今晚大安運動中心打羽球、週末一起去咖啡廳讀書..."
+            placeholder="例如：1/1 總統府元旦升旗！一起熱血迎新年"
             className="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
           />
           <p className="text-[11px] text-stone-400">未登入訪客只看得到標題、縣市/線上與活動分類。</p>
@@ -158,7 +248,7 @@ export default function CreateSquadPage() {
                 }}
                 className={`py-2.5 px-2 rounded-2xl border text-xs font-bold transition-all flex items-center justify-center gap-1 ${
                   category === cat.id
-                    ? "bg-orange-500 text-white border-orange-500 shadow-xs"
+                    ? "bg-stone-900 text-white border-stone-900 shadow-xs"
                     : "bg-white text-stone-700 border-stone-200 hover:border-stone-300"
                 }`}
               >
@@ -169,134 +259,180 @@ export default function CreateSquadPage() {
           </div>
         </div>
 
-        {/* Physical vs Online */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-stone-700">集合方式</label>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setIsOnline(false)}
-              className={`py-3 rounded-2xl border text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
-                !isOnline
-                  ? "bg-stone-900 text-white border-stone-900"
-                  : "bg-white text-stone-600 border-stone-200"
-              }`}
-            >
-              <MapPin className="w-4 h-4" />
-              實體見面
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsOnline(true)}
-              className={`py-3 rounded-2xl border text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
-                isOnline
-                  ? "bg-violet-600 text-white border-violet-600"
-                  : "bg-white text-stone-600 border-stone-200"
-              }`}
-            >
-              <Globe className="w-4 h-4" />
-              線上組隊
-            </button>
+        {/* Two-Stage Timing Card */}
+        <div className="p-4 rounded-3xl bg-white border border-stone-200/90 space-y-4">
+          <div className="text-xs font-black text-stone-900 flex items-center gap-1.5">
+            <CalendarClock className="w-4 h-4 text-orange-500" />
+            揪團時間規劃（徵求期 ＋ 活動開始與時長）
           </div>
-        </div>
 
-        {/* City + District + Detail */}
-        {!isOnline ? (
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-stone-700">縣市</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-amber-800 flex items-center gap-1">
+              1️⃣ 徵求期截止時間（即日起徵求至何時？）
+            </label>
+            <input
+              type="datetime-local"
+              value={recruitEndTime}
+              onChange={(e) => setRecruitEndTime(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-stone-700 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-orange-500" />
+                2️⃣ 活動開始日期與時間 <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="datetime-local"
+                required
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-stone-700 flex items-center gap-1">
+                <Timer className="w-3.5 h-3.5 text-orange-500" />
+                3️⃣ 預計活動多久
+              </label>
               <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full px-3 py-3 rounded-2xl bg-white border border-stone-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-orange-400"
               >
-                {TAIWAN_CITIES.filter((c) => c !== "線上").map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                {DURATION_OPTIONS.map((d) => (
+                  <option key={d.minutes} value={d.minutes}>
+                    {d.label}
                   </option>
                 ))}
               </select>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-stone-700">區域（選填）</label>
-              <input
-                type="text"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                placeholder="例如：大安區、西區"
-                maxLength={20}
-                className="w-full px-3 py-3 rounded-2xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-              />
-            </div>
           </div>
-        ) : null}
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-stone-700">
-            {isOnline ? "線上方式 / 平台（僅登入可見）" : "集合地點（僅登入可見）"}{" "}
-            <span className="text-rose-500">*</span>
-          </label>
-          <input
-            type="text"
-            required
-            value={locationDetail}
-            onChange={(e) => setLocationDetail(e.target.value)}
-            placeholder={
-              isOnline
-                ? "例如：App 內建聊天室、Discord 語音、Switch 連線..."
-                : "例如：捷運象山站 2 號出口、總圖 3F 閱覽區..."
-            }
-            maxLength={120}
-            className="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-          />
+          <div className="flex gap-2 flex-wrap">
+            {TIME_FLEX_OPTIONS.map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => setTimeFlexibility(opt)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                  timeFlexibility === opt
+                    ? "bg-orange-100 text-orange-700 border-orange-300"
+                    : "bg-white text-stone-600 border-stone-200"
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Time & Max Members */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Location + Google Maps Integration */}
+        <div className="p-4 rounded-3xl bg-white border border-stone-200/90 space-y-3.5">
+          {!isOnline && (
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">縣市</label>
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                >
+                  {TAIWAN_CITIES.filter((c) => c !== "線上").map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">區域（選填）</label>
+                <input
+                  type="text"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  placeholder="例如：大安區、中正區"
+                  maxLength={20}
+                  className="w-full px-3 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                />
+              </div>
+            </div>
+          )}
+
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-stone-700">
-              希望時間 <span className="text-rose-500">*</span>
+              {isOnline ? "線上方式 / 平台（僅登入可見）" : "集合地點（僅登入可見）"}{" "}
+              <span className="text-rose-500">*</span>
             </label>
             <input
-              type="datetime-local"
+              type="text"
               required
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              className="w-full px-3.5 py-3 rounded-2xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              value={locationDetail}
+              onChange={(e) => setLocationDetail(e.target.value)}
+              placeholder={
+                isOnline
+                  ? "例如：App 內建聊天室、Discord 語音、Switch 連線..."
+                  : "例如：捷運台大醫院站 1 號出口、大安運動中心..."
+              }
+              maxLength={120}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
           </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-700">人數上限（含自己）</label>
-            <select
-              value={maxMembers}
-              onChange={(e) => setMaxMembers(Number(e.target.value))}
-              className="w-full px-3.5 py-3 rounded-2xl bg-white border border-stone-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-orange-400"
-            >
-              {[2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map((n) => (
-                <option key={n} value={n}>
-                  {n} 人成團
-                </option>
-              ))}
-            </select>
-          </div>
+
+          {!isOnline && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-bold text-stone-700">
+                  Google Maps 連結（選填，留空會自動依地點產生導航）
+                </label>
+                <button
+                  type="button"
+                  onClick={captureCurrentGps}
+                  disabled={locating}
+                  className="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 shrink-0"
+                >
+                  <Navigation className="w-3 h-3" />
+                  {locating ? "抓取中..." : latitude ? "已附目前座標" : "抓我目前定位"}
+                </button>
+              </div>
+              <input
+                type="url"
+                value={googleMapsUrl}
+                onChange={(e) => setGoogleMapsUrl(e.target.value)}
+                placeholder="貼上 Google 地圖分享網址（https://maps.app.goo.gl/...）"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400"
+              />
+              {previewMapUrl && (
+                <a
+                  href={previewMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" /> 預覽 Google 地圖導航位置
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Time Flex */}
-        <div className="flex gap-2 flex-wrap">
-          {TIME_FLEX_OPTIONS.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => setTimeFlexibility(opt)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                timeFlexibility === opt
-                  ? "bg-orange-100 text-orange-700 border-orange-300"
-                  : "bg-white text-stone-600 border-stone-200"
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
+        {/* Max Members */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-stone-700">人數上限（含自己）</label>
+          <select
+            value={maxMembers}
+            onChange={(e) => setMaxMembers(Number(e.target.value))}
+            className="w-full px-3.5 py-3 rounded-2xl bg-white border border-stone-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-orange-400"
+          >
+            {[2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map((n) => (
+              <option key={n} value={n}>
+                {n} 人成團
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Description */}
@@ -343,5 +479,19 @@ export default function CreateSquadPage() {
         </button>
       </form>
     </main>
+  );
+}
+
+export default function CreateSquadPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="p-4">
+          <div className="h-48 rounded-3xl bg-white border border-stone-200 animate-pulse" />
+        </main>
+      }
+    >
+      <CreateSquadForm />
+    </Suspense>
   );
 }
