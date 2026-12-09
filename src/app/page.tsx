@@ -345,10 +345,10 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* 3-Column Left-Center-Right Entry Cards: Offline (Orange) | Wizard (Gradient) | Online (Violet) */}
-      <section className="px-4 mt-4">
-        <div className="grid grid-cols-3 gap-2.5">
-          {/* Left: Offline Physical Squads (Orange) */}
+      {/* 2 + 1 Entry: [Offline Orange | Online Violet] on top, Wizard Gradient full-width below */}
+      <section className="px-4 mt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          {/* Top-left: Offline Physical Squads (Orange) */}
           <button
             type="button"
             onClick={() => {
@@ -360,39 +360,21 @@ export default function HomePage() {
                 if (city === "線上") setCity("all");
               }
             }}
-            className={`btn-3d py-3.5 px-2 rounded-3xl flex flex-col items-center justify-center text-center gap-1.5 ${
-              mode === "offline"
-                ? "bg-orange-500 text-white ring-2 ring-orange-300"
-                : "bg-orange-500 text-white hover:bg-orange-600"
+            className={`btn-3d py-5 px-3 rounded-3xl bg-orange-500 hover:bg-orange-600 text-white flex flex-col items-center justify-center text-center gap-2 ${
+              mode === "offline" ? "ring-4 ring-orange-200" : ""
             }`}
           >
-            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
-              <MapPin className="w-5 h-5 text-white" />
+            <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+              <MapPin className="w-6 h-6 text-white" />
             </div>
-            <div className="text-xs font-black leading-tight">
-              <div>我要找</div>
-              <div>實體活動</div>
-              <div>揪團+1</div>
-            </div>
-          </button>
-
-          {/* Center: Lazy Wizard (Orange-to-Violet Gradient) */}
-          <button
-            type="button"
-            onClick={() => setWizardOpen(true)}
-            className="btn-3d py-3.5 px-2 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white hover:brightness-105 flex flex-col items-center justify-center text-center gap-1.5"
-          >
-            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 fill-yellow-200 text-yellow-100" />
-            </div>
-            <div className="text-xs font-black leading-tight">
-              <div>我是懶人</div>
-              <div>請精靈</div>
-              <div>幫我選！</div>
+            <div className="text-sm font-black leading-snug">
+              我要找實體活動
+              <br />
+              揪團+1
             </div>
           </button>
 
-          {/* Right: Online Squads (Violet) */}
+          {/* Top-right: Online Squads (Violet) */}
           <button
             type="button"
             onClick={() => {
@@ -408,22 +390,31 @@ export default function HomePage() {
                 }, 120);
               }
             }}
-            className={`btn-3d py-3.5 px-2 rounded-3xl flex flex-col items-center justify-center text-center gap-1.5 ${
-              mode === "online"
-                ? "bg-violet-600 text-white ring-2 ring-violet-300"
-                : "bg-violet-600 text-white hover:bg-violet-700"
+            className={`btn-3d py-5 px-3 rounded-3xl bg-violet-600 hover:bg-violet-700 text-white flex flex-col items-center justify-center text-center gap-2 ${
+              mode === "online" ? "ring-4 ring-violet-200" : ""
             }`}
           >
-            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
-              <Globe className="w-5 h-5 text-white" />
+            <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+              <Globe className="w-6 h-6 text-white" />
             </div>
-            <div className="text-xs font-black leading-tight">
-              <div>我要找</div>
-              <div>線上online</div>
-              <div>組隊+1</div>
+            <div className="text-sm font-black leading-snug">
+              我要找線上online
+              <br />
+              組隊+1
             </div>
           </button>
         </div>
+
+        {/* Bottom: Lazy Wizard (Orange-to-Violet Gradient, full width) */}
+        <button
+          type="button"
+          onClick={() => setWizardOpen(true)}
+          className="btn-3d-lg w-full py-4 px-5 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white hover:brightness-105 flex items-center justify-center gap-2.5 text-center"
+        >
+          <Sparkles className="w-6 h-6 fill-yellow-200 text-yellow-100 shrink-0" />
+          <span className="text-base font-black">我是懶人，請精靈幫我選！</span>
+          <Sparkles className="w-6 h-6 fill-yellow-200 text-yellow-100 shrink-0" />
+        </button>
       </section>
 
       {/* Active Mode Banner for Offline (Orange) or Online (Violet) */}
