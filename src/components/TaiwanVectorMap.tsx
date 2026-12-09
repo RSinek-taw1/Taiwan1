@@ -6,6 +6,7 @@ interface TaiwanVectorMapProps {
   selectedCity: string;
   cityCounts: Record<string, number>;
   onSelectCity: (city: string) => void;
+  onSelectOnline?: () => void;
   hasGps?: boolean;
   locating?: boolean;
   gpsError?: string;
@@ -66,6 +67,7 @@ export function TaiwanVectorMap({
   selectedCity,
   cityCounts,
   onSelectCity,
+  onSelectOnline,
   hasGps = false,
   locating = false,
   gpsError = "",
@@ -81,34 +83,36 @@ export function TaiwanVectorMap({
             <MapPin className="w-4 h-4 text-orange-600" />
             全台灣互動地圖快選
           </h3>
-          <p className="text-[11px] text-stone-600 font-medium">點擊縣市看揪團，橘點代表目前有團</p>
+          <p className="text-[11px] text-stone-600 font-medium">點擊縣市看線下實體揪團，橘點代表目前有團</p>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {selectedCity !== "all" && (
-            <button
-              type="button"
-              onClick={() => onSelectCity("all")}
-              className="btn-3d-sm px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-900 text-[11px] font-black flex items-center gap-1"
-            >
-              <RotateCcw className="w-3 h-3" />
-              全台灣
-            </button>
-          )}
+        {selectedCity !== "all" && (
           <button
             type="button"
-            onClick={() => onSelectCity(selectedCity === "線上" ? "all" : "線上")}
-            className={`btn-3d-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 ${
-              selectedCity === "線上"
-                ? "bg-violet-600 text-white"
-                : "bg-violet-100 text-violet-900"
-            }`}
+            onClick={() => onSelectCity("all")}
+            className="btn-3d-sm px-3 py-1.5 rounded-xl bg-stone-100 text-stone-900 text-xs font-black flex items-center gap-1 shrink-0"
           >
-            <Globe className="w-3 h-3" />
-            線上 ({onlineCount})
+            <RotateCcw className="w-3.5 h-3.5" />
+            看全台灣
           </button>
-        </div>
+        )}
       </div>
+
+      {/* HUGE "我要找線上揪團" 3D Button */}
+      <button
+        type="button"
+        onClick={() => {
+          if (onSelectOnline) {
+            onSelectOnline();
+          } else {
+            onSelectCity("線上");
+          }
+        }}
+        className="btn-3d w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black text-sm flex items-center justify-center gap-2"
+      >
+        <Globe className="w-5 h-5 shrink-0" />
+        <span>🌐 我要找線上揪團（目前 {onlineCount} 團）</span>
+      </button>
 
       {/* Interactive SVG Map with HUGE "離我最近" 3D Button at the top blank area */}
       <div className="relative w-full bg-gradient-to-b from-sky-100/80 via-cyan-50/40 to-sky-100/70 rounded-2xl border-2 border-sky-300 overflow-hidden p-3 space-y-2">

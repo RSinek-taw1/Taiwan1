@@ -375,6 +375,7 @@ export default function HomePage() {
             onClick={() => {
               setMode("online");
               setCity("all");
+              setShowMap(false);
             }}
             className={`btn-3d py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
               mode === "online"
@@ -386,6 +387,29 @@ export default function HomePage() {
             線上組隊
           </button>
         </div>
+
+        {/* Clear Active Mode Banner when viewing Online Squads */}
+        {mode === "online" && (
+          <div className="mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-2 border-stone-900 shadow-sm flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Globe className="w-5 h-5 shrink-0 text-violet-200" />
+              <div className="text-xs leading-snug">
+                <div className="font-black">🌐 目前模式：只看「線上揪團活動」</div>
+                <div className="text-[11px] text-violet-100">已自動收起台灣地圖，隨時隨地線上組隊！</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("all");
+                setShowMap(true);
+              }}
+              className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-violet-900 text-[11px] font-black shrink-0"
+            >
+              看全部
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Quick Join Strip (Nearest + Starting Soon) */}
@@ -539,10 +563,22 @@ export default function HomePage() {
             locating={locating}
             gpsError={gpsError}
             onRequestLocation={() => requestLocation(true)}
+            onSelectOnline={() => {
+              setMode("online");
+              setCity("all");
+              setShowMap(false);
+              setTimeout(() => {
+                feedRef.current?.scrollIntoView({ behavior: "smooth" });
+              }, 120);
+            }}
             onSelectCity={(c) => {
               setCity(c);
-              if (c === "線上") setMode("online");
-              else if (c !== "all") setMode("offline");
+              if (c === "線上") {
+                setMode("online");
+                setShowMap(false);
+              } else if (c !== "all") {
+                setMode("offline");
+              }
             }}
           />
         )}
@@ -584,7 +620,10 @@ export default function HomePage() {
           onChange={(catId) => setCategory(catId)}
           onModeChange={(nextMode) => {
             setMode(nextMode);
-            if (nextMode === "online") setCity("all");
+            if (nextMode === "online") {
+              setCity("all");
+              setShowMap(false);
+            }
             if (nextMode === "offline" && city === "線上") setCity("all");
           }}
           allowAll={true}
