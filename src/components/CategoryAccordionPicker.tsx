@@ -26,12 +26,12 @@ export function CategoryAccordionPicker({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`w-full px-4 py-3 rounded-2xl border-2 font-black text-sm flex items-center justify-between gap-2 shadow-sm transition-all active:scale-[0.99] ${
+        className={`btn-3d w-full px-4 py-3.5 rounded-2xl font-black text-sm flex items-center justify-between gap-2 ${
           selected
-            ? "bg-stone-900 text-white border-stone-900"
+            ? "bg-stone-900 text-white"
             : open
-            ? "bg-orange-50 text-orange-950 border-orange-500"
-            : "bg-white text-stone-900 border-stone-800 hover:bg-stone-50"
+            ? "bg-orange-100 text-orange-950"
+            : "bg-white text-stone-900"
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -69,10 +69,10 @@ export function CategoryAccordionPicker({
                 onChange("all");
                 setOpen(false);
               }}
-              className={`w-full py-2.5 px-3 rounded-xl border-2 text-xs font-black flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
+              className={`btn-3d-sm w-full py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 ${
                 value === "all"
-                  ? "bg-stone-900 text-white border-stone-900"
-                  : "bg-stone-100 text-stone-900 border-stone-300 hover:border-stone-500"
+                  ? "bg-stone-900 text-white"
+                  : "bg-stone-100 text-stone-900"
               }`}
             >
               {value === "all" && <Check className="w-3.5 h-3.5 text-orange-400" />}
@@ -100,10 +100,10 @@ export function CategoryAccordionPicker({
                         onChange(item.id);
                         setOpen(false);
                       }}
-                      className={`py-2.5 px-2 rounded-xl border-2 text-xs font-black flex items-center justify-center gap-1 transition-all active:scale-95 ${
+                      className={`btn-3d-sm py-2.5 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 ${
                         isActive
-                          ? "bg-orange-500 text-white border-orange-600 shadow-sm"
-                          : "bg-stone-50 text-stone-900 border-stone-300 hover:border-stone-800 hover:bg-white"
+                          ? "bg-orange-500 text-white"
+                          : "bg-white text-stone-900 hover:bg-orange-50"
                       }`}
                     >
                       <span>{item.emoji}</span>

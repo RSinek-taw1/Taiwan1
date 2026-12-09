@@ -41,6 +41,7 @@ function CreateSquadForm() {
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(searchParams.get("category") || "indoor_ball");
+  const [customCategory, setCustomCategory] = useState("");
   const [isOnline, setIsOnline] = useState(searchParams.get("mode") === "online");
   const [city, setCity] = useState("台北市");
   const [district, setDistrict] = useState("");
@@ -112,6 +113,8 @@ function CreateSquadForm() {
         body: JSON.stringify({
           title,
           category,
+          customCategory:
+            category === "offline_other" || category === "online_other" ? customCategory : "",
           isOnline,
           city: isOnline ? "線上" : city,
           district: isOnline ? "線上組隊" : district,
@@ -190,10 +193,10 @@ function CreateSquadForm() {
             <button
               type="button"
               onClick={() => setIsOnline(false)}
-              className={`py-3.5 rounded-2xl border-2 text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
+              className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
                 !isOnline
-                  ? "bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-500/25"
-                  : "bg-orange-50/50 text-orange-700 border-orange-200"
+                  ? "bg-orange-500 text-white"
+                  : "bg-orange-50 text-orange-900"
               }`}
             >
               <MapPin className="w-4 h-4" />
@@ -202,10 +205,10 @@ function CreateSquadForm() {
             <button
               type="button"
               onClick={() => setIsOnline(true)}
-              className={`py-3.5 rounded-2xl border-2 text-sm font-black flex items-center justify-center gap-1.5 transition-all ${
+              className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
                 isOnline
-                  ? "bg-violet-600 text-white border-violet-600 shadow-md shadow-violet-600/25"
-                  : "bg-violet-50/50 text-violet-700 border-violet-200"
+                  ? "bg-violet-600 text-white"
+                  : "bg-violet-50 text-violet-900"
               }`}
             >
               <Globe className="w-4 h-4" />
@@ -232,19 +235,43 @@ function CreateSquadForm() {
           <p className="text-[11px] text-stone-400">未登入訪客只看得到標題、縣市/線上與活動分類。</p>
         </div>
 
-        {/* Category (Expandable Grouped Picker) */}
-        <div className="space-y-1.5">
+        {/* Category (Expandable Grouped Picker + Custom Category Input) */}
+        <div className="space-y-2">
           <label className="text-xs font-black text-stone-900">活動類別</label>
           <CategoryAccordionPicker
             value={category}
             allowAll={false}
             onChange={(catId) => {
               setCategory(catId);
-              if (catId === "gaming" || catId === "streaming") {
+              if (catId === "gaming" || catId === "streaming" || catId === "online_other") {
                 setIsOnline(true);
+              } else if (catId === "offline_other") {
+                setIsOnline(false);
               }
             }}
           />
+          {(category === "offline_other" || category === "online_other") && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border-2 border-stone-900 space-y-1.5">
+              <label className="text-xs font-black text-stone-900">
+                {category === "online_other"
+                  ? "🌐 請自訂「線上其它」的活動類別 *"
+                  : "✨ 請自訂「線下其它」的活動類別 *"}
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={16}
+                value={customCategory}
+                onChange={(e) => setCustomCategory(e.target.value)}
+                placeholder={
+                  category === "online_other"
+                    ? "例如：線上K歌、一起寫程式、線上讀書會..."
+                    : "例如：桌遊、密室逃脫、看電影、攝影外拍..."
+                }
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-stone-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-400"
+              />
+            </div>
+          )}
         </div>
 
         {/* Two-Stage Timing Card */}
@@ -460,7 +487,7 @@ function CreateSquadForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-95 active:scale-[0.99] text-white font-black text-base shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+          className="btn-3d-lg w-full py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 hover:brightness-105 text-white font-black text-base flex items-center justify-center gap-2 disabled:opacity-60"
         >
           <Send className="w-4 h-4" />
           {submitting ? "發佈中..." : "立即發佈揪團 +1"}

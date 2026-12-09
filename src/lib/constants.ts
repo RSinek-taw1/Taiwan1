@@ -106,17 +106,18 @@ export const CATEGORY_GROUPS: CategoryGroup[] = [
       { id: "novelty", label: "新奇", emoji: "🤩", group: "lifestyle", badgeClass: "bg-yellow-50 text-yellow-800 border-yellow-300" },
       { id: "chill", label: "放空", emoji: "☁️", group: "lifestyle", badgeClass: "bg-sky-50 text-sky-800 border-sky-300" },
       { id: "reading", label: "閱讀", emoji: "📚", group: "lifestyle", badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-300" },
+      { id: "offline_other", label: "線下其它", emoji: "✨", group: "lifestyle", badgeClass: "bg-orange-100 text-orange-900 border-orange-400" },
     ],
   },
   {
     id: "online_other",
-    title: "線上組隊・其它",
+    title: "線上組隊",
     emoji: "🌐",
     headerClass: "bg-violet-50 text-violet-900 border-violet-200",
     items: [
       { id: "gaming", label: "線上遊戲", emoji: "🎮", group: "online_other", badgeClass: "bg-violet-50 text-violet-800 border-violet-300" },
       { id: "streaming", label: "看直播/用App", emoji: "📺", group: "online_other", badgeClass: "bg-purple-50 text-purple-800 border-purple-300" },
-      { id: "other", label: "其它", emoji: "✨", group: "online_other", badgeClass: "bg-stone-100 text-stone-800 border-stone-300" },
+      { id: "online_other", label: "線上其它", emoji: "🌐", group: "online_other", badgeClass: "bg-violet-100 text-violet-900 border-violet-400" },
     ],
   },
 ];
@@ -130,11 +131,23 @@ const baseMap: Record<string, CategoryOption> = Object.fromEntries(
 // Backwards-compatible aliases for legacy category keys
 export const CATEGORY_MAP: Record<string, CategoryOption> = {
   ...baseMap,
+  other: baseMap.offline_other,
   badminton: baseMap.indoor_ball,
   running: baseMap.indoor_sport,
   study: baseMap.reading,
   hiking: baseMap.outdoor_hiking,
 };
+
+export function getCategoryDisplay(category: string, customCategory?: string | null) {
+  const base = CATEGORY_MAP[category] || CATEGORY_MAP.offline_other;
+  if ((category === "offline_other" || category === "online_other") && customCategory?.trim()) {
+    return {
+      ...base,
+      label: customCategory.trim(),
+    };
+  }
+  return base;
+}
 
 export const DURATION_OPTIONS = [
   { minutes: 30, label: "30 分鐘（快閃）" },

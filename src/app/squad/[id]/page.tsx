@@ -24,8 +24,8 @@ import {
 } from "lucide-react";
 import {
   buildGoogleMapsLink,
-  CATEGORY_MAP,
   formatDuration,
+  getCategoryDisplay,
 } from "@/lib/constants";
 import { getOrCreateGuestId } from "@/lib/guestId";
 import { Avatar } from "@/components/Avatar";
@@ -36,6 +36,7 @@ interface SquadDetail {
   id: string;
   title: string;
   category: string;
+  customCategory?: string;
   isOnline: boolean;
   city: string;
   district: string;
@@ -127,6 +128,7 @@ export default function SquadDetailPage() {
     id: string;
     title: string;
     category: string;
+    customCategory?: string;
     isOnline: boolean;
     city: string;
     likeCount: number;
@@ -286,7 +288,7 @@ export default function SquadDetailPage() {
 
   // Locked Guest View (still allows Like, Bookmark, Share!)
   if (lockedPost) {
-    const cat = CATEGORY_MAP[lockedPost.category] || CATEGORY_MAP.other;
+    const cat = getCategoryDisplay(lockedPost.category, lockedPost.customCategory);
     return (
       <main className="min-h-screen p-4">
         <button
@@ -359,7 +361,7 @@ export default function SquadDetailPage() {
     );
   }
 
-  const cat = CATEGORY_MAP[post.category] || CATEGORY_MAP.other;
+  const cat = getCategoryDisplay(post.category, post.customCategory);
   const isFull = post.memberCount >= post.maxMembers;
   const mapsUrl = !post.isOnline
     ? buildGoogleMapsLink(
@@ -587,10 +589,10 @@ export default function SquadDetailPage() {
             <button
               onClick={handleToggleJoin}
               disabled={joinLoading || (!post.isJoined && (isFull || post.status === "CLOSED"))}
-              className={`w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50 ${
+              className={`btn-3d-lg w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50 ${
                 post.isJoined
-                  ? "bg-stone-100 hover:bg-stone-200 text-stone-700"
-                  : "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/25"
+                  ? "bg-stone-100 hover:bg-stone-200 text-stone-900"
+                  : "bg-gradient-to-r from-orange-500 to-rose-600 text-white"
               }`}
             >
               {post.isJoined ? (

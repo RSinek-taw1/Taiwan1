@@ -13,6 +13,7 @@ import {
 const createPostSchema = z.object({
   title: z.string().trim().min(3, "標題至少 3 個字").max(60, "標題最多 60 個字"),
   category: z.string().refine((v) => SQUAD_CATEGORIES.some((c) => c.id === v), "請選擇有效分類"),
+  customCategory: z.string().trim().max(16, "自訂類別最多 16 個字").optional().default(""),
   isOnline: z.boolean().default(false),
   city: z.string().refine((v) => (TAIWAN_CITIES as readonly string[]).includes(v), "請選擇有效縣市或線上"),
   district: z.string().trim().max(30).optional().default(""),
@@ -235,6 +236,7 @@ export async function GET(request: NextRequest) {
       locked: true as const,
       title: item.post.title,
       category: item.post.category,
+      customCategory: item.post.customCategory,
       isOnline: item.post.isOnline,
       city: item.post.city,
       likeCount: item.likeCount,
@@ -255,6 +257,7 @@ export async function GET(request: NextRequest) {
         locked: false as const,
         title: post.title,
         category: post.category,
+        customCategory: post.customCategory,
         isOnline: post.isOnline,
         city: post.city,
         district: post.district,
@@ -328,7 +331,10 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    const isOnline = data.isOnline || data.city === "線上";
+    if ((data.category === "offline_other" || data.category === "online_other") && !data.customCategory.trim()) {
+      return NextResponse.json({ error: "選擇「其它」時，請填寫自訂活動類別名稱" }, { status: 400 });
+    }
+    const isOnline = data.isOnline || data.city === "線上" || data.category === "online_other";
     const city = isOnline ? "線上" : data.city;
 
     const fallbackCoords = !isOnline ? CITY_COORDINATES[city] : null;
@@ -340,6 +346,10 @@ export async function POST(request: NextRequest) {
         authorId: currentUser.id,
         title: data.title,
         category: data.category,
+        customCategory:
+          data.category === "offline_other" || data.category === "online_other"
+            ? data.customCategory.trim()
+            : "",
         isOnline,
         city,
         district: isOnline ? "線上組隊" : data.district,

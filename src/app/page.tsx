@@ -24,8 +24,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import {
-  CATEGORY_MAP,
   formatDuration,
+  getCategoryDisplay,
   TAIWAN_CITIES,
 } from "@/lib/constants";
 import { getOrCreateGuestId } from "@/lib/guestId";
@@ -42,6 +42,7 @@ interface GuestPost {
   locked: true;
   title: string;
   category: string;
+  customCategory?: string;
   isOnline: boolean;
   city: string;
   likeCount: number;
@@ -55,6 +56,7 @@ interface MemberPost {
   locked: false;
   title: string;
   category: string;
+  customCategory?: string;
   isOnline: boolean;
   city: string;
   district: string;
@@ -299,7 +301,7 @@ export default function HomePage() {
           ) : (
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs font-black shadow-md active:scale-95 transition-all border-2 border-stone-900"
+              className="btn-3d-sm flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-black"
             >
               <LogIn className="w-3.5 h-3.5 text-orange-400" />
               登入 / +1
@@ -326,7 +328,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() => setWizardOpen(true)}
-          className="w-full py-4 px-5 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white border-2 border-stone-900 shadow-[0_6px_0_0_#1c1917] hover:brightness-105 active:translate-y-1 active:shadow-[0_2px_0_0_#1c1917] transition-all flex flex-col items-center justify-center text-center gap-1"
+          className="btn-3d-lg w-full py-4 px-5 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white hover:brightness-105 flex flex-col items-center justify-center text-center gap-1"
         >
           <div className="flex items-center justify-center gap-2 text-lg font-black tracking-wide">
             <Sparkles className="w-5 h-5 fill-yellow-300 text-yellow-200" />
@@ -347,10 +349,10 @@ export default function HomePage() {
               setMode("all");
               if (city === "線上") setCity("all");
             }}
-            className={`py-3 rounded-2xl border-2 text-xs font-black transition-all active:scale-95 shadow-xs ${
+            className={`btn-3d py-3 rounded-2xl text-xs font-black ${
               mode === "all"
-                ? "bg-stone-900 text-white border-stone-900 shadow-md"
-                : "bg-white text-stone-900 border-stone-800 hover:bg-stone-100"
+                ? "bg-stone-900 text-white"
+                : "bg-white text-stone-900 hover:bg-stone-100"
             }`}
           >
             ✨ 全部活動
@@ -360,10 +362,10 @@ export default function HomePage() {
               setMode("offline");
               if (city === "線上") setCity("all");
             }}
-            className={`py-3 rounded-2xl border-2 text-xs font-black transition-all active:scale-95 flex items-center justify-center gap-1 shadow-xs ${
+            className={`btn-3d py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
               mode === "offline"
-                ? "bg-orange-500 text-white border-orange-700 shadow-md shadow-orange-500/30"
-                : "bg-orange-50 text-orange-900 border-orange-500 hover:bg-orange-100"
+                ? "bg-orange-500 text-white"
+                : "bg-orange-50 text-orange-900 hover:bg-orange-100"
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
@@ -374,10 +376,10 @@ export default function HomePage() {
               setMode("online");
               setCity("all");
             }}
-            className={`py-3 rounded-2xl border-2 text-xs font-black transition-all active:scale-95 flex items-center justify-center gap-1 shadow-xs ${
+            className={`btn-3d py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
               mode === "online"
-                ? "bg-violet-600 text-white border-violet-800 shadow-md shadow-violet-600/30"
-                : "bg-violet-50 text-violet-900 border-violet-600 hover:bg-violet-100"
+                ? "bg-violet-600 text-white"
+                : "bg-violet-50 text-violet-900 hover:bg-violet-100"
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
@@ -407,10 +409,10 @@ export default function HomePage() {
             <button
               onClick={() => requestLocation(true)}
               disabled={locating}
-              className={`px-3.5 py-2 rounded-2xl border-2 text-xs font-black flex items-center gap-1.5 transition-all active:scale-95 shadow-xs ${
+              className={`btn-3d-sm px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 ${
                 coords
-                  ? "bg-emerald-600 text-white border-emerald-800"
-                  : "bg-orange-500 text-white border-stone-900 shadow-sm"
+                  ? "bg-emerald-600 text-white"
+                  : "bg-orange-500 text-white"
               }`}
             >
               <Navigation className="w-3.5 h-3.5" />
@@ -424,7 +426,7 @@ export default function HomePage() {
 
           <div className="flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-1">
             {quickJoin.map((item) => {
-              const cat = CATEGORY_MAP[item.category] || CATEGORY_MAP.other;
+              const cat = getCategoryDisplay(item.category, item.customCategory);
               const isOnline = item.isOnline;
 
               const cardInner = (
@@ -501,10 +503,10 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setShowMap((v) => !v)}
-            className={`py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 border-2 shadow-xs transition-all active:scale-95 ${
+            className={`btn-3d py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
               showMap
-                ? "bg-sky-600 text-white border-sky-800"
-                : "bg-white text-stone-900 border-stone-800 hover:bg-sky-50"
+                ? "bg-sky-600 text-white"
+                : "bg-white text-stone-900 hover:bg-sky-50"
             }`}
           >
             <MapIcon className="w-4 h-4" />
@@ -518,10 +520,10 @@ export default function HomePage() {
 
           <button
             onClick={() => setOnlyBookmarked((v) => !v)}
-            className={`py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 border-2 shadow-xs transition-all active:scale-95 ${
+            className={`btn-3d py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
               onlyBookmarked
-                ? "bg-amber-500 text-white border-amber-700"
-                : "bg-white text-stone-900 border-stone-800 hover:bg-amber-50"
+                ? "bg-amber-500 text-white"
+                : "bg-white text-stone-900 hover:bg-amber-50"
             }`}
           >
             <Bookmark className={`w-4 h-4 ${onlyBookmarked ? "fill-white" : "text-amber-600"}`} />
@@ -533,6 +535,10 @@ export default function HomePage() {
           <TaiwanVectorMap
             selectedCity={city}
             cityCounts={cityCounts}
+            hasGps={Boolean(coords)}
+            locating={locating}
+            gpsError={gpsError}
+            onRequestLocation={() => requestLocation(true)}
             onSelectCity={(c) => {
               setCity(c);
               if (c === "線上") setMode("online");
@@ -589,10 +595,10 @@ export default function HomePage() {
             <button
               key={d.id}
               onClick={() => setDuration(d.id as "all" | "short" | "medium" | "long")}
-              className={`py-2 rounded-xl border-2 text-xs font-black transition-all active:scale-95 ${
+              className={`btn-3d-sm py-2 rounded-xl text-xs font-black ${
                 duration === d.id
-                  ? "bg-orange-500 text-white border-orange-700 shadow-xs"
-                  : "bg-white text-stone-900 border-stone-400 hover:border-stone-800"
+                  ? "bg-orange-500 text-white"
+                  : "bg-white text-stone-900 hover:bg-orange-50"
               }`}
             >
               {d.label}
@@ -624,10 +630,10 @@ export default function HomePage() {
           <button
             type="button"
             onClick={handleClearAllFilters}
-            className={`px-3.5 py-2.5 rounded-2xl border-2 text-xs font-black flex items-center gap-1.5 shrink-0 transition-all active:scale-95 shadow-xs ${
+            className={`btn-3d-sm px-3.5 py-2.5 rounded-2xl text-xs font-black flex items-center gap-1.5 shrink-0 ${
               hasActiveFilters
-                ? "bg-rose-600 text-white border-rose-800"
-                : "bg-stone-200 text-stone-800 border-stone-400 hover:bg-stone-300"
+                ? "bg-rose-600 text-white"
+                : "bg-stone-200 text-stone-900 hover:bg-stone-300"
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -696,7 +702,7 @@ export default function HomePage() {
           </div>
         ) : (
           posts.map((post) => {
-            const cat = CATEGORY_MAP[post.category] || CATEGORY_MAP.other;
+            const cat = getCategoryDisplay(post.category, post.customCategory);
             const isOnline = post.isOnline;
 
             const accentBorder = isOnline
@@ -895,7 +901,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={handleBackToTopAndRefresh}
-          className="px-4 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white border-2 border-white font-black text-xs shadow-xl flex items-center gap-1.5 active:scale-95 transition-transform"
+          className="btn-3d px-4 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-black text-xs flex items-center gap-1.5"
           aria-label="回到頂部並刷新頁面"
         >
           {refreshing ? (

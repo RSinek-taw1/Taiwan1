@@ -85,8 +85,8 @@ export function ReactionBar({
   }
 
   const btnBase = compact
-    ? "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 text-[11px] font-black transition-all active:scale-95 shadow-2xs"
-    : "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 text-xs font-black transition-all active:scale-95 shadow-2xs";
+    ? "btn-3d-sm inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black"
+    : "btn-3d-sm inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black";
 
   return (
     <div className="flex items-center gap-1.5">
@@ -95,8 +95,8 @@ export function ReactionBar({
         onClick={(e) => toggle(e, "LIKE")}
         className={`${btnBase} ${
           liked
-            ? "bg-rose-600 text-white border-rose-700"
-            : "bg-white text-stone-900 border-stone-800 hover:bg-rose-50"
+            ? "bg-rose-600 text-white"
+            : "bg-white text-stone-900 hover:bg-rose-50"
         }`}
         aria-label="按讚"
       >
@@ -109,8 +109,8 @@ export function ReactionBar({
         onClick={(e) => toggle(e, "BOOKMARK")}
         className={`${btnBase} ${
           bookmarked
-            ? "bg-amber-500 text-white border-amber-600"
-            : "bg-white text-stone-900 border-stone-800 hover:bg-amber-50"
+            ? "bg-amber-500 text-white"
+            : "bg-white text-stone-900 hover:bg-amber-50"
         }`}
         aria-label="收藏"
       >
@@ -122,7 +122,7 @@ export function ReactionBar({
       <button
         type="button"
         onClick={handleShare}
-        className={`${btnBase} bg-white text-stone-900 border-stone-800 hover:bg-sky-50`}
+        className={`${btnBase} bg-white text-stone-900 hover:bg-sky-50`}
         aria-label="分享揪團"
       >
         {copied ? (

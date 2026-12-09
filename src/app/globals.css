@@ -26,3 +26,45 @@ body {
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* 3D Tactile Pressable Buttons */
+.btn-3d {
+  border-width: 2px;
+  border-color: #1c1917;
+  box-shadow: 0 4px 0 0 #1c1917;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+.btn-3d:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 0 #1c1917;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 0 #1c1917;
+}
+
+.btn-3d-sm {
+  border-width: 2px;
+  border-color: #1c1917;
+  box-shadow: 0 3px 0 0 #1c1917;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.btn-3d-sm:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 #1c1917;
+}
+
+.btn-3d-lg {
+  border-width: 2px;
+  border-color: #1c1917;
+  box-shadow: 0 6px 0 0 #1c1917;
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+.btn-3d-lg:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 0 0 #1c1917;
+}
+.btn-3d-lg:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 0 #1c1917;
+}

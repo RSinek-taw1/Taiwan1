@@ -1,11 +1,15 @@
 "use client";
 
-import { Globe, MapPin, RotateCcw } from "lucide-react";
+import { Globe, MapPin, Navigation, RotateCcw } from "lucide-react";
 
 interface TaiwanVectorMapProps {
   selectedCity: string;
   cityCounts: Record<string, number>;
   onSelectCity: (city: string) => void;
+  hasGps?: boolean;
+  locating?: boolean;
+  gpsError?: string;
+  onRequestLocation?: () => void;
 }
 
 interface MapRegionNode {
@@ -16,9 +20,8 @@ interface MapRegionNode {
   region: "north" | "central" | "south" | "east" | "island";
 }
 
-// Accurate stylized coordinates on a 320x440 SVG canvas of Taiwan + Offshore Islands
 const MAP_NODES: MapRegionNode[] = [
-  // Offshore Islands (Left top/mid)
+  // Offshore Islands
   { city: "連江縣", short: "馬祖", x: 54, y: 54, region: "island" },
   { city: "金門縣", short: "金門", x: 46, y: 126, region: "island" },
   { city: "澎湖縣", short: "澎湖", x: 52, y: 248, region: "island" },
@@ -63,18 +66,22 @@ export function TaiwanVectorMap({
   selectedCity,
   cityCounts,
   onSelectCity,
+  hasGps = false,
+  locating = false,
+  gpsError = "",
+  onRequestLocation,
 }: TaiwanVectorMapProps) {
   const onlineCount = cityCounts["線上"] || 0;
 
   return (
-    <div className="p-4 rounded-3xl bg-white border border-stone-200/80 shadow-xs space-y-3">
+    <div className="p-4 rounded-3xl bg-white border-2 border-stone-900 shadow-sm space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-black text-stone-900 flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-orange-500" />
+            <MapPin className="w-4 h-4 text-orange-600" />
             全台灣互動地圖快選
           </h3>
-          <p className="text-[11px] text-stone-500">直接點擊縣市看當地揪團，橘點代表目前有開團</p>
+          <p className="text-[11px] text-stone-600 font-medium">點擊縣市看揪團，橘點代表目前有團</p>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -82,7 +89,7 @@ export function TaiwanVectorMap({
             <button
               type="button"
               onClick={() => onSelectCity("all")}
-              className="px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold flex items-center gap-1"
+              className="btn-3d-sm px-2.5 py-1.5 rounded-xl bg-stone-100 text-stone-900 text-[11px] font-black flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" />
               全台灣
@@ -91,10 +98,10 @@ export function TaiwanVectorMap({
           <button
             type="button"
             onClick={() => onSelectCity(selectedCity === "線上" ? "all" : "線上")}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition-all ${
+            className={`btn-3d-sm px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1 ${
               selectedCity === "線上"
-                ? "bg-violet-600 text-white shadow-xs"
-                : "bg-violet-50 text-violet-700 border border-violet-200"
+                ? "bg-violet-600 text-white"
+                : "bg-violet-100 text-violet-900"
             }`}
           >
             <Globe className="w-3 h-3" />
@@ -103,16 +110,51 @@ export function TaiwanVectorMap({
         </div>
       </div>
 
-      {/* Interactive SVG Map */}
-      <div className="relative w-full bg-gradient-to-b from-sky-50/70 via-cyan-50/30 to-sky-50/60 rounded-2xl border border-sky-100/80 overflow-hidden py-2">
+      {/* Interactive SVG Map with HUGE "離我最近" 3D Button at the top blank area */}
+      <div className="relative w-full bg-gradient-to-b from-sky-100/80 via-cyan-50/40 to-sky-100/70 rounded-2xl border-2 border-sky-300 overflow-hidden p-3 space-y-2">
+        {onRequestLocation && (
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={onRequestLocation}
+              disabled={locating}
+              className={`btn-3d w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 ${
+                hasGps
+                  ? "bg-emerald-500 text-white"
+                  : "bg-gradient-to-r from-orange-500 to-amber-500 text-white"
+              }`}
+            >
+              <Navigation className="w-5 h-5 shrink-0 fill-white" />
+              <span>
+                {locating
+                  ? "正在抓取手機定位中..."
+                  : hasGps
+                  ? "✅ 已開啟定位・離我最近排序中（點我更新）"
+                  : "📍 懶得選縣市？直接點我「離我最近」！"}
+              </span>
+            </button>
+            {gpsError && (
+              <p className="text-[11px] text-rose-700 font-black text-center">{gpsError}</p>
+            )}
+          </div>
+        )}
+
         <svg
           viewBox="0 0 310 430"
           className="w-full max-w-[330px] mx-auto h-auto select-none"
           role="img"
           aria-label="全台灣縣市互動向量地圖"
         >
-          {/* Decorative ocean grid rings */}
-          <circle cx="170" cy="220" r="155" fill="none" stroke="#bae6fd" strokeWidth="1" strokeDasharray="4 6" opacity="0.5" />
+          <circle
+            cx="170"
+            cy="220"
+            r="155"
+            fill="none"
+            stroke="#7dd3fc"
+            strokeWidth="1.2"
+            strokeDasharray="4 6"
+            opacity="0.6"
+          />
 
           {/* Taiwan Main Island Silhouette */}
           <path
@@ -128,17 +170,17 @@ export function TaiwanVectorMap({
                C 116 180, 132 146, 150 116
                C 168 86, 194 46, 220 42 Z"
             fill="#fff7ed"
-            stroke="#fdba74"
+            stroke="#fb923c"
             strokeWidth="2.5"
             className="drop-shadow-xs"
           />
 
           {/* Offshore Island Boxes */}
-          <rect x="20" y="28" width="68" height="44" rx="10" fill="#ffffff" fillOpacity="0.65" stroke="#bae6fd" strokeDasharray="3 3" />
-          <rect x="14" y="100" width="66" height="44" rx="10" fill="#ffffff" fillOpacity="0.65" stroke="#bae6fd" strokeDasharray="3 3" />
-          <rect x="18" y="222" width="68" height="44" rx="10" fill="#ffffff" fillOpacity="0.65" stroke="#bae6fd" strokeDasharray="3 3" />
+          <rect x="20" y="28" width="68" height="44" rx="10" fill="#ffffff" fillOpacity="0.75" stroke="#7dd3fc" strokeDasharray="3 3" />
+          <rect x="14" y="100" width="66" height="44" rx="10" fill="#ffffff" fillOpacity="0.75" stroke="#7dd3fc" strokeDasharray="3 3" />
+          <rect x="18" y="222" width="68" height="44" rx="10" fill="#ffffff" fillOpacity="0.75" stroke="#7dd3fc" strokeDasharray="3 3" />
 
-          {/* Clickable City Pills on Map */}
+          {/* Clickable City Pills with 3D-like hard shadow */}
           {MAP_NODES.map((node) => {
             const count = cityCounts[node.city] || 0;
             const isSelected = selectedCity === node.city;
@@ -148,8 +190,18 @@ export function TaiwanVectorMap({
               <g
                 key={node.city}
                 onClick={() => onSelectCity(isSelected ? "all" : node.city)}
-                className="cursor-pointer transition-transform hover:opacity-90"
+                className="cursor-pointer"
               >
+                {/* 3D offset shadow */}
+                <rect
+                  x={node.x - 21}
+                  y={node.y - 10}
+                  width="42"
+                  height="24"
+                  rx="12"
+                  fill="#1c1917"
+                  opacity={isSelected ? 0.9 : 0.3}
+                />
                 <rect
                   x={node.x - 21}
                   y={node.y - 12}
@@ -157,15 +209,15 @@ export function TaiwanVectorMap({
                   height="24"
                   rx="12"
                   fill={isSelected ? "#ea580c" : count > 0 ? "#ffffff" : colors.idle}
-                  stroke={isSelected ? "#9a3412" : count > 0 ? "#fb923c" : "#e7e5e4"}
-                  strokeWidth={isSelected ? 2 : count > 0 ? 1.5 : 1}
+                  stroke="#1c1917"
+                  strokeWidth={isSelected ? 2 : 1.3}
                 />
                 <text
                   x={node.x}
                   y={node.y + 4}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fontWeight="800"
+                  fontWeight="900"
                   fill={isSelected ? "#ffffff" : colors.text}
                 >
                   {node.short}
@@ -175,7 +227,7 @@ export function TaiwanVectorMap({
                     <circle
                       cx={node.x + 18}
                       cy={node.y - 10}
-                      r="7.5"
+                      r="8"
                       fill={isSelected ? "#1c1917" : "#f97316"}
                       stroke="#ffffff"
                       strokeWidth="1.5"

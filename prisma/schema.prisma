@@ -51,7 +51,8 @@ model SquadPost {
   id              String          @id @default(cuid())
   authorId        String
   title           String
-  category        String          // badminton, running, study, coffee, dining, hiking, gaming, streaming, other
+  category        String          // outdoor_ball, indoor_ball, offline_other, online_other, etc.
+  customCategory  String          @default("") // 主揪選擇線下/線上其它時自訂的類別名稱
   isOnline        Boolean         @default(false)
   city            String          // 22 縣市 or "線上"
   district        String          @default("")
