@@ -1,7 +1,5 @@
 "use client";
 
-import { Ghost } from "lucide-react";
-
 interface AvatarProps {
   displayName: string;
   image?: string | null;
@@ -26,12 +24,13 @@ export function Avatar({
 
   if (isAnonymous) {
     return (
-      <div
-        className={`${sizeClass} rounded-full bg-stone-200 text-stone-600 flex items-center justify-center shrink-0 font-bold`}
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/icons/logo.png"
+        alt="匿名夥伴"
         title="匿名夥伴"
-      >
-        <Ghost className={size === "lg" ? "w-8 h-8" : size === "sm" ? "w-3.5 h-3.5" : "w-4 h-4"} />
-      </div>
+        className={`${sizeClass} rounded-full object-cover shrink-0 border border-stone-300 bg-white`}
+      />
     );
   }
 
