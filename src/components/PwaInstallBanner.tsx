@@ -57,17 +57,17 @@ export function PwaInstallBanner() {
   }
 
   return (
-    <div className="mx-4 mt-3 p-3 rounded-2xl bg-orange-500 text-white border-2 border-orange-600 shadow-sm flex items-center justify-between gap-3">
+    <div className="mx-4 mt-3 p-3 rounded-2xl bg-orange-400 text-stone-950 border-2 border-stone-900 shadow-sm flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-white/60 flex items-center justify-center shrink-0">
           {showIosHint ? <Share className="w-4 h-4" /> : <Download className="w-4 h-4" />}
         </div>
         <div className="text-xs leading-snug">
           <div className="font-black">安裝 Taiwan+1 到手機桌面</div>
           {showIosHint ? (
-            <div className="text-white/90 text-[11px]">點擊瀏覽器「分享」→「加入主畫面」隨時 +1</div>
+            <div className="text-stone-900 font-bold text-[11px]">點擊瀏覽器「分享」→「加入主畫面」隨時 +1</div>
           ) : (
-            <div className="text-white/90 text-[11px]">像原生 App 一樣一鍵開啟，永久免費</div>
+            <div className="text-stone-900 font-bold text-[11px]">像原生 App 一樣一鍵開啟，永久免費</div>
           )}
         </div>
       </div>
@@ -75,14 +75,14 @@ export function PwaInstallBanner() {
         {!showIosHint && (
           <button
             onClick={install}
-            className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-orange-600 font-black text-xs"
+            className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-950 font-black text-xs"
           >
             安裝
           </button>
         )}
         <button
           onClick={dismiss}
-          className="p-1.5 rounded-lg hover:bg-white/15"
+          className="p-1.5 rounded-lg hover:bg-black/10"
           aria-label="暫時隱藏"
         >
           <X className="w-4 h-4" />

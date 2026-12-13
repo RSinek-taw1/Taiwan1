@@ -10,7 +10,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <main className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center space-y-4">
+    <main className="min-h-screen bg-[#faf6f0] flex flex-col items-center justify-center p-6 text-center space-y-4">
       <div className="text-5xl">😵‍💫</div>
       <h1 className="text-xl font-black text-stone-800">頁面剛剛打個噴嚏</h1>
       <p className="text-xs text-stone-500 max-w-xs leading-relaxed">
@@ -20,7 +20,7 @@ export default function GlobalError({
         <button
           type="button"
           onClick={reset}
-          className="btn-3d inline-flex items-center gap-1.5 px-5 py-3 rounded-2xl bg-orange-500 text-white text-sm font-black"
+          className="btn-3d inline-flex items-center gap-1.5 px-5 py-3 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-sm font-black"
         >
           <RefreshCw className="w-4 h-4" />
           重新整理
