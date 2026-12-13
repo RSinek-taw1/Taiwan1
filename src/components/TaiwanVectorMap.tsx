@@ -93,9 +93,9 @@ export function TaiwanVectorMap({
               type="button"
               onClick={onRequestLocation}
               disabled={locating}
-              className="btn-3d w-full py-3.5 px-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm flex items-center justify-center gap-2"
+              className="btn-3d w-full py-3.5 px-4 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2"
             >
-              <Navigation className="w-5 h-5 shrink-0 fill-white" />
+              <Navigation className="w-5 h-5 shrink-0 fill-stone-950" />
               <span>
                 {locating
                   ? "正在抓取手機定位中..."

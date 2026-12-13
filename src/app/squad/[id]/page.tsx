@@ -521,8 +521,8 @@ export default function SquadDetailPage() {
         <div className="p-6 rounded-3xl bg-white border border-stone-200 shadow-sm space-y-4">
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${
-                lockedPost.isOnline ? "bg-violet-600" : "bg-orange-500"
+              className={`px-2.5 py-0.5 rounded-full text-xs font-black text-stone-950 ${
+                lockedPost.isOnline ? "bg-violet-300" : "bg-orange-300"
               }`}
             >
               {lockedPost.isOnline ? "🌐 線上組隊" : `📍 實體 · ${lockedPost.city}`}
@@ -554,8 +554,8 @@ export default function SquadDetailPage() {
             </p>
             <button
               onClick={() => setLoginModalOpen(true)}
-              className={`btn-3d w-full py-3.5 rounded-2xl text-white font-black text-sm ${
-                lockedPost.isOnline ? "bg-violet-600" : "bg-orange-500"
+              className={`btn-3d w-full py-3.5 rounded-2xl text-stone-950 font-black text-sm ${
+                lockedPost.isOnline ? "bg-violet-400" : "bg-orange-400"
               }`}
             >
               登入後看內容、自由報名+1、追蹤主揪
@@ -633,8 +633,8 @@ export default function SquadDetailPage() {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`px-2.5 py-0.5 rounded-full text-xs font-black text-white ${
-                  post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                className={`px-2.5 py-0.5 rounded-full text-xs font-black text-stone-950 ${
+                  post.isOnline ? "bg-violet-300" : "bg-orange-300"
                 }`}
               >
                 {post.isOnline
@@ -860,7 +860,7 @@ export default function SquadDetailPage() {
                 type="button"
                 onClick={handleCopyPromoText}
                 className={`btn-3d-sm w-full py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
-                  post.isOnline ? "bg-violet-600 text-white" : "bg-orange-500 text-white"
+                  post.isOnline ? "bg-violet-400 text-stone-950" : "bg-orange-400 text-stone-950"
                 }`}
               >
                 {promoCopied ? (
@@ -917,8 +917,8 @@ export default function SquadDetailPage() {
                 post.isJoined
                   ? "bg-white hover:bg-stone-100 text-stone-900"
                   : post.isOnline
-                  ? "bg-violet-600 hover:bg-violet-700 text-white"
-                  : "bg-orange-500 hover:bg-orange-600 text-white"
+                  ? "bg-violet-400 hover:bg-violet-500 text-stone-950"
+                  : "bg-orange-400 hover:bg-orange-500 text-stone-950"
               }`}
             >
               {post.isJoined ? (
@@ -1042,8 +1042,8 @@ export default function SquadDetailPage() {
                             className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed break-words ${
                               m.isSelf
                                 ? post.isOnline
-                                  ? "bg-violet-600 text-white rounded-tr-sm"
-                                  : "bg-orange-500 text-white rounded-tr-sm"
+                                  ? "bg-violet-300 text-stone-950 font-medium rounded-tr-sm"
+                                  : "bg-orange-300 text-stone-950 font-medium rounded-tr-sm"
                                 : "bg-white border border-stone-200 text-stone-800 rounded-tl-sm"
                             }`}
                           >
@@ -1076,8 +1076,8 @@ export default function SquadDetailPage() {
                     <button
                       type="submit"
                       disabled={!chatInput.trim() || sendingChat}
-                      className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-white font-black text-sm disabled:opacity-50 ${
-                        post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                      className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-stone-950 font-black text-sm disabled:opacity-50 ${
+                        post.isOnline ? "bg-violet-400" : "bg-orange-400"
                       }`}
                     >
                       <Send className="w-4 h-4" />
@@ -1141,8 +1141,8 @@ export default function SquadDetailPage() {
                 <button
                   type="submit"
                   disabled={!commentInput.trim() || sendingComment}
-                  className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-white font-black text-xs disabled:opacity-50 ${
-                    post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                  className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-stone-950 font-black text-xs disabled:opacity-50 ${
+                    post.isOnline ? "bg-violet-400" : "bg-orange-400"
                   }`}
                 >
                   留言
@@ -1288,8 +1288,8 @@ export default function SquadDetailPage() {
                     className={`px-2.5 py-1 rounded-xl border text-[11px] font-black ${
                       editCostType === opt
                         ? post.isOnline
-                          ? "bg-violet-600 text-white border-violet-600"
-                          : "bg-orange-500 text-white border-orange-500"
+                          ? "bg-violet-400 text-stone-950 border-stone-900"
+                          : "bg-orange-400 text-stone-950 border-stone-900"
                         : "bg-white text-stone-700 border-stone-300"
                     }`}
                   >
@@ -1316,8 +1316,8 @@ export default function SquadDetailPage() {
                       className={`px-2.5 py-1 rounded-xl border text-[11px] font-black ${
                         active
                           ? post.isOnline
-                            ? "bg-violet-600 text-white border-violet-600"
-                            : "bg-orange-500 text-white border-orange-500"
+                            ? "bg-violet-400 text-stone-950 border-stone-900"
+                            : "bg-orange-400 text-stone-950 border-stone-900"
                           : "bg-white text-stone-700 border-stone-300"
                       }`}
                     >
@@ -1344,8 +1344,8 @@ export default function SquadDetailPage() {
             <button
               type="submit"
               disabled={editSaving}
-              className={`btn-3d w-full py-3 rounded-2xl text-white font-black text-sm disabled:opacity-60 ${
-                post.isOnline ? "bg-violet-600" : "bg-orange-500"
+              className={`btn-3d w-full py-3 rounded-2xl text-stone-950 font-black text-sm disabled:opacity-60 ${
+                post.isOnline ? "bg-violet-400" : "bg-orange-400"
               }`}
             >
               {editSaving ? "儲存中..." : "儲存變更"}
@@ -1428,7 +1428,7 @@ export default function SquadDetailPage() {
                 <button
                   type="submit"
                   disabled={reporting}
-                  className="btn-3d w-full py-3 rounded-2xl bg-orange-500 text-white font-black text-sm disabled:opacity-60"
+                  className="btn-3d w-full py-3 rounded-2xl bg-orange-400 text-stone-950 font-black text-sm disabled:opacity-60"
                 >
                   {reporting ? "送出中..." : "送出檢舉"}
                 </button>

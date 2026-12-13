@@ -95,12 +95,12 @@ export function ReactionBar({
         onClick={(e) => toggle(e, "LIKE")}
         className={`${btnBase} ${
           liked
-            ? "bg-orange-500 text-white"
+            ? "bg-orange-400 text-stone-950"
             : "bg-white text-stone-700 hover:bg-stone-50"
         }`}
         aria-label="按讚"
       >
-        <Heart className={`w-3.5 h-3.5 ${liked ? "fill-white text-white" : "text-stone-600"}`} />
+        <Heart className={`w-3.5 h-3.5 ${liked ? "fill-stone-950 text-stone-950" : "text-stone-600"}`} />
         <span>{likeCount}</span>
       </button>
 
@@ -109,12 +109,12 @@ export function ReactionBar({
         onClick={(e) => toggle(e, "BOOKMARK")}
         className={`${btnBase} ${
           bookmarked
-            ? "bg-orange-500 text-white"
+            ? "bg-orange-400 text-stone-950"
             : "bg-white text-stone-700 hover:bg-stone-50"
         }`}
         aria-label="收藏"
       >
-        <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-white text-white" : "text-stone-600"}`} />
+        <Bookmark className={`w-3.5 h-3.5 ${bookmarked ? "fill-stone-950 text-stone-950" : "text-stone-600"}`} />
         {!compact && <span>{bookmarked ? "已收藏" : "收藏"}</span>}
         {compact && bookmarkCount > 0 && <span>{bookmarkCount}</span>}
       </button>

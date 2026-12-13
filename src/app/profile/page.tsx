@@ -167,7 +167,7 @@ export default function ProfilePage() {
 
   if (!loading && !user) {
     return (
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-[#faf6f0]">
         <LoginPromptModal
           open={true}
           onClose={() => router.push("/")}
@@ -343,7 +343,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="btn-3d w-full py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+            className="btn-3d w-full py-3.5 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {savedToast ? (
               <>
@@ -475,7 +475,7 @@ export default function ProfilePage() {
                       className={`btn-3d-sm px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${
                         u.isFollowing
                           ? "bg-white text-stone-700"
-                          : "bg-orange-500 text-white"
+                          : "bg-orange-400 text-stone-950"
                       }`}
                     >
                       {u.isFollowing ? "已追蹤" : "+ 追蹤"}

@@ -50,12 +50,12 @@ export function CategoryAccordionPicker({
 
   const toggleButtonTheme = selected
     ? isSelectedOnline
-      ? "bg-violet-600 text-white"
-      : "bg-orange-500 text-white"
+      ? "bg-violet-400 text-stone-950"
+      : "bg-orange-400 text-stone-950"
     : initialMode === "online"
-    ? "bg-violet-50 text-violet-950"
+    ? "bg-violet-100 text-stone-900"
     : initialMode === "offline"
-    ? "bg-orange-50 text-orange-950"
+    ? "bg-orange-100 text-stone-900"
     : "bg-white text-stone-900";
 
   return (
@@ -105,13 +105,13 @@ export function CategoryAccordionPicker({
                 onClick={() => handleSelectTab("offline")}
                 className={`btn-3d py-4 px-3 rounded-2xl font-black text-sm flex flex-col items-center justify-center gap-1 ${
                   activeTab === "offline"
-                    ? "bg-orange-500 text-white"
-                    : "bg-white text-orange-700 hover:bg-orange-50"
+                    ? "bg-orange-400 text-stone-950"
+                    : "bg-white text-stone-900 hover:bg-orange-50"
                 }`}
               >
                 <MapPin className="w-5 h-5" />
                 <span>📍 線下實體活動</span>
-                <span className={`text-[10px] font-bold ${activeTab === "offline" ? "text-orange-100" : "text-stone-500"}`}>
+                <span className="text-[10px] font-bold text-stone-700">
                   戶外・室內運動・吃喝玩樂
                 </span>
               </button>
@@ -121,13 +121,13 @@ export function CategoryAccordionPicker({
                 onClick={() => handleSelectTab("online")}
                 className={`btn-3d py-4 px-3 rounded-2xl font-black text-sm flex flex-col items-center justify-center gap-1 ${
                   activeTab === "online"
-                    ? "bg-violet-600 text-white"
-                    : "bg-white text-violet-700 hover:bg-violet-50"
+                    ? "bg-violet-400 text-stone-950"
+                    : "bg-white text-stone-900 hover:bg-violet-50"
                 }`}
               >
                 <Globe className="w-5 h-5" />
                 <span>🌐 線上組隊活動</span>
-                <span className={`text-[10px] font-bold ${activeTab === "online" ? "text-violet-100" : "text-stone-500"}`}>
+                <span className="text-[10px] font-bold text-stone-700">
                   遊戲・直播・線上其它
                 </span>
               </button>
@@ -149,7 +149,7 @@ export function CategoryAccordionPicker({
                       onModeChange?.("offline");
                       setOpen(false);
                     }}
-                    className="btn-3d w-full py-3 px-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-black text-center"
+                    className="btn-3d w-full py-3 px-4 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-sm font-black text-center"
                   >
                     📍 看全部線下活動-不分類
                   </button>
@@ -177,7 +177,7 @@ export function CategoryAccordionPicker({
                           }}
                           className={`btn-3d-sm py-2.5 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 ${
                             isActive
-                              ? "bg-orange-500 text-white"
+                              ? "bg-orange-400 text-stone-950"
                               : "bg-white text-stone-900 hover:bg-orange-100"
                           }`}
                         >
@@ -207,7 +207,7 @@ export function CategoryAccordionPicker({
                       onModeChange?.("online");
                       setOpen(false);
                     }}
-                    className="btn-3d w-full py-3 px-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-black text-center"
+                    className="btn-3d w-full py-3 px-4 rounded-2xl bg-violet-400 hover:bg-violet-500 text-stone-950 text-sm font-black text-center"
                   >
                     🌐 看全部線上活動-不分類
                   </button>
@@ -228,7 +228,7 @@ export function CategoryAccordionPicker({
                       }}
                       className={`btn-3d-sm py-3 px-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 ${
                         isActive
-                          ? "bg-violet-600 text-white"
+                          ? "bg-violet-400 text-stone-950"
                           : "bg-white text-stone-900 hover:bg-violet-100"
                       }`}
                     >

@@ -60,10 +60,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-Hant-TW">
-      <body className={`${notoSansTC.className} antialiased min-h-screen bg-stone-50`}>
+      <body className={`${notoSansTC.className} antialiased min-h-screen bg-[#f2ede4]`}>
         <AdSenseScript />
         <PwaRegister />
-        <div className="mx-auto min-h-screen max-w-lg bg-white shadow-[0_0_40px_rgba(0,0,0,0.05)] relative pb-24">
+        <div className="mx-auto min-h-screen max-w-lg bg-[#faf6f0] shadow-[0_0_40px_rgba(0,0,0,0.06)] relative pb-24">
           {children}
           <BottomNav />
         </div>

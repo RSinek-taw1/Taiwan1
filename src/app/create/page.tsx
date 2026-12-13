@@ -168,7 +168,7 @@ function CreateSquadForm() {
 
   if (!checkingAuth && !isLoggedIn) {
     return (
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-[#faf6f0]">
         <LoginPromptModal
           open={true}
           onClose={() => router.push("/")}
@@ -203,8 +203,8 @@ function CreateSquadForm() {
 
       {/* Dynamic Theme Header Indicator: Orange for Offline, Violet for Online */}
       <div
-        className={`mx-4 mt-3 px-4 py-2.5 rounded-2xl border-2 border-stone-900 text-white text-xs font-black flex items-center justify-center gap-2 ${
-          isOnline ? "bg-violet-600" : "bg-orange-500"
+        className={`mx-4 mt-3 px-4 py-2.5 rounded-2xl border-2 border-stone-900 text-stone-950 text-xs font-black flex items-center justify-center gap-2 ${
+          isOnline ? "bg-violet-400" : "bg-orange-400"
         }`}
       >
         {isOnline ? <Globe className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
@@ -245,8 +245,8 @@ function CreateSquadForm() {
               onClick={() => setIsOnline(false)}
               className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
                 !isOnline
-                  ? "bg-orange-500 text-white"
-                  : "bg-orange-50 text-orange-900"
+                  ? "bg-orange-400 text-stone-950"
+                  : "bg-orange-50 text-orange-950"
               }`}
             >
               <MapPin className="w-4 h-4" />
@@ -257,8 +257,8 @@ function CreateSquadForm() {
               onClick={() => setIsOnline(true)}
               className={`btn-3d py-3.5 rounded-2xl text-sm font-black flex items-center justify-center gap-1.5 ${
                 isOnline
-                  ? "bg-violet-600 text-white"
-                  : "bg-violet-50 text-violet-900"
+                  ? "bg-violet-400 text-stone-950"
+                  : "bg-violet-50 text-violet-950"
               }`}
             >
               <Globe className="w-4 h-4" />
@@ -466,7 +466,7 @@ function CreateSquadForm() {
                     onClick={() => setLocationDetail(plat)}
                     className={`px-2.5 py-1 rounded-xl border text-[11px] font-black ${
                       locationDetail === plat
-                        ? "bg-violet-600 text-white border-violet-600"
+                        ? "bg-violet-400 text-stone-950 border-stone-900"
                         : "bg-white text-stone-700 border-stone-300 hover:border-violet-400"
                     }`}
                   >
@@ -540,8 +540,8 @@ function CreateSquadForm() {
                   className={`btn-3d-sm px-3 py-1.5 rounded-xl text-xs font-black ${
                     costType === opt
                       ? isOnline
-                        ? "bg-violet-600 text-white"
-                        : "bg-orange-500 text-white"
+                        ? "bg-violet-400 text-stone-950"
+                        : "bg-orange-400 text-stone-950"
                       : "bg-white text-stone-800"
                   }`}
                 >
@@ -570,8 +570,8 @@ function CreateSquadForm() {
                     className={`btn-3d-sm px-3 py-1.5 rounded-xl text-xs font-black ${
                       active
                         ? isOnline
-                          ? "bg-violet-600 text-white"
-                          : "bg-orange-500 text-white"
+                          ? "bg-violet-400 text-stone-950"
+                          : "bg-orange-400 text-stone-950"
                         : "bg-white text-stone-700"
                     }`}
                   >
@@ -666,8 +666,8 @@ function CreateSquadForm() {
         <button
           type="submit"
           disabled={submitting || !agreedDisclaimer}
-          className={`btn-3d-lg w-full py-4 rounded-2xl text-white font-black text-base flex items-center justify-center gap-2 disabled:opacity-60 ${
-            isOnline ? "bg-violet-600 hover:bg-violet-700" : "bg-orange-500 hover:bg-orange-600"
+          className={`btn-3d-lg w-full py-4 rounded-2xl text-stone-950 font-black text-base flex items-center justify-center gap-2 disabled:opacity-60 ${
+            isOnline ? "bg-violet-400 hover:bg-violet-500" : "bg-orange-400 hover:bg-orange-500"
           }`}
         >
           <Send className="w-4 h-4" />

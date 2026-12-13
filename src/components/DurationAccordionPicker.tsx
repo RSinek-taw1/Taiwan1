@@ -31,7 +31,10 @@ export function DurationAccordionPicker({
   const [open, setOpen] = useState(false);
   const selected = DURATION_FILTER_OPTIONS.find((o) => o.id === value);
 
-  const activeBg = theme === "violet" ? "bg-violet-600 text-white" : "bg-orange-500 text-white";
+  const activeBg =
+    theme === "violet"
+      ? "bg-violet-400 text-stone-950"
+      : "bg-orange-400 text-stone-950";
   const panelBg =
     theme === "violet"
       ? "bg-violet-50/40 border-violet-600"
@@ -103,7 +106,7 @@ export function DurationAccordionPicker({
                   <div className="text-xs font-black">{opt.label}</div>
                   <div
                     className={`text-[10px] font-bold mt-0.5 ${
-                      isActive ? "text-white/90" : "text-stone-500"
+                      isActive ? "text-stone-800" : "text-stone-500"
                     }`}
                   >
                     {opt.sub}

@@ -39,7 +39,7 @@ export default function CreatorLogoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white pb-20">
+    <main className="min-h-screen bg-[#faf6f0] pb-20">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-200 px-4 py-3 flex items-center gap-3">
         <Link
           href="/"
@@ -64,7 +64,7 @@ export default function CreatorLogoPage() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-orange-500 text-white text-sm font-black shadow-xs">
+            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-orange-400 text-stone-950 text-sm font-black shadow-xs">
               <Sparkles className="w-4 h-4" />
               2026by站長卡皮88
             </div>
@@ -86,7 +86,7 @@ export default function CreatorLogoPage() {
               href={donateUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-3d inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 text-white text-xs font-black"
+              className="btn-3d inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-xs font-black"
             >
               <Coffee className="w-4 h-4" />
               請站長卡皮88喝杯咖啡，支持永久免費！
@@ -171,7 +171,7 @@ export default function CreatorLogoPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="btn-3d w-full py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                className="btn-3d w-full py-3.5 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <Send className="w-4 h-4" />
                 {sending ? "傳送中..." : "傳送私信給站長卡皮88"}

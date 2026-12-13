@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --bg-warm: #ffffff;
-  --brand-orange: #f97316;
-  --brand-violet: #7c3aed;
+  --bg-warm: #faf6f0;
+  --brand-orange: #fb923c;
+  --brand-violet: #a78bfa;
 }
 
 html,

@@ -48,7 +48,7 @@ export default function MySquadsPage() {
 
   if (authenticated === false) {
     return (
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-[#faf6f0]">
         <LoginPromptModal
           open={true}
           onClose={() => router.push("/")}
@@ -61,7 +61,7 @@ export default function MySquadsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white pb-10">
+    <main className="min-h-screen bg-[#faf6f0] pb-10">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-200 px-4 pt-3 pb-0">
         <h1 className="text-base font-black text-stone-800 mb-3">我的組隊</h1>
         <div className="grid grid-cols-4">
@@ -112,7 +112,7 @@ export default function MySquadsPage() {
             </p>
             <Link
               href={tab === "hosted" ? "/create" : "/"}
-              className="btn-3d inline-block mt-4 px-5 py-2.5 rounded-2xl bg-orange-500 text-white text-sm font-black"
+              className="btn-3d inline-block mt-4 px-5 py-2.5 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-sm font-black"
             >
               {tab === "hosted" ? "發起第一個揪團" : "去探索揪團"}
             </Link>
@@ -132,8 +132,8 @@ export default function MySquadsPage() {
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black text-white ${
-                        isOnline ? "bg-violet-600" : "bg-orange-500"
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black text-stone-950 ${
+                        isOnline ? "bg-violet-300" : "bg-orange-300"
                       }`}
                     >
                       {isOnline ? "🌐 線上" : `📍 ${post.city}`}

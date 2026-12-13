@@ -34,7 +34,7 @@ export function BottomNav() {
           className="flex flex-col items-center -mt-4 group"
         >
           <div
-            className={`btn-3d-sm w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center ${
+            className={`btn-3d-sm w-12 h-12 rounded-2xl bg-orange-400 text-stone-950 flex items-center justify-center ${
               isActive("/create") ? "ring-2 ring-orange-300" : ""
             }`}
           >

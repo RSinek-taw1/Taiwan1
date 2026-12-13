@@ -97,7 +97,7 @@ export function SquadWizardModal({
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white text-xs font-black shadow-sm">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-orange-400 via-rose-300 to-violet-400 text-stone-950 text-xs font-black shadow-sm">
               <Sparkles className="w-3.5 h-3.5" />
               Taiwan+1 找團精靈
             </div>
@@ -129,7 +129,7 @@ export function SquadWizardModal({
                 }}
                 className="btn-3d p-4 rounded-2xl bg-orange-50 hover:bg-orange-100/80 text-left flex items-center gap-3.5"
               >
-                <div className="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-orange-400 text-stone-950 flex items-center justify-center shrink-0">
                   <Users className="w-6 h-6" />
                 </div>
                 <div>
@@ -147,7 +147,7 @@ export function SquadWizardModal({
                 }}
                 className="btn-3d p-4 rounded-2xl bg-violet-50 hover:bg-violet-100/80 text-left flex items-center gap-3.5"
               >
-                <div className="w-12 h-12 rounded-2xl bg-violet-600 text-white flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-violet-400 text-stone-950 flex items-center justify-center shrink-0">
                   <PlusCircle className="w-6 h-6" />
                 </div>
                 <div>
@@ -178,14 +178,14 @@ export function SquadWizardModal({
                   setCategory("all");
                   setStep(3);
                 }}
-                className="btn-3d w-full p-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-left flex items-center gap-3"
+                className="btn-3d w-full p-4 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-left flex items-center gap-3"
               >
-                <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/60 text-stone-950 flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="font-black text-sm">📍 線下實體活動</div>
-                  <div className="text-xs text-orange-100">運動、登山、逛展、電影、K歌、美食咖啡</div>
+                  <div className="text-xs text-stone-900 font-bold">運動、登山、逛展、電影、K歌、美食咖啡</div>
                 </div>
               </button>
 
@@ -195,14 +195,14 @@ export function SquadWizardModal({
                   setCategory("all");
                   setStep(3);
                 }}
-                className="btn-3d w-full p-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-left flex items-center gap-3"
+                className="btn-3d w-full p-4 rounded-2xl bg-violet-400 hover:bg-violet-500 text-stone-950 text-left flex items-center gap-3"
               >
-                <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/60 text-stone-950 flex items-center justify-center shrink-0">
                   <Globe className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="font-black text-sm">🌐 線上組隊活動</div>
-                  <div className="text-xs text-violet-100">打遊戲、一起看直播、線上讀書會、一起用 App</div>
+                  <div className="text-xs text-stone-900 font-bold">打遊戲、一起看直播、線上讀書會、一起用 App</div>
                 </div>
               </button>
 
@@ -242,8 +242,8 @@ export function SquadWizardModal({
                   setCategory("all");
                   setStep(4);
                 }}
-                className={`btn-3d-sm w-full py-2.5 px-3 rounded-xl text-xs font-black text-white ${
-                  isOnlineTheme ? "bg-violet-600" : "bg-orange-500"
+                className={`btn-3d-sm w-full py-2.5 px-3 rounded-xl text-xs font-black text-stone-950 ${
+                  isOnlineTheme ? "bg-violet-400" : "bg-orange-400"
                 }`}
               >
                 ✨ 不限類別，全部都看
@@ -344,8 +344,8 @@ export function SquadWizardModal({
                   className={`btn-3d-sm py-3 px-3 rounded-2xl text-xs font-black ${
                     hostDuration === d.minutes
                       ? isOnlineTheme
-                        ? "bg-violet-600 text-white"
-                        : "bg-orange-500 text-white"
+                        ? "bg-violet-400 text-stone-950"
+                        : "bg-orange-400 text-stone-950"
                       : "bg-white text-stone-800 hover:bg-stone-50"
                   }`}
                 >
@@ -366,7 +366,7 @@ export function SquadWizardModal({
 
             <button
               onClick={() => finishFind(true)}
-              className="btn-3d w-full py-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm flex items-center justify-center gap-2"
+              className="btn-3d w-full py-4 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2"
             >
               <Navigation className="w-4 h-4" />
               抓我手機定位，看離我最近的團！
