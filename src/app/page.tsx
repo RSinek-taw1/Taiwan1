@@ -365,7 +365,7 @@ export default function HomePage() {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 text-stone-900 text-xs font-black">
             <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-            <span>沒有人應該一個人，一起終結孤單！</span>
+            <span>隨時隨地30秒找到同伴，一起終結孤單！</span>
           </div>
           {Object.keys(cityCounts).length > 0 && (
             <span className="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[10px] font-black">
@@ -374,7 +374,7 @@ export default function HomePage() {
           )}
         </div>
         <p className="text-xs text-stone-600 leading-relaxed mt-1 font-medium">
-          讓全台灣人任何空出的時間，都可以找到志同道合的夥伴——戶外運動、重訓游泳、逛展探店、喝咖啡閱讀，甚至線上打遊戲看直播！
+          全台灣人任何空出的時間，都可以找到剛好有空的夥伴——戶外運動、重訓慢跑、逛展探店、喝咖啡閱讀，甚至線上組隊打遊戲看直播！
         </p>
       </section>
 
