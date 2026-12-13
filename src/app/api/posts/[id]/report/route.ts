@@ -55,7 +55,20 @@ export async function POST(
       },
     });
 
-    return NextResponse.json({ ok: true, message: "已收到你的檢舉，感謝一起維護社群安全！" });
+    // Auto-hide post if >= 3 unique users have reported it (Notice & Takedown)
+    const reportCount = await prisma.report.count({ where: { postId: id } });
+    if (reportCount >= 3) {
+      await prisma.squadPost.update({
+        where: { id },
+        data: { status: "HIDDEN" },
+      });
+    }
+
+    return NextResponse.json({
+      ok: true,
+      autoHidden: reportCount >= 3,
+      message: "已收到你的檢舉，感謝一起維護社群安全！",
+    });
   } catch (error) {
     console.error("POST /api/posts/[id]/report error:", error);
     return NextResponse.json({ error: "檢舉送出失敗" }, { status: 500 });

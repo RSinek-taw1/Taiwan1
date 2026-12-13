@@ -50,9 +50,23 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-black text-stone-800">3. 平台角色與免責聲明</h2>
+          <h2 className="text-base font-black text-stone-800">3. 政治與宗教中立聲明</h2>
           <p className="text-xs">
-            Taiwan+1 僅為免費提供揪團資訊媒合與線上交流之工具平台，並非各活動之主辦單位或仲介機構。所有實體與線上活動均由發起主揪與參與成員自行約定並承擔相關風險，請務必自行評估自身安全與活動合適性。
+            本平台對所有政治議題、集會活動及宗教信仰保持絕對中立，不代表任何政黨、候選人、政治立場或宗教團體。任何涉及政治或宗教之揪團貼文與言論，均屬發起人與參與者個人行為，與站方完全無關；用戶亦可隨時於首頁勾選「隱藏政治／宗教類活動」。
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-black text-stone-800">4. 檢舉自動下架與配合司法調查</h2>
+          <p className="text-xs">
+            為維護社群安全，本平台設有違法關鍵字初篩，且單一貼文若累計達 3 位以上會員檢舉，系統將自動暫時下架該貼文。所有會員均透過第三方（Google / LINE）驗證登入；若有用戶利用本平台從事任何違法行為，站方將依法配合警察及司法機關調閱必要紀錄以釐清責任。
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-black text-stone-800">5. 平台角色與完全免責聲明</h2>
+          <p className="text-xs">
+            Taiwan+1 僅為免費提供資訊交流之網路中立平台，並非任何活動之主辦單位、旅行社或仲介機構。一切活動內容、集合安排、費用分攤、線下／線上互動與衍生之任何民事或刑事法律責任，均與站方無關，請各用戶自負完全責任。
           </p>
         </section>
       </article>

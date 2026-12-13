@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
 import { getPublicUserName, getSquadLifecycle } from "@/lib/constants";
+import { checkProhibitedContent } from "@/lib/moderation";
 
 export async function GET(
   request: NextRequest,
@@ -115,6 +116,12 @@ export async function GET(
     if (!post) {
       return NextResponse.json({ error: "找不到這篇揪團" }, { status: 404 });
     }
+    if (post.status === "HIDDEN" && post.authorId !== currentUser.id) {
+      return NextResponse.json(
+        { error: "此揪團因收到多位會員檢舉已暫時下架審查" },
+        { status: 404 }
+      );
+    }
 
     const isHost = post.authorId === currentUser.id;
     const isJoined = post.members.some((m) => m.userId === currentUser.id);
@@ -223,6 +230,12 @@ export async function PATCH(
     if (!post) {
       return NextResponse.json({ error: "找不到這篇揪團" }, { status: 404 });
     }
+    if (post.status === "HIDDEN" && post.authorId !== currentUser.id) {
+      return NextResponse.json(
+        { error: "此揪團因收到多位會員檢舉已暫時下架審查" },
+        { status: 404 }
+      );
+    }
     if (post.authorId !== currentUser.id) {
       return NextResponse.json({ error: "只有主揪可以修改此揪團" }, { status: 403 });
     }
@@ -269,6 +282,10 @@ export async function PATCH(
 
     if (title.length < 3 || title.length > 60) {
       return NextResponse.json({ error: "標題需介於 3 到 60 字" }, { status: 400 });
+    }
+    const mod = checkProhibitedContent(title, description, locationDetail);
+    if (mod.blocked) {
+      return NextResponse.json({ error: mod.reason }, { status: 400 });
     }
     if (locationDetail.length < 2 || locationDetail.length > 120) {
       return NextResponse.json({ error: "請填寫有效的集合地點或線上方式" }, { status: 400 });
@@ -328,6 +345,12 @@ export async function DELETE(
     const post = await prisma.squadPost.findUnique({ where: { id } });
     if (!post) {
       return NextResponse.json({ error: "找不到這篇揪團" }, { status: 404 });
+    }
+    if (post.status === "HIDDEN" && post.authorId !== currentUser.id) {
+      return NextResponse.json(
+        { error: "此揪團因收到多位會員檢舉已暫時下架審查" },
+        { status: 404 }
+      );
     }
     if (post.authorId !== currentUser.id) {
       return NextResponse.json({ error: "只有主揪可以刪除此揪團" }, { status: 403 });

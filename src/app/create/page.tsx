@@ -60,6 +60,8 @@ function CreateSquadForm() {
   const [maxMembers, setMaxMembers] = useState(4);
   const [description, setDescription] = useState("");
   const [authorAnonymous, setAuthorAnonymous] = useState(false);
+  const [isPoliticalOrReligious, setIsPoliticalOrReligious] = useState(false);
+  const [agreedDisclaimer, setAgreedDisclaimer] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -110,6 +112,11 @@ function CreateSquadForm() {
       return;
     }
 
+    if (!agreedDisclaimer) {
+      setError("發起揪團前必須先勾選同意免責聲明與法律責任自負條款！");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -135,6 +142,9 @@ function CreateSquadForm() {
           maxMembers: Number(maxMembers),
           description,
           authorAnonymous,
+          isPoliticalOrReligious:
+            isPoliticalOrReligious || category === "politics" || category === "religion",
+          agreedDisclaimer: true,
         }),
       });
       const data = await res.json();
@@ -266,6 +276,9 @@ function CreateSquadForm() {
             }}
             onChange={(catId) => {
               setCategory(catId);
+              if (catId === "politics" || catId === "religion") {
+                setIsPoliticalOrReligious(true);
+              }
               if (catId === "gaming" || catId === "streaming" || catId === "online_other") {
                 setIsOnline(true);
               } else if (catId === "offline_other") {
@@ -516,9 +529,39 @@ function CreateSquadForm() {
           />
         </label>
 
+        {/* Political / Religious Tag Toggle */}
+        <label className="flex items-center justify-between p-4 rounded-2xl bg-white border border-stone-200 cursor-pointer">
+          <div>
+            <div className="text-sm font-bold text-stone-800">🏛️ 此活動涉及政治或宗教相關主題</div>
+            <div className="text-[11px] text-stone-500">
+              勾選後將標示為政治／宗教活動（立場與站方無關），供其他用戶依偏好篩選
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={isPoliticalOrReligious || category === "politics" || category === "religion"}
+            onChange={(e) => setIsPoliticalOrReligious(e.target.checked)}
+            className="w-5 h-5 rounded accent-orange-500 shrink-0 ml-2"
+          />
+        </label>
+
+        {/* Mandatory Legal Disclaimer Checkbox */}
+        <label className="flex items-start gap-2.5 p-4 rounded-2xl bg-stone-50 border-2 border-stone-300 cursor-pointer text-xs text-stone-700 leading-relaxed">
+          <input
+            type="checkbox"
+            checked={agreedDisclaimer}
+            onChange={(e) => setAgreedDisclaimer(e.target.checked)}
+            className="mt-0.5 w-5 h-5 accent-orange-500 shrink-0"
+          />
+          <span>
+            <strong>【必勾・法律免責聲明】</strong>
+            本人保證本活動內容完全合法，無涉詐騙、暴力、色情、賭博、毒品或任何不法行為；一切活動內容、言論、政治／宗教立場與實體／線上互動皆與站方無關，<strong>若有民刑事法律責任概由本人自負</strong>。
+          </span>
+        </label>
+
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !agreedDisclaimer}
           className={`btn-3d-lg w-full py-4 rounded-2xl text-white font-black text-base flex items-center justify-center gap-2 disabled:opacity-60 ${
             isOnline ? "bg-violet-600 hover:bg-violet-700" : "bg-orange-500 hover:bg-orange-600"
           }`}

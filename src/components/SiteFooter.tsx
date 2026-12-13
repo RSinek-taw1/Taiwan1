@@ -22,6 +22,9 @@ export function SiteFooter() {
       <div className="text-[10px] text-stone-400">
         全台灣24小時365天隨時隨地找伴+1，支持永久免費使用
       </div>
+      <div className="text-[10px] text-stone-400 max-w-sm mx-auto leading-relaxed">
+        本平台僅為免費交流空間，一切活動內容（含政治、宗教等）均與站方無關，若有法律責任請各用戶自負。
+      </div>
     </footer>
   );
 }

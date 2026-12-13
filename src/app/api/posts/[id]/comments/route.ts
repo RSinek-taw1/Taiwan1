@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
 import { checkCooldown } from "@/lib/rateLimit";
+import { checkProhibitedContent } from "@/lib/moderation";
 import { getPublicUserName } from "@/lib/constants";
 
 export async function POST(
@@ -35,6 +36,11 @@ export async function POST(
     const content = typeof body.content === "string" ? body.content.trim() : "";
     if (!content || content.length > 300) {
       return NextResponse.json({ error: "留言長度需介於 1 到 300 字" }, { status: 400 });
+    }
+
+    const mod = checkProhibitedContent(content);
+    if (mod.blocked) {
+      return NextResponse.json({ error: mod.reason }, { status: 400 });
     }
 
     const comment = await prisma.publicComment.create({

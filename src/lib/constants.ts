@@ -112,6 +112,8 @@ export const CATEGORY_GROUPS: CategoryGroup[] = [
       { id: "movie", label: "電影", emoji: "🎬", group: "lifestyle", badgeClass: OFFLINE_BADGE },
       { id: "karaoke", label: "K歌", emoji: "🎤", group: "lifestyle", badgeClass: OFFLINE_BADGE },
       { id: "offline_other", label: "線下其它", emoji: "✨", group: "lifestyle", badgeClass: OFFLINE_BADGE },
+      { id: "politics", label: "政治", emoji: "🏛️", group: "lifestyle", badgeClass: OFFLINE_BADGE },
+      { id: "religion", label: "宗教", emoji: "🙏", group: "lifestyle", badgeClass: OFFLINE_BADGE },
     ],
   },
   {
@@ -222,6 +224,15 @@ export function haversineDistanceKm(
       Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c * 10) / 10;
+}
+
+export const TERMS_VERSION = "2026-12-v1";
+
+export const LEGAL_DISCLAIMER_SHORT =
+  "免責聲明：本平台僅為免費資訊交流空間，非活動主辦方。一切活動內容、言論、政治或宗教立場均與站方無關，若有法律責任請各用戶自負。";
+
+export function isSensitiveCategory(category: string, isPoliticalOrReligious?: boolean): boolean {
+  return Boolean(isPoliticalOrReligious || category === "politics" || category === "religion");
 }
 
 export function getSquadLifecycle(

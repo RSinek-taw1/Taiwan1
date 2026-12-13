@@ -21,6 +21,8 @@ model User {
   bio               String          @default("")
   city              String          @default("台北市")
   interests         String          @default("")
+  agreedTermsAt     DateTime?
+  agreedTermsVersion String         @default("2026-12-v1")
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -66,10 +68,13 @@ model SquadPost {
   durationMinutes Int             @default(120) // 預計活動時長（分鐘）
   timeFlexibility String          @default("準時集合")
   description     String
-  maxMembers      Int             @default(4)
-  status          String          @default("OPEN") // OPEN | FULL | CLOSED
-  authorAnonymous Boolean         @default(false)
-  createdAt       DateTime        @default(now())
+  maxMembers             Int             @default(4)
+  status                 String          @default("OPEN") // OPEN | FULL | CLOSED | HIDDEN
+  authorAnonymous        Boolean         @default(false)
+  isPoliticalOrReligious Boolean         @default(false)
+  agreedDisclaimerAt     DateTime        @default(now())
+  disclaimerVersion      String          @default("2026-12-v1")
+  createdAt              DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
   author          User            @relation(fields: [authorId], references: [id], onDelete: Cascade)

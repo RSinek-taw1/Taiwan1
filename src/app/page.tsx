@@ -44,6 +44,7 @@ interface GuestPost {
   title: string;
   category: string;
   customCategory?: string;
+  isPoliticalOrReligious?: boolean;
   isOnline: boolean;
   city: string;
   likeCount: number;
@@ -58,6 +59,7 @@ interface MemberPost {
   title: string;
   category: string;
   customCategory?: string;
+  isPoliticalOrReligious?: boolean;
   isOnline: boolean;
   city: string;
   district: string;
@@ -136,6 +138,7 @@ export default function HomePage() {
   const [duration, setDuration] = useState<DurationFilterValue>("all");
   const [sort, setSort] = useState<string>("latest");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [hideSensitive, setHideSensitive] = useState(false);
   const [query, setQuery] = useState("");
 
   // Geolocation
@@ -201,6 +204,7 @@ export default function HomePage() {
       if (duration !== "all") params.set("duration", duration);
       if (sort !== "latest") params.set("sort", sort);
       if (onlyBookmarked) params.set("mine", "bookmarked");
+      if (hideSensitive) params.set("hideSensitive", "true");
       if (query.trim()) params.set("q", query.trim());
       if (coords) {
         params.set("lat", String(coords.lat));
@@ -220,9 +224,12 @@ export default function HomePage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [mode, city, category, duration, sort, onlyBookmarked, query, coords]);
+  }, [mode, city, category, duration, sort, onlyBookmarked, hideSensitive, query, coords]);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      setHideSensitive(localStorage.getItem("tw1_hide_sensitive") === "1");
+    }
     fetch("/api/users/me")
       .then((r) => r.json())
       .then((d) => setUser(d.user || null))
@@ -577,6 +584,25 @@ export default function HomePage() {
             清空分類排序
           </button>
         </div>
+
+        {/* Hide Politics / Religion Preference Toggle */}
+        <label className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 cursor-pointer select-none">
+          <span className="text-xs font-bold text-stone-700">
+            🙈 隱藏「政治／宗教」類活動（立場與站方無關）
+          </span>
+          <input
+            type="checkbox"
+            checked={hideSensitive}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setHideSensitive(checked);
+              if (typeof window !== "undefined") {
+                localStorage.setItem("tw1_hide_sensitive", checked ? "1" : "0");
+              }
+            }}
+            className="w-4 h-4 accent-orange-500 shrink-0"
+          />
+        </label>
       </section>
 
       {/* Warm Airy Guest Info Strip */}
@@ -676,6 +702,11 @@ export default function HomePage() {
                     >
                       {cat.emoji} {cat.label}
                     </span>
+                    {post.isPoliticalOrReligious && (
+                      <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 border border-stone-200 text-[10px] font-bold">
+                        立場與站方無關
+                      </span>
+                    )}
                   </div>
 
                   <h2 className="text-base font-black text-stone-900 leading-snug">

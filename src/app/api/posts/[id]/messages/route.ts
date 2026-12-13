@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
 import { checkCooldown } from "@/lib/rateLimit";
+import { checkProhibitedContent } from "@/lib/moderation";
 import { getPublicUserName, getSquadLifecycle } from "@/lib/constants";
 
 async function checkMembership(postId: string, userId: string) {
@@ -132,6 +133,11 @@ export async function POST(
     const content = typeof body.content === "string" ? body.content.trim() : "";
     if (!content || content.length > 500) {
       return NextResponse.json({ error: "訊息長度需介於 1 到 500 字" }, { status: 400 });
+    }
+
+    const mod = checkProhibitedContent(content);
+    if (mod.blocked) {
+      return NextResponse.json({ error: mod.reason }, { status: 400 });
     }
 
     const msg = await prisma.squadMessage.create({

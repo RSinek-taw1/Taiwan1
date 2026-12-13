@@ -3,13 +3,16 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
 import { checkCooldown } from "@/lib/rateLimit";
+import { checkProhibitedContent } from "@/lib/moderation";
 import {
   CITY_COORDINATES,
   getPublicUserName,
   getSquadLifecycle,
   haversineDistanceKm,
+  isSensitiveCategory,
   SQUAD_CATEGORIES,
   TAIWAN_CITIES,
+  TERMS_VERSION,
 } from "@/lib/constants";
 
 const createPostSchema = z.object({
@@ -34,6 +37,10 @@ const createPostSchema = z.object({
   description: z.string().trim().min(5, "請輸入至少 5 字的活動說明").max(1000),
   maxMembers: z.number().int().min(2).max(50).default(4),
   authorAnonymous: z.boolean().default(false),
+  isPoliticalOrReligious: z.boolean().default(false),
+  agreedDisclaimer: z.literal(true, {
+    errorMap: () => ({ message: "發起揪團前必須先勾選同意免責聲明與法律責任自負條款" }),
+  }),
 });
 
 export async function GET(request: NextRequest) {
@@ -48,6 +55,7 @@ export async function GET(request: NextRequest) {
     const duration = searchParams.get("duration") || "all"; // all | short | medium | long
     const sort = searchParams.get("sort") || "latest"; // latest | soonest | duration_asc | duration_desc | nearest | quick_join
     const mine = searchParams.get("mine") || "";
+    const hideSensitive = searchParams.get("hideSensitive") === "true";
     const guestId = (searchParams.get("guestId") || request.headers.get("x-guest-id") || "").trim();
     const latParam = searchParams.get("lat");
     const lngParam = searchParams.get("lng");
@@ -62,21 +70,32 @@ export async function GET(request: NextRequest) {
       ? `guest:${guestId}`
       : null;
 
-    // Compute city counts ONLY for active (non-expired, non-ended, non-closed) squads
+    // Compute city counts ONLY for active (non-expired, non-ended, non-closed, non-hidden) squads
     const nowMs = Date.now();
     const allForCounts = await prisma.squadPost.findMany({
-      where: { status: { not: "CLOSED" } },
-      select: { city: true, status: true, startTime: true, durationMinutes: true, recruitEndTime: true },
+      where: { status: { notIn: ["CLOSED", "HIDDEN"] } },
+      select: {
+        city: true,
+        status: true,
+        startTime: true,
+        durationMinutes: true,
+        recruitEndTime: true,
+        category: true,
+        isPoliticalOrReligious: true,
+      },
     });
     const cityCounts: Record<string, number> = {};
     for (const p of allForCounts) {
+      if (hideSensitive && isSensitiveCategory(p.category, p.isPoliticalOrReligious)) continue;
       const lc = getSquadLifecycle(p, nowMs);
       if (!lc.isActivityEnded && !lc.isRecruitExpired) {
         cityCounts[p.city] = (cityCounts[p.city] || 0) + 1;
       }
     }
 
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = {
+      status: { not: "HIDDEN" },
+    };
 
     if (mode === "online") {
       where.isOnline = true;
@@ -190,13 +209,17 @@ export async function GET(request: NextRequest) {
       take: 60,
     });
 
-    // Filter out expired/ended/closed squads on the public explore feed (keep them in "mine" tabs!)
-    const filteredPosts = !mine
-      ? rawPosts.filter((p) => {
-          const lc = getSquadLifecycle(p, nowMs);
-          return p.status !== "CLOSED" && !lc.isActivityEnded && !lc.isRecruitExpired;
-        })
-      : rawPosts;
+    // Filter out expired/ended/closed squads on the public explore feed + optional hide politics/religion
+    const filteredPosts = rawPosts.filter((p) => {
+      if (hideSensitive && !mine && isSensitiveCategory(p.category, p.isPoliticalOrReligious)) {
+        return false;
+      }
+      if (!mine) {
+        const lc = getSquadLifecycle(p, nowMs);
+        return p.status !== "CLOSED" && p.status !== "HIDDEN" && !lc.isActivityEnded && !lc.isRecruitExpired;
+      }
+      return p.status !== "HIDDEN";
+    });
 
     // Compute distance & sorting in memory (fast for <=60 items and supports GPS Haversine + quick_join)
     const enriched = filteredPosts.map((post) => {
@@ -264,6 +287,10 @@ export async function GET(request: NextRequest) {
       title: item.post.title,
       category: item.post.category,
       customCategory: item.post.customCategory,
+      isPoliticalOrReligious: isSensitiveCategory(
+        item.post.category,
+        item.post.isPoliticalOrReligious
+      ),
       isOnline: item.post.isOnline,
       city: item.post.city,
       likeCount: item.likeCount,
@@ -285,6 +312,7 @@ export async function GET(request: NextRequest) {
         title: post.title,
         category: post.category,
         customCategory: post.customCategory,
+        isPoliticalOrReligious: isSensitiveCategory(post.category, post.isPoliticalOrReligious),
         isOnline: post.isOnline,
         city: post.city,
         district: post.district,
@@ -368,6 +396,10 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
+    const mod = checkProhibitedContent(data.title, data.description, data.locationDetail, data.customCategory);
+    if (mod.blocked) {
+      return NextResponse.json({ error: mod.reason }, { status: 400 });
+    }
     if (
       data.recruitEndTime &&
       new Date(data.recruitEndTime).getTime() > new Date(data.startTime).getTime()
@@ -410,6 +442,9 @@ export async function POST(request: NextRequest) {
         description: data.description,
         maxMembers: data.maxMembers,
         authorAnonymous: data.authorAnonymous,
+        isPoliticalOrReligious: isSensitiveCategory(data.category, data.isPoliticalOrReligious),
+        agreedDisclaimerAt: new Date(),
+        disclaimerVersion: TERMS_VERSION,
         members: {
           create: {
             userId: currentUser.id,

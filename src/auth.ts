@@ -4,7 +4,7 @@ import Line from "next-auth/providers/line";
 import Credentials from "next-auth/providers/credentials";
 import type { Provider } from "next-auth/providers";
 import { prisma } from "@/lib/prisma";
-import { AVATAR_GRADIENTS } from "@/lib/constants";
+import { AVATAR_GRADIENTS, TERMS_VERSION } from "@/lib/constants";
 
 function randomCode() {
   return String(Math.floor(1000 + Math.random() * 9000));
@@ -70,6 +70,8 @@ if (process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true") {
             data: {
               displayName: cleanNick,
               isAnonymous,
+              agreedTermsAt: existing.agreedTermsAt ?? new Date(),
+              agreedTermsVersion: TERMS_VERSION,
             },
           });
           return {
@@ -91,6 +93,8 @@ if (process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true") {
             avatarColor: pickGradient(accountId),
             bio: "剛加入 Taiwan+1，隨時歡迎一起組隊！",
             city: "台北市",
+            agreedTermsAt: new Date(),
+            agreedTermsVersion: TERMS_VERSION,
           },
         });
 
@@ -152,6 +156,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             anonymousCode: randomCode(),
             avatarColor: pickGradient(providerAccountId),
             bio: "剛加入 Taiwan+1，隨時歡迎一起組隊！",
+            agreedTermsAt: new Date(),
+            agreedTermsVersion: TERMS_VERSION,
           },
         });
       } else {
@@ -160,6 +166,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           data: {
             image: user.image || dbUser.image,
             providerAccountId: dbUser.providerAccountId || providerAccountId,
+            agreedTermsAt: dbUser.agreedTermsAt ?? new Date(),
+            agreedTermsVersion: TERMS_VERSION,
           },
         });
       }

@@ -30,6 +30,7 @@ import {
   DURATION_OPTIONS,
   formatDuration,
   getCategoryDisplay,
+  LEGAL_DISCLAIMER_SHORT,
 } from "@/lib/constants";
 import { getOrCreateGuestId } from "@/lib/guestId";
 import { Avatar } from "@/components/Avatar";
@@ -809,6 +810,11 @@ export default function SquadDetailPage() {
               )}
             </button>
           )}
+
+          {/* Permanent Legal Disclaimer Notice */}
+          <p className="text-[11px] text-stone-500 bg-stone-50 border border-stone-200 rounded-2xl px-3.5 py-2.5 leading-relaxed">
+            ⚖️ {LEGAL_DISCLAIMER_SHORT}
+          </p>
         </section>
 
         {/* Tabs: Squad Chat Room vs Public Comments */}
