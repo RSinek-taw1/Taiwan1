@@ -227,6 +227,12 @@ export default function SquadDetailPage() {
     return () => clearInterval(timer);
   }, [post?.isJoined, post?.isHost, loadMessages]);
 
+  useEffect(() => {
+    if (activeTab === "chat" && messages.length > 0) {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [activeTab, messages.length]);
+
   async function handleToggleJoin() {
     setJoinLoading(true);
     try {

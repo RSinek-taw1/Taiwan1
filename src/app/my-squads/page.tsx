@@ -22,6 +22,7 @@ interface MySquadItem {
   status: string;
   isActivityEnded?: boolean;
   isRecruitExpired?: boolean;
+  isJoined?: boolean;
   isHost: boolean;
   messageCount: number;
 }
@@ -155,6 +156,8 @@ export default function MySquadsPage() {
                       <>
                         <Bookmark className="w-3.5 h-3.5" /> 查看詳情
                       </>
+                    ) : tab === "following" && !post.isJoined ? (
+                      <>查看並 +1</>
                     ) : (
                       <>
                         <MessageCircle className="w-3.5 h-3.5" /> 聊天室 ({post.messageCount})
