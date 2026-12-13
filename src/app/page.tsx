@@ -624,18 +624,20 @@ export default function HomePage() {
             <p className="text-xs text-stone-600">
               你可以點擊下方清空所有條件，或自己發起第一個揪團！
             </p>
-            <div className="flex items-center justify-center gap-2 pt-1">
+            <div className="flex items-center justify-center gap-2.5 pt-1">
               {hasActiveFilters && (
                 <button
                   onClick={handleClearAllFilters}
-                  className="px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-black"
+                  className="btn-3d-sm px-4 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black"
                 >
                   清空分類排序
                 </button>
               )}
               <Link
                 href="/create"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-black shadow-sm"
+                className={`btn-3d-sm inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-white text-xs font-black ${
+                  mode === "online" ? "bg-violet-600" : "bg-orange-500"
+                }`}
               >
                 發起開團 +1
               </Link>

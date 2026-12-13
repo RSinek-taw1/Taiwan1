@@ -152,7 +152,7 @@ function CreateSquadForm() {
 
   if (!checkingAuth && !isLoggedIn) {
     return (
-      <main className="min-h-screen bg-[#faf8f5]">
+      <main className="min-h-screen bg-white">
         <LoginPromptModal
           open={true}
           onClose={() => router.push("/")}

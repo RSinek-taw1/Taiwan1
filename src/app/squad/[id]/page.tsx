@@ -474,10 +474,21 @@ export default function SquadDetailPage() {
           <div className="space-y-2.5 text-sm text-stone-700 bg-stone-50/70 p-3.5 rounded-2xl border border-stone-100">
             {post.recruitEndTime && (
               <div className="flex items-start gap-2.5 pb-2 border-b border-stone-200/60">
-                <CalendarClock className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                <CalendarClock
+                  className={`w-4 h-4 mt-0.5 shrink-0 ${
+                    post.isOnline ? "text-violet-600" : "text-orange-500"
+                  }`}
+                />
                 <div>
-                  <div className="text-xs font-bold text-amber-800">徵求期</div>
-                  <div className="text-xs text-stone-700 font-bold">
+                  <div className="text-xs font-bold text-stone-600 flex items-center gap-1.5">
+                    <span>徵求期</span>
+                    {new Date(post.recruitEndTime).getTime() < Date.now() && (
+                      <span className="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-black">
+                        已過徵求期
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-stone-800 font-bold">
                     即日起徵求至 {formatDateTime(post.recruitEndTime)}
                   </div>
                 </div>
@@ -683,7 +694,9 @@ export default function SquadDetailPage() {
                           <div
                             className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed break-words ${
                               m.isSelf
-                                ? "bg-orange-500 text-white rounded-tr-sm"
+                                ? post.isOnline
+                                  ? "bg-violet-600 text-white rounded-tr-sm"
+                                  : "bg-orange-500 text-white rounded-tr-sm"
                                 : "bg-white border border-stone-200 text-stone-800 rounded-tl-sm"
                             }`}
                           >
@@ -711,7 +724,9 @@ export default function SquadDetailPage() {
                   <button
                     type="submit"
                     disabled={!chatInput.trim() || sendingChat}
-                    className="px-4 py-2.5 rounded-2xl bg-orange-500 text-white font-bold text-sm disabled:opacity-50"
+                    className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-white font-black text-sm disabled:opacity-50 ${
+                      post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                    }`}
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -773,7 +788,9 @@ export default function SquadDetailPage() {
                 <button
                   type="submit"
                   disabled={!commentInput.trim() || sendingComment}
-                  className="px-4 py-2.5 rounded-2xl bg-stone-900 text-white font-bold text-xs disabled:opacity-50"
+                  className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-white font-black text-xs disabled:opacity-50 ${
+                    post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                  }`}
                 >
                   留言
                 </button>
