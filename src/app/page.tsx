@@ -70,6 +70,8 @@ interface MemberPost {
   startTime: string;
   durationMinutes: number;
   timeFlexibility: string;
+  costType?: string;
+  vibeTags?: string;
   description: string;
   maxMembers: number;
   memberCount: number;
@@ -811,6 +813,27 @@ export default function HomePage() {
                 <h2 className="text-base font-black text-stone-900 leading-snug">
                   {post.title}
                 </h2>
+                {(post.costType || post.vibeTags) && (
+                  <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                    {post.costType && (
+                      <span className="px-2 py-0.5 rounded-lg bg-stone-100 text-stone-700 text-[10px] font-black">
+                        💰 {post.costType}
+                      </span>
+                    )}
+                    {(post.vibeTags || "")
+                      .split(",")
+                      .filter(Boolean)
+                      .slice(0, 3)
+                      .map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-lg bg-stone-50 border border-stone-200 text-stone-600 text-[10px] font-bold"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                  </div>
+                )}
                 <p className="text-xs text-stone-700 mt-1.5 line-clamp-2 leading-relaxed font-medium">
                   {post.description}
                 </p>

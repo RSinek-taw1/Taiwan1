@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { Ghost, LogOut, Save, ExternalLink, Check } from "lucide-react";
+import { Ghost, LogOut, Save, ExternalLink, Check, X, MapPin } from "lucide-react";
 import { TAIWAN_CITIES } from "@/lib/constants";
 import { Avatar } from "@/components/Avatar";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
@@ -38,6 +38,54 @@ export default function ProfilePage() {
   const [interests, setInterests] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
+
+  // Follows modal state
+  const [followModal, setFollowModal] = useState<"following" | "followers" | null>(null);
+  const [followList, setFollowList] = useState<
+    Array<{
+      id: string;
+      displayName: string;
+      isAnonymous: boolean;
+      image: string | null;
+      avatarColor: string;
+      city: string;
+      bio: string;
+      isFollowing: boolean;
+    }>
+  >([]);
+  const [loadingFollows, setLoadingFollows] = useState(false);
+
+  async function openFollowModal(type: "following" | "followers") {
+    setFollowModal(type);
+    setLoadingFollows(true);
+    try {
+      const res = await fetch(`/api/users/me/follows?type=${type}`);
+      if (res.ok) {
+        const data = await res.json();
+        setFollowList(data.users || []);
+      }
+    } finally {
+      setLoadingFollows(false);
+    }
+  }
+
+  async function toggleFollowInModal(targetId: string) {
+    const res = await fetch(`/api/users/${targetId}/follow`, { method: "POST" });
+    if (res.ok) {
+      const data = await res.json();
+      setFollowList((prev) =>
+        prev.map((u) => (u.id === targetId ? { ...u, isFollowing: data.following } : u))
+      );
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              followingCount: prev.followingCount + (data.following ? 1 : -1),
+            }
+          : prev
+      );
+    }
+  }
 
   useEffect(() => {
     fetch("/api/users/me")
@@ -143,21 +191,29 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Stats */}
+          {/* Stats (Followers & Following clickable!) */}
           <div className="grid grid-cols-4 gap-2 mt-5 pt-4 border-t border-stone-100 text-center">
-            <div>
+            <button
+              type="button"
+              onClick={() => openFollowModal("followers")}
+              className="py-1.5 rounded-2xl hover:bg-orange-50 transition-colors"
+            >
               <div className="text-base font-black text-stone-900">{user.followersCount}</div>
-              <div className="text-[11px] text-stone-500">粉絲追蹤</div>
-            </div>
-            <div>
+              <div className="text-[11px] font-bold text-orange-600">粉絲追蹤 ▾</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => openFollowModal("following")}
+              className="py-1.5 rounded-2xl hover:bg-orange-50 transition-colors"
+            >
               <div className="text-base font-black text-stone-900">{user.followingCount}</div>
-              <div className="text-[11px] text-stone-500">追蹤中</div>
-            </div>
-            <div>
+              <div className="text-[11px] font-bold text-orange-600">追蹤中 ▾</div>
+            </button>
+            <div className="py-1.5">
               <div className="text-base font-black text-stone-900">{user.hostedCount}</div>
               <div className="text-[11px] text-stone-500">發起揪團</div>
             </div>
-            <div>
+            <div className="py-1.5">
               <div className="text-base font-black text-stone-900">{user.joinedCount}</div>
               <div className="text-[11px] text-stone-500">參與 +1</div>
             </div>
@@ -258,6 +314,79 @@ export default function ProfilePage() {
           </button>
         </form>
       </div>
+
+      {/* Followers / Following Modal */}
+      {followModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+          <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-2 border-stone-200 space-y-4 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-black text-stone-800">
+                {followModal === "following" ? "我追蹤的夥伴" : "追蹤我的粉絲"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setFollowModal(null)}
+                className="btn-3d-sm p-1.5 rounded-xl bg-white text-stone-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto space-y-2.5 flex-1">
+              {loadingFollows ? (
+                <div className="py-8 text-center text-xs text-stone-400">載入中...</div>
+              ) : followList.length === 0 ? (
+                <div className="py-10 text-center text-xs text-stone-500">
+                  {followModal === "following"
+                    ? "目前還沒有追蹤任何夥伴，去逛逛揪團認識新朋友吧！"
+                    : "目前還沒有粉絲，發起一場有趣的揪團就能吸引同好追蹤！"}
+                </div>
+              ) : (
+                followList.map((u) => (
+                  <div
+                    key={u.id}
+                    className="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2.5"
+                  >
+                    <Link
+                      href={`/u/${u.id}`}
+                      onClick={() => setFollowModal(null)}
+                      className="flex items-center gap-2.5 min-w-0 flex-1"
+                    >
+                      <Avatar
+                        displayName={u.displayName}
+                        image={u.image}
+                        avatarColor={u.avatarColor}
+                        isAnonymous={u.isAnonymous}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-black text-stone-800 truncate">
+                          {u.displayName}
+                        </div>
+                        <div className="text-[10px] text-stone-500 flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-orange-500" />
+                          <span>{u.city}</span>
+                        </div>
+                      </div>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleFollowInModal(u.id)}
+                      className={`btn-3d-sm px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${
+                        u.isFollowing
+                          ? "bg-white text-stone-700"
+                          : "bg-orange-500 text-white"
+                      }`}
+                    >
+                      {u.isFollowing ? "已追蹤" : "+ 追蹤"}
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

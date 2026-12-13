@@ -66,8 +66,10 @@ model SquadPost {
   recruitEndTime  DateTime?       // 徵求期截止時間 (ex: 即日起徵求至 12/31 23:00)
   startTime       DateTime        // 活動預計開始日期與時間 (ex: 1/1 06:00)
   durationMinutes Int             @default(120) // 預計活動時長（分鐘）
-  timeFlexibility String          @default("準時集合")
-  description     String
+  timeFlexibility        String          @default("準時集合")
+  costType               String          @default("AA 制") // 免費 | AA 制 | 現場平分 | 各自點餐 | 主揪請客
+  vibeTags               String          @default("") // 逗號分隔：新手友善,社恐友善,女生限定...
+  description            String
   maxMembers             Int             @default(4)
   status                 String          @default("OPEN") // OPEN | FULL | CLOSED | HIDDEN
   authorAnonymous        Boolean         @default(false)

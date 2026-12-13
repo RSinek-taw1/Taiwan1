@@ -187,6 +187,24 @@ export const TIME_FLEX_OPTIONS = [
   "隨時可約、彈性配合",
 ] as const;
 
+export const COST_OPTIONS = [
+  "免費",
+  "AA 制",
+  "現場平分",
+  "各自點餐",
+  "主揪請客",
+] as const;
+
+export const VIBE_TAG_OPTIONS = [
+  "新手友善",
+  "社恐友善",
+  "女生限定",
+  "禁菸",
+  "隨性解散",
+  "可晚到早退",
+  "求撿/空檔許願",
+] as const;
+
 export const AVATAR_GRADIENTS = [
   "from-orange-500 to-orange-600",
   "from-violet-500 to-violet-600",

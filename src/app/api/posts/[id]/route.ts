@@ -147,6 +147,8 @@ export async function GET(
         startTime: post.startTime.toISOString(),
         durationMinutes: post.durationMinutes,
         timeFlexibility: post.timeFlexibility,
+        costType: post.costType,
+        vibeTags: post.vibeTags,
         description: post.description,
         maxMembers: post.maxMembers,
         memberCount: post.members.length,

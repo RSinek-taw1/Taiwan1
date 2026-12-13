@@ -16,9 +16,11 @@ import {
 } from "lucide-react";
 import {
   buildGoogleMapsLink,
+  COST_OPTIONS,
   DURATION_OPTIONS,
   TAIWAN_CITIES,
   TIME_FLEX_OPTIONS,
+  VIBE_TAG_OPTIONS,
 } from "@/lib/constants";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
 import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
@@ -57,6 +59,8 @@ function CreateSquadForm() {
     Number(searchParams.get("duration")) || 120
   );
   const [timeFlexibility, setTimeFlexibility] = useState<string>(TIME_FLEX_OPTIONS[0]);
+  const [costType, setCostType] = useState<string>("AA 制");
+  const [selectedVibes, setSelectedVibes] = useState<string[]>(["新手友善"]);
   const [maxMembers, setMaxMembers] = useState(4);
   const [description, setDescription] = useState("");
   const [authorAnonymous, setAuthorAnonymous] = useState(false);
@@ -139,6 +143,8 @@ function CreateSquadForm() {
           startTime: new Date(startTime).toISOString(),
           durationMinutes: Number(durationMinutes),
           timeFlexibility,
+          costType,
+          vibeTags: selectedVibes.join(","),
           maxMembers: Number(maxMembers),
           description,
           authorAnonymous,
@@ -213,6 +219,22 @@ function CreateSquadForm() {
             {error}
           </div>
         )}
+
+        {/* Quick "Pick Me Up / Free Time Wish" Helper */}
+        <button
+          type="button"
+          onClick={() => {
+            if (!selectedVibes.includes("求撿/空檔許願")) {
+              setSelectedVibes((prev) => [...prev, "求撿/空檔許願"]);
+            }
+            if (!title.trim()) {
+              setTitle("【求撿空檔】這段時間剛好有空，有人缺伴可以撿我嗎？");
+            }
+          }}
+          className="btn-3d-sm w-full py-2.5 px-3.5 rounded-2xl bg-white hover:bg-stone-50 text-stone-800 text-xs font-black flex items-center justify-center gap-1.5"
+        >
+          <span>🙋 不想當主揪？點我切換「空檔求撿許願」模式</span>
+        </button>
 
         {/* Physical vs Online High-Contrast Switch */}
         <div className="space-y-2">
@@ -477,6 +499,62 @@ function CreateSquadForm() {
               )}
             </div>
           )}
+        </div>
+
+        {/* Cost Type + Vibe Tags */}
+        <div className="p-4 rounded-3xl bg-white border border-stone-200/90 space-y-4">
+          <div className="space-y-2">
+            <label className="text-xs font-black text-stone-800">💰 費用方式</label>
+            <div className="flex flex-wrap gap-2">
+              {COST_OPTIONS.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setCostType(opt)}
+                  className={`btn-3d-sm px-3 py-1.5 rounded-xl text-xs font-black ${
+                    costType === opt
+                      ? isOnline
+                        ? "bg-violet-600 text-white"
+                        : "bg-orange-500 text-white"
+                      : "bg-white text-stone-800"
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-black text-stone-800">
+              🏷️ 氣氛與友善標籤（可複選）
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {VIBE_TAG_OPTIONS.map((tag) => {
+                const active = selectedVibes.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() =>
+                      setSelectedVibes((prev) =>
+                        prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+                      )
+                    }
+                    className={`btn-3d-sm px-3 py-1.5 rounded-xl text-xs font-black ${
+                      active
+                        ? isOnline
+                          ? "bg-violet-600 text-white"
+                          : "bg-orange-500 text-white"
+                        : "bg-white text-stone-700"
+                    }`}
+                  >
+                    {active ? `✓ ${tag}` : tag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Max Members */}

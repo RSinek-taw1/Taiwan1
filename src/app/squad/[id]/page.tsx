@@ -24,6 +24,7 @@ import {
   Flag,
   X,
   Pencil,
+  CalendarPlus,
 } from "lucide-react";
 import {
   buildGoogleMapsLink,
@@ -54,6 +55,8 @@ interface SquadDetail {
   startTime: string;
   durationMinutes: number;
   timeFlexibility: string;
+  costType?: string;
+  vibeTags?: string;
   description: string;
   maxMembers: number;
   memberCount: number;
@@ -333,6 +336,57 @@ export default function SquadDetailPage() {
     setEditDescription(post.description);
     setEditError("");
     setEditOpen(true);
+  }
+
+  function toIcsTimestamp(d: Date) {
+    return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  }
+
+  function getGoogleCalendarUrl(p: SquadDetail) {
+    const start = new Date(p.startTime);
+    const end = new Date(start.getTime() + (p.durationMinutes || 120) * 60 * 1000);
+    const dates = `${toIcsTimestamp(start)}/${toIcsTimestamp(end)}`;
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `【Taiwan+1】${p.title}`,
+      dates,
+      location: p.isOnline ? `線上：${p.locationDetail}` : `${p.city} ${p.district} ${p.locationDetail}`,
+      details: `${p.description}\n\n查看詳情：${typeof window !== "undefined" ? window.location.href : ""}`,
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function downloadIcsFile(p: SquadDetail) {
+    const start = new Date(p.startTime);
+    const end = new Date(start.getTime() + (p.durationMinutes || 120) * 60 * 1000);
+    const loc = p.isOnline
+      ? `線上：${p.locationDetail}`
+      : `${p.city}${p.district ? " " + p.district : ""} ${p.locationDetail}`;
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//TaiwanPlus1//Squad//ZH",
+      "BEGIN:VEVENT",
+      `UID:${p.id}@taiwanplus1`,
+      `DTSTAMP:${toIcsTimestamp(new Date())}`,
+      `DTSTART:${toIcsTimestamp(start)}`,
+      `DTEND:${toIcsTimestamp(end)}`,
+      `SUMMARY:【Taiwan+1】${p.title.replace(/\n/g, " ")}`,
+      `LOCATION:${loc.replace(/\n/g, " ")}`,
+      `DESCRIPTION:${p.description.replace(/\n/g, "\\n")}`,
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `taiwan-plus-one-${p.id.slice(0, 6)}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   async function handleSaveEdit(e: React.FormEvent) {
@@ -688,8 +742,28 @@ export default function SquadDetailPage() {
             )}
           </div>
 
-          {/* Description */}
-          <div className="pt-1">
+          {/* Description + Cost & Vibe Tags */}
+          <div className="pt-1 space-y-2.5">
+            {(post.costType || post.vibeTags) && (
+              <div className="flex flex-wrap gap-1.5">
+                {post.costType && (
+                  <span className="px-2.5 py-1 rounded-xl bg-stone-100 text-stone-800 text-xs font-black">
+                    💰 費用：{post.costType}
+                  </span>
+                )}
+                {(post.vibeTags || "")
+                  .split(",")
+                  .filter(Boolean)
+                  .map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-1 rounded-xl bg-stone-50 border border-stone-200 text-stone-700 text-xs font-bold"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+              </div>
+            )}
             <p className="text-sm text-stone-700 whitespace-pre-wrap leading-relaxed">
               {post.description}
             </p>
@@ -815,6 +889,29 @@ export default function SquadDetailPage() {
                 </>
               )}
             </button>
+          )}
+
+          {/* Add to Phone Calendar (for joined members & host to prevent no-shows!) */}
+          {(post.isJoined || post.isHost) && !post.isActivityEnded && (
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <a
+                href={getGoogleCalendarUrl(post)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-3d-sm py-2.5 px-3 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center justify-center gap-1.5"
+              >
+                <CalendarPlus className="w-4 h-4 text-orange-500" />
+                Google 行事曆
+              </a>
+              <button
+                type="button"
+                onClick={() => downloadIcsFile(post)}
+                className="btn-3d-sm py-2.5 px-3 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center justify-center gap-1.5"
+              >
+                <CalendarPlus className="w-4 h-4 text-violet-600" />
+                Apple / 手機行事曆
+              </button>
+            </div>
           )}
 
           {/* Permanent Legal Disclaimer Notice */}
