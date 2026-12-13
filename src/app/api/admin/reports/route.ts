@@ -2,28 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
 
+const DEFAULT_ADMIN_EMAIL = "a0920631102@gmail.com";
+
 function isAdminUser(user: { email: string | null; provider: string } | null): boolean {
-  if (!user) return false;
-  const raw = (process.env.ADMIN_EMAILS || "").trim();
-  if (!raw) {
-    // Allow testing /admin in local dev when ADMIN_EMAILS isn't set yet
-    return process.env.NODE_ENV === "development";
-  }
+  if (!user || !user.email) return false;
+  // Require real Google OAuth login so demo/spoofed accounts can never enter admin
+  if (user.provider !== "google") return false;
+  const raw = (process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL).trim();
   const allowList = raw
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return Boolean(user.email && allowList.includes(user.email.toLowerCase()));
+  return allowList.includes(user.email.toLowerCase());
 }
 
 export async function GET() {
   try {
     const currentUser = await getCurrentUser();
-    if (!currentUser) {
-      return NextResponse.json({ error: "請先登入" }, { status: 401 });
-    }
     if (!isAdminUser(currentUser)) {
-      return NextResponse.json({ error: "僅限站長帳號存取管理後台" }, { status: 403 });
+      return NextResponse.json({ error: "Not Found" }, { status: 404 });
     }
 
     const [totalUsers, totalPosts, hiddenPosts, totalReports, reportedPosts, contactMessages] =
@@ -95,7 +92,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const currentUser = await getCurrentUser();
     if (!isAdminUser(currentUser)) {
-      return NextResponse.json({ error: "無權限" }, { status: 403 });
+      return NextResponse.json({ error: "Not Found" }, { status: 404 });
     }
 
     const body = await request.json();

@@ -42,6 +42,7 @@ const REASON_LABELS: Record<string, string> = {
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
+  const [unauthorized, setUnauthorized] = useState(false);
   const [error, setError] = useState("");
   const [stats, setStats] = useState({
     totalUsers: 0,
@@ -60,11 +61,16 @@ export default function AdminPage() {
     setError("");
     try {
       const res = await fetch("/api/admin/reports");
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "無權限存取管理後台");
+      if (res.status === 401 || res.status === 403 || res.status === 404) {
+        setUnauthorized(true);
         return;
       }
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "載入失敗");
+        return;
+      }
+      setUnauthorized(false);
       setStats(data.stats);
       setItems(data.reportedPosts || []);
       setMessages(data.contactMessages || []);
@@ -96,8 +102,29 @@ export default function AdminPage() {
     }
   }
 
+  // Show a completely neutral 404 page to guests / non-admins without revealing any admin info
+  if (!loading && unauthorized) {
+    return (
+      <main className="min-h-screen bg-[#faf6f0] flex items-center justify-center p-6">
+        <div className="w-full max-w-sm p-7 rounded-3xl bg-white border-2 border-stone-200 text-center space-y-4 shadow-sm">
+          <div className="text-4xl">🔍</div>
+          <h1 className="text-lg font-black text-stone-900">找不到這個頁面</h1>
+          <p className="text-xs text-stone-500 leading-relaxed">
+            這個網址可能已經移除或不存在，回首頁看看全台最新的揪團活動吧！
+          </p>
+          <Link
+            href="/"
+            className="btn-3d inline-block px-6 py-3 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-xs font-black"
+          >
+            回到首頁
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-white pb-16">
+    <main className="min-h-screen bg-[#faf6f0] pb-16">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Link href="/" className="btn-3d-sm p-2 rounded-xl bg-white text-stone-700">
@@ -105,7 +132,7 @@ export default function AdminPage() {
           </Link>
           <h1 className="text-base font-black text-stone-800 flex items-center gap-1.5">
             <ShieldAlert className="w-4 h-4 text-orange-500" />
-            站長檢舉審查後台
+            站長管理專區
           </h1>
         </div>
         <button
@@ -119,12 +146,11 @@ export default function AdminPage() {
       </header>
 
       <div className="p-4 space-y-5">
-        {error ? (
-          <div className="p-6 rounded-3xl bg-rose-50 border-2 border-rose-200 text-center space-y-3">
-            <p className="font-black text-rose-700 text-sm">{error}</p>
-            <p className="text-xs text-stone-600">
-              請確認已在環境變數設定 `ADMIN_EMAILS` 並使用站長帳號登入。
-            </p>
+        {loading ? (
+          <div className="h-40 rounded-3xl bg-white border-2 border-stone-200 animate-pulse" />
+        ) : error ? (
+          <div className="p-6 rounded-3xl bg-white border-2 border-stone-200 text-center space-y-3">
+            <p className="font-black text-stone-800 text-sm">{error}</p>
             <Link href="/" className="btn-3d-sm inline-block px-4 py-2 rounded-xl bg-white text-stone-800 text-xs font-black">
               回首頁
             </Link>
@@ -156,7 +182,7 @@ export default function AdminPage() {
                 onClick={() => setAdminTab("reports")}
                 className={`btn-3d-sm py-2.5 rounded-2xl text-xs font-black ${
                   adminTab === "reports"
-                    ? "bg-orange-500 text-white"
+                    ? "bg-orange-400 text-stone-950"
                     : "bg-white text-stone-700"
                 }`}
               >
@@ -167,7 +193,7 @@ export default function AdminPage() {
                 onClick={() => setAdminTab("messages")}
                 className={`btn-3d-sm py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
                   adminTab === "messages"
-                    ? "bg-violet-600 text-white"
+                    ? "bg-violet-400 text-stone-950"
                     : "bg-white text-stone-700"
                 }`}
               >
@@ -274,7 +300,7 @@ export default function AdminPage() {
                           type="button"
                           disabled={busyId === item.id}
                           onClick={() => handleAction(item.id, "hide")}
-                          className="btn-3d-sm flex-1 py-2 rounded-xl bg-orange-500 text-white text-xs font-black flex items-center justify-center gap-1"
+                          className="btn-3d-sm flex-1 py-2 rounded-xl bg-orange-400 text-stone-950 text-xs font-black flex items-center justify-center gap-1"
                         >
                           <EyeOff className="w-3.5 h-3.5" /> 下架隱藏
                         </button>
