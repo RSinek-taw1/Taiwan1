@@ -25,13 +25,17 @@ import {
   X,
   Pencil,
   CalendarPlus,
+  Copy,
+  Check,
 } from "lucide-react";
 import {
   buildGoogleMapsLink,
+  COST_OPTIONS,
   DURATION_OPTIONS,
   formatDuration,
   getCategoryDisplay,
   LEGAL_DISCLAIMER_SHORT,
+  VIBE_TAG_OPTIONS,
 } from "@/lib/constants";
 import { getOrCreateGuestId } from "@/lib/guestId";
 import { Avatar } from "@/components/Avatar";
@@ -179,9 +183,12 @@ export default function SquadDetailPage() {
   const [editRecruitEnd, setEditRecruitEnd] = useState("");
   const [editDuration, setEditDuration] = useState(120);
   const [editMaxMembers, setEditMaxMembers] = useState(4);
+  const [editCostType, setEditCostType] = useState("AA 制");
+  const [editVibeTags, setEditVibeTags] = useState<string[]>([]);
   const [editDescription, setEditDescription] = useState("");
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
+  const [promoCopied, setPromoCopied] = useState(false);
 
   const loadPost = useCallback(async () => {
     try {
@@ -333,9 +340,35 @@ export default function SquadDetailPage() {
     setEditRecruitEnd(toDatetimeLocal(post.recruitEndTime));
     setEditDuration(post.durationMinutes);
     setEditMaxMembers(post.maxMembers);
+    setEditCostType(post.costType || "AA 制");
+    setEditVibeTags((post.vibeTags || "").split(",").filter(Boolean));
     setEditDescription(post.description);
     setEditError("");
     setEditOpen(true);
+  }
+
+  async function handleCopyPromoText() {
+    if (!post) return;
+    const c = getCategoryDisplay(post.category, post.customCategory);
+    const placeTag = post.isOnline ? "🌐 線上組隊" : `📍 ${post.city}`;
+    const url = `${window.location.origin}/squad/${post.id}`;
+    const spotsLeft = Math.max(0, post.maxMembers - post.memberCount);
+    const promo = [
+      `【Taiwan+1 揪團找伴 +1】`,
+      `${placeTag}｜${c.emoji} ${c.label}`,
+      `📌 ${post.title}`,
+      spotsLeft > 0 ? `🔥 目前還缺 ${spotsLeft} 位夥伴！` : `✨ 一起來逛逛吧！`,
+      `👉 點連結登入看完整時間地點並一鍵 +1：`,
+      url,
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(promo);
+      setPromoCopied(true);
+      setTimeout(() => setPromoCopied(false), 2500);
+    } catch {
+      alert("複製失敗，請手動複製網址");
+    }
   }
 
   function toIcsTimestamp(d: Date) {
@@ -409,6 +442,8 @@ export default function SquadDetailPage() {
           recruitEndTime: editRecruitEnd ? new Date(editRecruitEnd).toISOString() : null,
           durationMinutes: Number(editDuration),
           maxMembers: Number(editMaxMembers),
+          costType: editCostType,
+          vibeTags: editVibeTags.join(","),
           description: editDescription,
         }),
       });
@@ -820,33 +855,52 @@ export default function SquadDetailPage() {
 
           {/* Action Buttons */}
           {post.isHost ? (
-            <div className="flex gap-2 pt-2">
+            <div className="space-y-2 pt-2">
               <button
-                onClick={openEditModal}
-                className="btn-3d-sm px-3.5 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center gap-1"
+                type="button"
+                onClick={handleCopyPromoText}
+                className={`btn-3d-sm w-full py-2.5 px-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 ${
+                  post.isOnline ? "bg-violet-600 text-white" : "bg-orange-500 text-white"
+                }`}
               >
-                <Pencil className="w-3.5 h-3.5 text-orange-500" /> 編輯
-              </button>
-              <button
-                onClick={handleToggleStatus}
-                className="btn-3d-sm flex-1 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center justify-center gap-1.5"
-              >
-                {post.status === "CLOSED" ? (
+                {promoCopied ? (
                   <>
-                    <CheckCircle2 className="w-4 h-4 text-orange-500" /> 重新開放
+                    <Check className="w-4 h-4" /> 已複製招募文！快貼去 LINE / Threads 揪人
                   </>
                 ) : (
                   <>
-                    <XCircle className="w-4 h-4 text-stone-500" /> 提前結團
+                    <Copy className="w-4 h-4" /> 一鍵複製 LINE / Threads 招募文（不含私密地點）
                   </>
                 )}
               </button>
-              <button
-                onClick={handleDelete}
-                className="btn-3d-sm px-3.5 py-2.5 rounded-2xl bg-white text-rose-600 text-xs font-black flex items-center gap-1"
-              >
-                <Trash2 className="w-3.5 h-3.5" /> 刪除
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={openEditModal}
+                  className="btn-3d-sm px-3.5 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center gap-1"
+                >
+                  <Pencil className="w-3.5 h-3.5 text-orange-500" /> 編輯
+                </button>
+                <button
+                  onClick={handleToggleStatus}
+                  className="btn-3d-sm flex-1 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center justify-center gap-1.5"
+                >
+                  {post.status === "CLOSED" ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 text-orange-500" /> 重新開放
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="w-4 h-4 text-stone-500" /> 提前結團
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={handleDelete}
+                  className="btn-3d-sm px-3.5 py-2.5 rounded-2xl bg-white text-rose-600 text-xs font-black flex items-center gap-1"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> 刪除
+                </button>
+              </div>
             </div>
           ) : (
             <button
@@ -1222,6 +1276,57 @@ export default function SquadDetailPage() {
                 />
               </div>
             )}
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-stone-700">💰 費用方式</label>
+              <div className="flex flex-wrap gap-1.5">
+                {COST_OPTIONS.map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setEditCostType(opt)}
+                    className={`px-2.5 py-1 rounded-xl border text-[11px] font-black ${
+                      editCostType === opt
+                        ? post.isOnline
+                          ? "bg-violet-600 text-white border-violet-600"
+                          : "bg-orange-500 text-white border-orange-500"
+                        : "bg-white text-stone-700 border-stone-300"
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-stone-700">🏷️ 氣氛與友善標籤</label>
+              <div className="flex flex-wrap gap-1.5">
+                {VIBE_TAG_OPTIONS.map((tag) => {
+                  const active = editVibeTags.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() =>
+                        setEditVibeTags((prev) =>
+                          prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+                        )
+                      }
+                      className={`px-2.5 py-1 rounded-xl border text-[11px] font-black ${
+                        active
+                          ? post.isOnline
+                            ? "bg-violet-600 text-white border-violet-600"
+                            : "bg-orange-500 text-white border-orange-500"
+                          : "bg-white text-stone-700 border-stone-300"
+                      }`}
+                    >
+                      {active ? `✓ ${tag}` : tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="space-y-1">
               <label className="text-xs font-bold text-stone-700">活動說明</label>

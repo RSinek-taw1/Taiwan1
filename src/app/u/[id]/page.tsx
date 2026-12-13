@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, MapPin, UserPlus, UserCheck, Users } from "lucide-react";
+import { ArrowLeft, MapPin, UserPlus, UserCheck, Users, Ban } from "lucide-react";
 import { getCategoryDisplay } from "@/lib/constants";
 import { Avatar } from "@/components/Avatar";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
@@ -21,6 +21,7 @@ interface PublicProfile {
   followersCount: number;
   followingCount: number;
   isFollowing: boolean;
+  isBlocked?: boolean;
   posts: Array<{
     id: string;
     title: string;
@@ -44,6 +45,7 @@ export default function PublicUserProfilePage() {
   const [needsAuth, setNeedsAuth] = useState(false);
   const [loading, setLoading] = useState(true);
   const [followLoading, setFollowLoading] = useState(false);
+  const [blockLoading, setBlockLoading] = useState(false);
 
   useEffect(() => {
     fetch(`/api/users/${id}`)
@@ -79,6 +81,33 @@ export default function PublicUserProfilePage() {
       }
     } finally {
       setFollowLoading(false);
+    }
+  }
+
+  async function handleToggleBlock() {
+    if (!profile || blockLoading) return;
+    const msg = profile.isBlocked
+      ? `確定要解除封鎖「${profile.displayName}」嗎？`
+      : `確定要封鎖「${profile.displayName}」嗎？封鎖後將隱藏對方貼文，且對方無法加入你的團。`;
+    if (!confirm(msg)) return;
+
+    setBlockLoading(true);
+    try {
+      const res = await fetch(`/api/users/${id}/block`, { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        setProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                isBlocked: data.blocked,
+                isFollowing: data.blocked ? false : prev.isFollowing,
+              }
+            : prev
+        );
+      }
+    } finally {
+      setBlockLoading(false);
     }
   }
 
@@ -161,25 +190,40 @@ export default function PublicUserProfilePage() {
             </div>
 
             {!profile.isSelf && (
-              <button
-                onClick={handleToggleFollow}
-                disabled={followLoading}
-                className={`btn-3d-sm px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 ${
-                  profile.isFollowing
-                    ? "bg-white text-stone-700"
-                    : "bg-orange-500 text-white"
-                }`}
-              >
-                {profile.isFollowing ? (
-                  <>
-                    <UserCheck className="w-3.5 h-3.5" /> 已追蹤
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-3.5 h-3.5" /> 追蹤
-                  </>
-                )}
-              </button>
+              <div className="flex flex-col gap-1.5 shrink-0">
+                <button
+                  onClick={handleToggleFollow}
+                  disabled={followLoading || profile.isBlocked}
+                  className={`btn-3d-sm px-4 py-2 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50 ${
+                    profile.isFollowing
+                      ? "bg-white text-stone-700"
+                      : "bg-orange-500 text-white"
+                  }`}
+                >
+                  {profile.isFollowing ? (
+                    <>
+                      <UserCheck className="w-3.5 h-3.5" /> 已追蹤
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-3.5 h-3.5" /> 追蹤
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleBlock}
+                  disabled={blockLoading}
+                  className={`px-3 py-1 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 border ${
+                    profile.isBlocked
+                      ? "bg-rose-50 text-rose-700 border-rose-300"
+                      : "bg-white text-stone-500 border-stone-200 hover:text-rose-600"
+                  }`}
+                >
+                  <Ban className="w-3 h-3" />
+                  {profile.isBlocked ? "已封鎖（解除）" : "封鎖"}
+                </button>
+              </div>
             )}
           </div>
 

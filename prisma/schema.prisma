@@ -30,12 +30,26 @@ model User {
   memberships       SquadMember[]
   messages          SquadMessage[]
   comments          PublicComment[]
-  following         Follow[]        @relation("UserFollowing")
-  followers         Follow[]        @relation("UserFollowers")
-  reactions         PostReaction[]
-  reports           Report[]
+  following          Follow[]        @relation("UserFollowing")
+  followers          Follow[]        @relation("UserFollowers")
+  blocking           Block[]         @relation("UserBlocking")
+  blockedBy          Block[]         @relation("UserBlockedBy")
+  reactions          PostReaction[]
+  reports            Report[]
 
   @@unique([provider, providerAccountId])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker   User     @relation("UserBlocking", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("UserBlockedBy", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
 }
 
 model Follow {

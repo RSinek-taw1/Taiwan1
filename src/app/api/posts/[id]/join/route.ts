@@ -58,6 +58,18 @@ export async function POST(
     }
 
     // Joining
+    const blockedByHost = await prisma.block.findUnique({
+      where: {
+        blockerId_blockedId: {
+          blockerId: post.authorId,
+          blockedId: currentUser.id,
+        },
+      },
+    });
+    if (blockedByHost) {
+      return NextResponse.json({ error: "無法加入此主揪的揪團" }, { status: 403 });
+    }
+
     const lifecycle = getSquadLifecycle(post);
     if (lifecycle.isActivityEnded) {
       return NextResponse.json({ error: "此活動已經結束，無法再報名 +1" }, { status: 400 });

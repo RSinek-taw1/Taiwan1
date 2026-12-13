@@ -32,7 +32,7 @@ export async function GET(
       return NextResponse.json({ error: "找不到這位夥伴" }, { status: 404 });
     }
 
-    const [followersCount, followingCount, followRecord] = await Promise.all([
+    const [followersCount, followingCount, followRecord, blockRecord] = await Promise.all([
       prisma.follow.count({ where: { followingId: user.id } }),
       prisma.follow.count({ where: { followerId: user.id } }),
       prisma.follow.findUnique({
@@ -40,6 +40,14 @@ export async function GET(
           followerId_followingId: {
             followerId: currentUser.id,
             followingId: user.id,
+          },
+        },
+      }),
+      prisma.block.findUnique({
+        where: {
+          blockerId_blockedId: {
+            blockerId: currentUser.id,
+            blockedId: user.id,
           },
         },
       }),
@@ -61,6 +69,7 @@ export async function GET(
         followersCount,
         followingCount,
         isFollowing: Boolean(followRecord),
+        isBlocked: Boolean(blockRecord),
         posts: user.posts.map((p) => ({
           id: p.id,
           title: p.title,

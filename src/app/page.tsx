@@ -350,11 +350,18 @@ export default function HomePage() {
 
       <PwaInstallBanner />
 
-      {/* Clean White Mission Banner */}
+      {/* Clean White Mission Banner + Live Squad Counter */}
       <section className="mx-4 mt-3 p-3.5 rounded-3xl bg-white border-2 border-stone-200">
-        <div className="flex items-center gap-1.5 text-stone-900 text-xs font-black">
-          <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-          <span>沒有人應該一個人，一起終結孤單！</span>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 text-stone-900 text-xs font-black">
+            <Sparkles className="w-3.5 h-3.5 text-orange-500" />
+            <span>沒有人應該一個人，一起終結孤單！</span>
+          </div>
+          {Object.keys(cityCounts).length > 0 && (
+            <span className="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[10px] font-black">
+              🔥 全台 {Object.values(cityCounts).reduce((a, b) => a + b, 0)} 團招募中
+            </span>
+          )}
         </div>
         <p className="text-xs text-stone-600 leading-relaxed mt-1 font-medium">
           讓全台灣人任何空出的時間，都可以找到志同道合的夥伴——戶外運動、重訓游泳、逛展探店、喝咖啡閱讀，甚至線上打遊戲看直播！
@@ -795,6 +802,14 @@ export default function HomePage() {
                   ) : isFull ? (
                     <span className="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-800 text-[11px] font-black shrink-0">
                       已額滿
+                    </span>
+                  ) : post.maxMembers - post.memberCount === 1 ? (
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-black shrink-0 text-white ${
+                        isOnline ? "bg-violet-600" : "bg-orange-500"
+                      }`}
+                    >
+                      🔥 最後 1 位
                     </span>
                   ) : (
                     <span

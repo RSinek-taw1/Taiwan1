@@ -265,6 +265,10 @@ export async function PATCH(
       typeof body.googleMapsUrl === "string" ? body.googleMapsUrl.trim() : post.googleMapsUrl;
     const description =
       typeof body.description === "string" ? body.description.trim() : post.description;
+    const costType =
+      typeof body.costType === "string" ? body.costType.trim().slice(0, 20) : post.costType;
+    const vibeTags =
+      typeof body.vibeTags === "string" ? body.vibeTags.trim().slice(0, 160) : post.vibeTags;
     const maxMembers =
       typeof body.maxMembers === "number" ? Math.round(body.maxMembers) : post.maxMembers;
     const durationMinutes =
@@ -319,6 +323,8 @@ export async function PATCH(
         locationDetail,
         googleMapsUrl: post.isOnline ? "" : googleMapsUrl,
         description,
+        costType,
+        vibeTags,
         maxMembers,
         durationMinutes: Math.max(15, Math.min(43200, durationMinutes)),
         startTime,

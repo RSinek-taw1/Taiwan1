@@ -211,8 +211,23 @@ export async function GET(request: NextRequest) {
       take: 60,
     });
 
-    // Filter out expired/ended/closed squads on the public explore feed + optional hide politics/religion
+    // Hide posts by users the current user blocked (or who blocked them)
+    let blockedUserIds = new Set<string>();
+    if (currentUser) {
+      const blocks = await prisma.block.findMany({
+        where: {
+          OR: [{ blockerId: currentUser.id }, { blockedId: currentUser.id }],
+        },
+        select: { blockerId: true, blockedId: true },
+      });
+      blockedUserIds = new Set(
+        blocks.map((b) => (b.blockerId === currentUser.id ? b.blockedId : b.blockerId))
+      );
+    }
+
+    // Filter out expired/ended/closed squads on the public explore feed + optional hide politics/religion + blocked users
     const filteredPosts = rawPosts.filter((p) => {
+      if (blockedUserIds.has(p.authorId)) return false;
       if (hideSensitive && !mine && isSensitiveCategory(p.category, p.isPoliticalOrReligious)) {
         return false;
       }
