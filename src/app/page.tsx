@@ -282,28 +282,28 @@ export default function HomePage() {
       {/* Top Sticky Brand Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-900/10 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Link
-                href="/creator"
-                className="inline-flex items-center gap-1.5 pr-2 pl-1 py-0.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-[11px] tracking-tight shrink-0 shadow-xs active:scale-95 transition-transform"
-                title="關於站長卡皮88 / 私信站長"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/icons/icon-192.png"
-                  alt="Taiwan+1"
-                  className="w-5 h-5 rounded-md object-cover bg-white"
-                />
-                <span>Taiwan+1</span>
-              </Link>
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <Link
+              href="/creator"
+              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 border-2 border-stone-200 shadow-sm hover:scale-105 active:scale-95 transition-transform bg-white"
+              title="點我看站長卡皮88 / 私信站長"
+              aria-label="Taiwan+1 Logo（前往站長卡皮88專屬頁）"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icons/logo.png"
+                alt="Taiwan+1 Logo"
+                className="w-full h-full object-cover"
+              />
+            </Link>
+            <div className="min-w-0 flex-1">
               <h1 className="text-sm font-black text-stone-800 tracking-tight leading-snug">
                 台灣人揪團組隊交友萬用搜尋器
               </h1>
+              <p className="text-[11px] text-stone-600 mt-0.5 font-bold leading-snug">
+                全台灣24小時365天隨時隨地找伴+1，支持永久免費使用
+              </p>
             </div>
-            <p className="text-[11px] text-stone-600 mt-0.5 font-bold leading-snug">
-              全台灣24小時365天隨時隨地找伴+1，支持永久免費使用
-            </p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">

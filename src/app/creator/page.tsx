@@ -53,20 +53,20 @@ export default function CreatorLogoPage() {
 
       <div className="p-5 space-y-6">
         {/* Brand Logo & 2026 by 站長卡皮88 Hero Card */}
-        <section className="p-6 rounded-3xl bg-white border-2 border-stone-200 shadow-xs text-center space-y-3">
-          <div className="w-24 h-24 mx-auto rounded-3xl overflow-hidden border-2 border-stone-200 shadow-md bg-white flex items-center justify-center">
+        <section className="p-6 rounded-3xl bg-white border-2 border-stone-200 shadow-xs text-center space-y-4">
+          <div className="w-36 h-36 mx-auto rounded-[2rem] overflow-hidden border-2 border-stone-200 shadow-lg bg-white flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/icons/icon-192.png"
+              src="/icons/logo.png"
               alt="Taiwan+1 Logo"
               className="w-full h-full object-cover"
             />
           </div>
 
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-black">
-              <Sparkles className="w-3.5 h-3.5" />
-              2026 by 站長卡皮88
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-orange-500 text-white text-sm font-black shadow-xs">
+              <Sparkles className="w-4 h-4" />
+              2026by站長卡皮88
             </div>
             <h2 className="text-lg font-black text-stone-800 pt-1">
               台灣人揪團組隊交友萬用搜尋器
