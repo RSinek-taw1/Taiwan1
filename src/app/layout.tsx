@@ -11,7 +11,14 @@ const notoSansTC = Noto_Sans_TC({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  ? process.env.NEXT_PUBLIC_SITE_URL
+  : process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
   description:
     "全台灣24小時365天隨時隨地找伴+1，支持永久免費使用。讓全台灣人任何空出的時間，都可以找到志同道合的夥伴，沒有人應該一個人，一起終結孤單！",

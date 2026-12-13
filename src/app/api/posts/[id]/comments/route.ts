@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
+import { checkCooldown } from "@/lib/rateLimit";
 import { getPublicUserName } from "@/lib/constants";
 
 export async function POST(
@@ -12,6 +13,14 @@ export async function POST(
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "請先登入才能留言" }, { status: 401 });
+    }
+
+    const limit = checkCooldown(`comment:${currentUser.id}`, 5_000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: `留言太快囉，請 ${limit.retryAfterSec} 秒後再試` },
+        { status: 429 }
+      );
     }
 
     const post = await prisma.squadPost.findUnique({

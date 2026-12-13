@@ -1,10 +1,15 @@
-const CACHE_NAME = "taiwan-plus-one-v1";
+const CACHE_NAME = "taiwan-plus-one-v2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.svg"]);
+      return cache.addAll([
+        "/",
+        "/manifest.webmanifest",
+        "/icons/icon-192.png",
+        "/icons/apple-touch-icon.png",
+      ]);
     }).catch(() => {})
   );
 });

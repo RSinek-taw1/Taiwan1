@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
+import { checkCooldown } from "@/lib/rateLimit";
 import { getPublicUserName, getSquadLifecycle } from "@/lib/constants";
 
 async function checkMembership(postId: string, userId: string) {
@@ -36,6 +37,11 @@ export async function GET(
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "請先登入" }, { status: 401 });
+    }
+
+    const limit = checkCooldown(`msg:${currentUser.id}`, 1_000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: "發送訊息太快囉，請稍候一下" }, { status: 429 });
     }
 
     const { post, allowed } = await checkMembership(id, currentUser.id);
@@ -99,6 +105,11 @@ export async function POST(
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "請先登入" }, { status: 401 });
+    }
+
+    const limit = checkCooldown(`msg:${currentUser.id}`, 1_000);
+    if (!limit.allowed) {
+      return NextResponse.json({ error: "發送訊息太快囉，請稍候一下" }, { status: 429 });
     }
 
     const { post, allowed } = await checkMembership(id, currentUser.id);

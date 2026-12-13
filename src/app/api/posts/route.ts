@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
+import { checkCooldown } from "@/lib/rateLimit";
 import {
   CITY_COORDINATES,
   getPublicUserName,
@@ -347,6 +348,14 @@ export async function POST(request: NextRequest) {
     const currentUser = await getCurrentUser();
     if (!currentUser) {
       return NextResponse.json({ error: "請先透過 Google 或 LINE 登入才能發起揪團" }, { status: 401 });
+    }
+
+    const limit = checkCooldown(`post:${currentUser.id}`, 30_000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: `發團速度太快囉，請 ${limit.retryAfterSec} 秒後再試` },
+        { status: 429 }
+      );
     }
 
     const body = await request.json();
