@@ -335,6 +335,15 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
+    if (
+      data.recruitEndTime &&
+      new Date(data.recruitEndTime).getTime() > new Date(data.startTime).getTime()
+    ) {
+      return NextResponse.json(
+        { error: "徵求期截止時間不能晚於活動開始時間" },
+        { status: 400 }
+      );
+    }
     if ((data.category === "offline_other" || data.category === "online_other") && !data.customCategory.trim()) {
       return NextResponse.json({ error: "選擇「其它」時，請填寫自訂活動類別名稱" }, { status: 400 });
     }

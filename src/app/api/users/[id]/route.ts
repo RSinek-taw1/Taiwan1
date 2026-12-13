@@ -65,6 +65,7 @@ export async function GET(
           id: p.id,
           title: p.title,
           category: p.category,
+          customCategory: p.customCategory,
           city: p.city,
           isOnline: p.isOnline,
           startTime: p.startTime.toISOString(),

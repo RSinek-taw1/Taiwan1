@@ -84,7 +84,7 @@ export default function ProfilePage() {
 
   if (!loading && !user) {
     return (
-      <main className="min-h-screen bg-[#faf8f5]">
+      <main className="min-h-screen bg-white">
         <LoginPromptModal
           open={true}
           onClose={() => router.push("/")}
@@ -110,7 +110,7 @@ export default function ProfilePage() {
         <h1 className="text-base font-black text-stone-900">個人專頁與設定</h1>
         <button
           onClick={() => signOut({ callbackUrl: "/" })}
-          className="inline-flex items-center gap-1 text-xs font-bold text-stone-500 hover:text-rose-600 px-2.5 py-1.5 rounded-xl hover:bg-rose-50"
+          className="btn-3d-sm inline-flex items-center gap-1 text-xs font-black text-stone-700 bg-white hover:bg-stone-50 px-3 py-1.5 rounded-xl"
         >
           <LogOut className="w-3.5 h-3.5" /> 登出
         </button>
@@ -244,11 +244,11 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-3.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+            className="btn-3d w-full py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {savedToast ? (
               <>
-                <Check className="w-4 h-4 text-emerald-400" /> 已儲存個人資料！
+                <Check className="w-4 h-4" /> 已儲存個人資料！
               </>
             ) : (
               <>

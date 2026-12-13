@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, MapPin, UserPlus, UserCheck, Users } from "lucide-react";
-import { CATEGORY_MAP } from "@/lib/constants";
+import { getCategoryDisplay } from "@/lib/constants";
 import { Avatar } from "@/components/Avatar";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
 
@@ -25,6 +25,7 @@ interface PublicProfile {
     id: string;
     title: string;
     category: string;
+    customCategory?: string;
     city: string;
     isOnline: boolean;
     startTime: string;
@@ -83,7 +84,7 @@ export default function PublicUserProfilePage() {
 
   if (needsAuth) {
     return (
-      <main className="min-h-screen bg-[#faf8f5]">
+      <main className="min-h-screen bg-white">
         <LoginPromptModal
           open={true}
           onClose={() => router.push("/")}
@@ -163,10 +164,10 @@ export default function PublicUserProfilePage() {
               <button
                 onClick={handleToggleFollow}
                 disabled={followLoading}
-                className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 ${
+                className={`btn-3d-sm px-4 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 ${
                   profile.isFollowing
-                    ? "bg-stone-100 text-stone-700 border border-stone-200"
-                    : "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm"
+                    ? "bg-white text-stone-700"
+                    : "bg-orange-500 text-white"
                 }`}
               >
                 {profile.isFollowing ? (
@@ -213,24 +214,34 @@ export default function PublicUserProfilePage() {
             </div>
           ) : (
             profile.posts.map((p) => {
-              const cat = CATEGORY_MAP[p.category] || CATEGORY_MAP.other;
+              const cat = getCategoryDisplay(p.category, p.customCategory);
               return (
                 <Link
                   key={p.id}
                   href={`/squad/${p.id}`}
-                  className="block p-4 rounded-3xl bg-white border border-stone-200/80 hover:border-orange-300 transition-all"
+                  className={`block p-4 rounded-3xl bg-white border-2 border-stone-200 border-l-[6px] ${
+                    p.isOnline ? "border-l-violet-600" : "border-l-orange-500"
+                  } hover:border-stone-400 transition-all`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${cat.badgeClass}`}>
-                      {cat.emoji} {cat.label}
-                    </span>
-                    <span className="text-xs text-stone-500 inline-flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-black text-white ${
+                          p.isOnline ? "bg-violet-600" : "bg-orange-500"
+                        }`}
+                      >
+                        {p.isOnline ? "🌐 線上" : `📍 ${p.city}`}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${cat.badgeClass}`}>
+                        {cat.emoji} {cat.label}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-stone-600 inline-flex items-center gap-1">
                       <Users className="w-3.5 h-3.5" />
                       {p.memberCount}/{p.maxMembers}
                     </span>
                   </div>
-                  <div className="font-bold text-sm text-stone-900">{p.title}</div>
-                  <div className="text-xs text-stone-500 mt-1">{p.city}</div>
+                  <div className="font-black text-sm text-stone-800">{p.title}</div>
                 </Link>
               );
             })

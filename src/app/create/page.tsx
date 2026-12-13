@@ -104,6 +104,12 @@ function CreateSquadForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (recruitEndTime && startTime && new Date(recruitEndTime) > new Date(startTime)) {
+      setError("「徵求期截止時間」不能晚於「活動開始時間」，請調整後再發佈！");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -310,8 +316,13 @@ function CreateSquadForm() {
               type="datetime-local"
               value={recruitEndTime}
               onChange={(e) => setRecruitEndTime(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
+            {recruitEndTime && startTime && new Date(recruitEndTime) > new Date(startTime) && (
+              <p className="text-[11px] font-bold text-rose-600">
+                ⚠️ 徵求截止時間晚於活動開始時間，請提早至活動開始前。
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

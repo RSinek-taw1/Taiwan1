@@ -488,6 +488,9 @@ export default function HomePage() {
                 setShowMap(false);
               } else if (c !== "all") {
                 setMode("offline");
+                setTimeout(() => {
+                  listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 220);
               }
             }}
           />
