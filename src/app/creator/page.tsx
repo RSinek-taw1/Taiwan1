@@ -54,7 +54,7 @@ export default function CreatorLogoPage() {
       <div className="p-5 space-y-6">
         {/* Brand Logo & 2026 by 站長卡皮88 Hero Card */}
         <section className="p-6 rounded-3xl bg-white border-2 border-stone-200 shadow-xs text-center space-y-4">
-          <div className="w-36 h-36 mx-auto rounded-[2rem] overflow-hidden border-2 border-stone-200 shadow-lg bg-white flex items-center justify-center">
+          <div className="w-[60%] max-w-[260px] aspect-square mx-auto rounded-[2.25rem] overflow-hidden border-2 border-stone-300 shadow-xl bg-white flex items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/icons/logo.png"

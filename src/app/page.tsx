@@ -285,7 +285,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Link
               href="/creator"
-              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0 border-2 border-stone-200 shadow-sm hover:scale-105 active:scale-95 transition-transform bg-white"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-stone-300 shadow-sm hover:scale-105 active:scale-95 transition-transform bg-white"
               title="點我看站長卡皮88 / 私信站長"
               aria-label="Taiwan+1 Logo（前往站長卡皮88專屬頁）"
             >
