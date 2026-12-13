@@ -26,33 +26,46 @@ export async function GET() {
       return NextResponse.json({ error: "僅限站長帳號存取管理後台" }, { status: 403 });
     }
 
-    const [totalUsers, totalPosts, hiddenPosts, totalReports, reportedPosts] = await Promise.all([
-      prisma.user.count(),
-      prisma.squadPost.count(),
-      prisma.squadPost.count({ where: { status: "HIDDEN" } }),
-      prisma.report.count(),
-      prisma.squadPost.findMany({
-        where: {
-          OR: [{ status: "HIDDEN" }, { reports: { some: {} } }],
-        },
-        include: {
-          author: {
-            select: { displayName: true, email: true, provider: true },
+    const [totalUsers, totalPosts, hiddenPosts, totalReports, reportedPosts, contactMessages] =
+      await Promise.all([
+        prisma.user.count(),
+        prisma.squadPost.count(),
+        prisma.squadPost.count({ where: { status: "HIDDEN" } }),
+        prisma.report.count(),
+        prisma.squadPost.findMany({
+          where: {
+            OR: [{ status: "HIDDEN" }, { reports: { some: {} } }],
           },
-          reports: {
-            include: {
-              reporter: { select: { displayName: true } },
+          include: {
+            author: {
+              select: { displayName: true, email: true, provider: true },
             },
-            orderBy: { createdAt: "desc" },
+            reports: {
+              include: {
+                reporter: { select: { displayName: true } },
+              },
+              orderBy: { createdAt: "desc" },
+            },
           },
-        },
-        orderBy: { updatedAt: "desc" },
-        take: 50,
-      }),
-    ]);
+          orderBy: { updatedAt: "desc" },
+          take: 50,
+        }),
+        prisma.contactMessage.findMany({
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        }),
+      ]);
 
     return NextResponse.json({
-      stats: { totalUsers, totalPosts, hiddenPosts, totalReports },
+      stats: { totalUsers, totalPosts, hiddenPosts, totalReports, totalMessages: contactMessages.length },
+      contactMessages: contactMessages.map((m) => ({
+        id: m.id,
+        senderName: m.senderName,
+        contactInfo: m.contactInfo,
+        content: m.content,
+        isRead: m.isRead,
+        createdAt: m.createdAt.toISOString(),
+      })),
       reportedPosts: reportedPosts.map((p) => ({
         id: p.id,
         title: p.title,

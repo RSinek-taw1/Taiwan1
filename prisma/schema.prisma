@@ -115,6 +115,16 @@ model Report {
   @@unique([postId, reporterId])
 }
 
+model ContactMessage {
+  id          String   @id @default(cuid())
+  senderId    String?
+  senderName  String   @default("匿名訪客")
+  contactInfo String   @default("")
+  content     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
 model PostReaction {
   id        String    @id @default(cuid())
   postId    String

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { Ghost, LogOut, Save, ExternalLink, Check, X, MapPin } from "lucide-react";
+import { Ghost, LogOut, Save, ExternalLink, Check, X, MapPin, Ban } from "lucide-react";
 import { TAIWAN_CITIES } from "@/lib/constants";
 import { Avatar } from "@/components/Avatar";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
@@ -54,6 +54,41 @@ export default function ProfilePage() {
     }>
   >([]);
   const [loadingFollows, setLoadingFollows] = useState(false);
+
+  // Blocked users modal state
+  const [blockModalOpen, setBlockModalOpen] = useState(false);
+  const [blockedUsers, setBlockedUsers] = useState<
+    Array<{
+      id: string;
+      displayName: string;
+      isAnonymous: boolean;
+      image: string | null;
+      avatarColor: string;
+      city: string;
+    }>
+  >([]);
+  const [loadingBlocks, setLoadingBlocks] = useState(false);
+
+  async function openBlockModal() {
+    setBlockModalOpen(true);
+    setLoadingBlocks(true);
+    try {
+      const res = await fetch("/api/users/me/blocks");
+      if (res.ok) {
+        const data = await res.json();
+        setBlockedUsers(data.users || []);
+      }
+    } finally {
+      setLoadingBlocks(false);
+    }
+  }
+
+  async function handleUnblock(targetId: string) {
+    const res = await fetch(`/api/users/${targetId}/block`, { method: "POST" });
+    if (res.ok) {
+      setBlockedUsers((prev) => prev.filter((u) => u.id !== targetId));
+    }
+  }
 
   async function openFollowModal(type: "following" | "followers") {
     setFollowModal(type);
@@ -218,6 +253,14 @@ export default function ProfilePage() {
               <div className="text-[11px] text-stone-500">參與 +1</div>
             </div>
           </div>
+            <button
+              type="button"
+              onClick={openBlockModal}
+              className="mt-3 w-full py-2 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-600 flex items-center justify-center gap-1.5"
+            >
+              <Ban className="w-3.5 h-3.5 text-stone-500" />
+              管理已封鎖名單
+            </button>
         </section>
 
         {/* Edit Form */}
@@ -314,6 +357,63 @@ export default function ProfilePage() {
           </button>
         </form>
       </div>
+
+      {/* Blocked Users Modal */}
+      {blockModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+          <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-2 border-stone-200 space-y-4 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-black text-stone-800 flex items-center gap-1.5">
+                <Ban className="w-4 h-4 text-stone-600" />
+                已封鎖名單
+              </h2>
+              <button
+                type="button"
+                onClick={() => setBlockModalOpen(false)}
+                className="btn-3d-sm p-1.5 rounded-xl bg-white text-stone-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="overflow-y-auto space-y-2.5 flex-1">
+              {loadingBlocks ? (
+                <div className="py-8 text-center text-xs text-stone-400">載入中...</div>
+              ) : blockedUsers.length === 0 ? (
+                <div className="py-10 text-center text-xs text-stone-500">
+                  目前沒有封鎖任何用戶
+                </div>
+              ) : (
+                blockedUsers.map((u) => (
+                  <div
+                    key={u.id}
+                    className="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Avatar
+                        displayName={u.displayName}
+                        image={u.image}
+                        avatarColor={u.avatarColor}
+                        isAnonymous={u.isAnonymous}
+                        size="sm"
+                      />
+                      <span className="text-xs font-black text-stone-800 truncate">
+                        {u.displayName}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUnblock(u.id)}
+                      className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-700 text-[11px] font-black shrink-0"
+                    >
+                      解除封鎖
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Followers / Following Modal */}
       {followModal && (

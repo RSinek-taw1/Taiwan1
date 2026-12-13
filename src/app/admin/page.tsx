@@ -2,7 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldAlert, EyeOff, RotateCcw, Trash2, RefreshCw } from "lucide-react";
+import { ArrowLeft, ShieldAlert, EyeOff, RotateCcw, Trash2, RefreshCw, Mail } from "lucide-react";
+
+interface ContactMsgItem {
+  id: string;
+  senderName: string;
+  contactInfo: string;
+  content: string;
+  isRead: boolean;
+  createdAt: string;
+}
 
 interface AdminReportItem {
   id: string;
@@ -39,8 +48,11 @@ export default function AdminPage() {
     totalPosts: 0,
     hiddenPosts: 0,
     totalReports: 0,
+    totalMessages: 0,
   });
+  const [adminTab, setAdminTab] = useState<"reports" | "messages">("reports");
   const [items, setItems] = useState<AdminReportItem[]>([]);
+  const [messages, setMessages] = useState<ContactMsgItem[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
@@ -55,6 +67,7 @@ export default function AdminPage() {
       }
       setStats(data.stats);
       setItems(data.reportedPosts || []);
+      setMessages(data.contactMessages || []);
     } catch {
       setError("載入失敗");
     } finally {
@@ -136,7 +149,72 @@ export default function AdminPage() {
               ))}
             </section>
 
-            {/* Reported / Hidden Queue */}
+            {/* Tab Switcher: Reports vs Private Messages */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setAdminTab("reports")}
+                className={`btn-3d-sm py-2.5 rounded-2xl text-xs font-black ${
+                  adminTab === "reports"
+                    ? "bg-orange-500 text-white"
+                    : "bg-white text-stone-700"
+                }`}
+              >
+                🚩 檢舉審查 ({items.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminTab("messages")}
+                className={`btn-3d-sm py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
+                  adminTab === "messages"
+                    ? "bg-violet-600 text-white"
+                    : "bg-white text-stone-700"
+                }`}
+              >
+                <Mail className="w-3.5 h-3.5" /> 站長私信 ({messages.length})
+              </button>
+            </div>
+
+            {adminTab === "messages" ? (
+              <section className="space-y-3">
+                <h2 className="text-xs font-black text-stone-600 px-1">
+                  給站長卡皮88的私信（{messages.length}）
+                </h2>
+                {messages.length === 0 ? (
+                  <div className="p-10 rounded-3xl bg-stone-50 border border-stone-200 text-center text-xs text-stone-500">
+                    目前還沒有收到私信
+                  </div>
+                ) : (
+                  messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className="p-4 rounded-3xl bg-white border-2 border-stone-200 space-y-2"
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-black text-stone-800">{m.senderName}</span>
+                        <span className="text-[11px] text-stone-400">
+                          {new Date(m.createdAt).toLocaleString("zh-TW", {
+                            month: "numeric",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                      {m.contactInfo && (
+                        <div className="text-[11px] font-bold text-orange-600">
+                          聯絡方式：{m.contactInfo}
+                        </div>
+                      )}
+                      <p className="text-xs text-stone-700 whitespace-pre-wrap leading-relaxed bg-stone-50 p-3 rounded-2xl">
+                        {m.content}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </section>
+            ) : (
+            /* Reported / Hidden Queue */
             <section className="space-y-3">
               <h2 className="text-xs font-black text-stone-600 px-1">
                 被檢舉或已下架的貼文（{items.length}）
@@ -223,6 +301,7 @@ export default function AdminPage() {
                 ))
               )}
             </section>
+            )}
           </>
         )}
       </div>

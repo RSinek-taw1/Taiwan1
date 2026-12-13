@@ -449,6 +449,32 @@ function CreateSquadForm() {
               {isOnline ? "線上方式 / 平台（僅登入可見）" : "集合地點（僅登入可見）"}{" "}
               <span className="text-rose-500">*</span>
             </label>
+            {isOnline && (
+              <div className="flex flex-wrap gap-1.5 pb-1">
+                {[
+                  "App 內建聊天室",
+                  "Discord 語音",
+                  "YouTube 直播",
+                  "Twitch 直播",
+                  "Steam 連線",
+                  "Switch 連線",
+                  "手遊組隊",
+                ].map((plat) => (
+                  <button
+                    key={plat}
+                    type="button"
+                    onClick={() => setLocationDetail(plat)}
+                    className={`px-2.5 py-1 rounded-xl border text-[11px] font-black ${
+                      locationDetail === plat
+                        ? "bg-violet-600 text-white border-violet-600"
+                        : "bg-white text-stone-700 border-stone-300 hover:border-violet-400"
+                    }`}
+                  >
+                    {plat}
+                  </button>
+                ))}
+              </div>
+            )}
             <input
               type="text"
               required

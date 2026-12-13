@@ -284,9 +284,19 @@ export default function HomePage() {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-orange-500 text-white font-black text-[11px] tracking-tight shrink-0">
-                Taiwan+1
-              </span>
+              <Link
+                href="/creator"
+                className="inline-flex items-center gap-1.5 pr-2 pl-1 py-0.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-[11px] tracking-tight shrink-0 shadow-xs active:scale-95 transition-transform"
+                title="關於站長卡皮88 / 私信站長"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/icons/icon-192.png"
+                  alt="Taiwan+1"
+                  className="w-5 h-5 rounded-md object-cover bg-white"
+                />
+                <span>Taiwan+1</span>
+              </Link>
               <h1 className="text-sm font-black text-stone-800 tracking-tight leading-snug">
                 台灣人揪團組隊交友萬用搜尋器
               </h1>

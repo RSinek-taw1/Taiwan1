@@ -11,6 +11,10 @@ export function SiteFooter() {
           關於與教學
         </Link>
         <span>·</span>
+        <Link href="/creator" className="hover:text-orange-600">
+          私信站長卡皮88
+        </Link>
+        <span>·</span>
         <Link href="/privacy" className="hover:text-orange-600">
           隱私權政策
         </Link>
