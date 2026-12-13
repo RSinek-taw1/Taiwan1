@@ -64,7 +64,7 @@ export function ReactionBar({
     e.preventDefault();
     e.stopPropagation();
     const url = `${window.location.origin}/squad/${postId}`;
-    const shareText = `【Taiwan+1 全台灣組隊搜尋器】${title}`;
+    const shareText = `【Taiwan+1 台灣人揪團組隊交友萬用搜尋器】${title}`;
 
     if (navigator.share) {
       try {

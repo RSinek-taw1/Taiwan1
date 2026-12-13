@@ -271,17 +271,17 @@ export default function HomePage() {
       {/* Top Sticky Brand Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-900/10 px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-orange-500 text-white font-black text-xs tracking-tight">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-orange-500 text-white font-black text-[11px] tracking-tight shrink-0">
                 Taiwan+1
               </span>
-              <h1 className="text-base font-black text-stone-800 tracking-tight">
-                全台灣組隊搜尋器
+              <h1 className="text-sm font-black text-stone-800 tracking-tight leading-snug">
+                台灣人揪團組隊交友萬用搜尋器
               </h1>
             </div>
-            <p className="text-[11px] text-stone-600 mt-0.5 font-bold">
-              全台揪團組隊隨時隨地+1 · 永久免費使用
+            <p className="text-[11px] text-stone-600 mt-0.5 font-bold leading-snug">
+              全台灣24小時365天隨時隨地找伴+1，支持永久免費使用
             </p>
           </div>
 
