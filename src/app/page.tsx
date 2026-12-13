@@ -20,6 +20,8 @@ import {
   RotateCcw,
   ArrowUp,
   RefreshCw,
+  Share2,
+  Check,
 } from "lucide-react";
 import {
   formatDuration,
@@ -132,6 +134,7 @@ export default function HomePage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [siteSharedCopied, setSiteSharedCopied] = useState(false);
 
   // Filters
   const [mode, setMode] = useState<"all" | "offline" | "online">("all");
@@ -261,6 +264,32 @@ export default function HomePage() {
     loadFeed();
   }
 
+  async function handleShareSite() {
+    const url = typeof window !== "undefined" ? window.location.origin : "https://taiwan1.date";
+    const text = `Hello! 我發現這個"台灣人揪團組隊交友萬用搜尋器" 可以隨時揪人耶，一起來用用看吧!!`;
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
+          text,
+          url,
+        });
+        return;
+      } catch {
+        // user cancelled native share
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setSiteSharedCopied(true);
+      setTimeout(() => setSiteSharedCopied(false), 2200);
+    } catch {
+      // ignore clipboard fallback error
+    }
+  }
+
   function handleWizardApply(res: WizardFilterResult) {
     setMode(res.mode);
     setDuration(res.duration);
@@ -280,33 +309,67 @@ export default function HomePage() {
   return (
     <main className="min-h-screen">
       {/* Top Sticky Brand Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-900/10 px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <Link
-              href="/creator"
-              className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-stone-300 shadow-sm hover:scale-105 active:scale-95 transition-transform bg-white"
-              title="點我看站長卡皮88 / 私信站長"
-              aria-label="Taiwan+1 Logo（前往站長卡皮88專屬頁）"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/icons/logo.png"
-                alt="Taiwan+1 Logo"
-                className="w-full h-full object-cover"
-              />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-sm font-black text-stone-800 tracking-tight leading-snug">
-                台灣人揪團組隊交友萬用搜尋器
-              </h1>
-              <p className="text-[11px] text-stone-600 mt-0.5 font-bold leading-snug">
-                全台灣24小時365天隨時隨地找伴+1，支持永久免費使用
-              </p>
-            </div>
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-900/10 px-4 py-2.5 space-y-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/creator"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-stone-300 shadow-sm hover:scale-105 active:scale-95 transition-transform bg-white"
+            title="點我看站長卡皮88 / 私信站長"
+            aria-label="Taiwan+1 Logo（前往站長卡皮88專屬頁）"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icons/logo.png"
+              alt="Taiwan+1 Logo"
+              className="w-full h-full object-cover"
+            />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[15px] sm:text-base font-black text-stone-900 tracking-tight leading-snug">
+              台灣人揪團組隊交友萬用搜尋器
+            </h1>
+            <p className="text-[11px] text-stone-600 mt-0.5 font-bold leading-snug">
+              全台灣24小時365天隨時隨地找伴+1，支持永久免費使用
+            </p>
           </div>
+        </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+        {/* Top Bar Quick Actions: Refresh, Share Site, Bookmarks, Login/Profile */}
+        <div className="flex items-center justify-between gap-1.5 pt-0.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={handleBackToTopAndRefresh}
+              className="btn-3d-sm px-2.5 py-1.5 rounded-full bg-white text-stone-800 hover:bg-stone-50 text-xs font-black flex items-center gap-1"
+              aria-label="刷新網頁"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-orange-500 ${refreshing ? "animate-spin" : ""}`} />
+              <span>刷新</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleShareSite}
+              className={`btn-3d-sm px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 ${
+                siteSharedCopied
+                  ? "bg-orange-400 text-stone-950"
+                  : "bg-white text-stone-800 hover:bg-stone-50"
+              }`}
+              aria-label="分享網站"
+            >
+              {siteSharedCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>已複製</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5 text-violet-600" />
+                  <span>分享網站</span>
+                </>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -318,7 +381,7 @@ export default function HomePage() {
                   return next;
                 });
               }}
-              className={`btn-3d-sm px-2.5 py-2 rounded-full text-xs font-black flex items-center gap-1 ${
+              className={`btn-3d-sm px-2.5 py-1.5 rounded-full text-xs font-black flex items-center gap-1 ${
                 onlyBookmarked
                   ? "bg-orange-400 text-stone-950"
                   : "bg-white text-stone-800 hover:bg-stone-50"
@@ -328,7 +391,9 @@ export default function HomePage() {
               <Bookmark className={`w-3.5 h-3.5 ${onlyBookmarked ? "fill-stone-950" : ""}`} />
               <span>收藏</span>
             </button>
+          </div>
 
+          <div className="shrink-0">
             {user ? (
               <Link
                 href="/profile"
@@ -341,14 +406,14 @@ export default function HomePage() {
                   isAnonymous={user.isAnonymous}
                   size="sm"
                 />
-                <span className="text-xs font-black text-stone-800 max-w-[60px] truncate">
+                <span className="text-xs font-black text-stone-800 max-w-[64px] truncate">
                   {user.isAnonymous ? "匿名" : user.displayName}
                 </span>
               </Link>
             ) : (
               <button
                 onClick={() => setLoginModalOpen(true)}
-                className="btn-3d-sm flex items-center gap-1 px-3 py-2 rounded-full bg-orange-400 hover:bg-orange-500 text-stone-950 text-xs font-black"
+                className="btn-3d-sm flex items-center gap-1 px-3 py-1.5 rounded-full bg-orange-400 hover:bg-orange-500 text-stone-950 text-xs font-black"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 登入

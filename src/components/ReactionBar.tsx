@@ -64,11 +64,11 @@ export function ReactionBar({
     e.preventDefault();
     e.stopPropagation();
     const url = `${window.location.origin}/squad/${postId}`;
-    const shareText = `【Taiwan+1 台灣人揪團組隊交友萬用搜尋器】${title}`;
+    const shareText = `${title}\n*台灣人揪團組隊交友萬用搜尋器*`;
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: shareText, text: shareText, url });
+        await navigator.share({ title, text: shareText, url });
         return;
       } catch {
         // cancelled
@@ -76,7 +76,7 @@ export function ReactionBar({
     }
 
     try {
-      await navigator.clipboard.writeText(`${shareText} ${url}`);
+      await navigator.clipboard.writeText(`${shareText}\n${url}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -133,7 +133,7 @@ export function ReactionBar({
         ) : (
           <>
             <Share2 className="w-3.5 h-3.5" />
-            {!compact && <span>分享</span>}
+            <span>分享</span>
           </>
         )}
       </button>
