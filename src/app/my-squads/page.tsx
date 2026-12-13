@@ -20,6 +20,8 @@ interface MySquadItem {
   maxMembers: number;
   memberCount: number;
   status: string;
+  isActivityEnded?: boolean;
+  isRecruitExpired?: boolean;
   isHost: boolean;
   messageCount: number;
 }
@@ -138,6 +140,11 @@ export default function MySquadsPage() {
                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${cat.badgeClass}`}>
                       {cat.emoji} {cat.label}
                     </span>
+                    {post.isActivityEnded && (
+                      <span className="px-2 py-0.5 rounded-full bg-stone-200 text-stone-600 text-[10px] font-black">
+                        已結束
+                      </span>
+                    )}
                   </div>
                   <span
                     className={`text-[11px] font-black flex items-center gap-1 shrink-0 ${

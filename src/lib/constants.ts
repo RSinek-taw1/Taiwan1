@@ -224,6 +224,34 @@ export function haversineDistanceKm(
   return Math.round(R * c * 10) / 10;
 }
 
+export function getSquadLifecycle(
+  post: {
+    status: string;
+    startTime: Date | string;
+    durationMinutes: number;
+    recruitEndTime?: Date | string | null;
+  },
+  nowMs = Date.now()
+) {
+  const startMs = new Date(post.startTime).getTime();
+  const endMs = startMs + (post.durationMinutes || 120) * 60 * 1000;
+  const recruitEndMs = post.recruitEndTime ? new Date(post.recruitEndTime).getTime() : null;
+  const chatExpireMs = endMs + 7 * 24 * 60 * 60 * 1000;
+
+  const isActivityEnded = nowMs > endMs;
+  const isRecruitExpired = recruitEndMs !== null && nowMs > recruitEndMs;
+  const isChatReadOnly = nowMs > chatExpireMs;
+  const isJoinable = post.status === "OPEN" && !isActivityEnded && !isRecruitExpired;
+
+  return {
+    isActivityEnded,
+    isRecruitExpired,
+    isChatReadOnly,
+    isJoinable,
+    chatExpireAt: new Date(chatExpireMs).toISOString(),
+  };
+}
+
 export function buildGoogleMapsLink(
   googleMapsUrl: string | null | undefined,
   locationDetail: string,

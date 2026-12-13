@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
-import { getPublicUserName } from "@/lib/constants";
+import { getPublicUserName, getSquadLifecycle } from "@/lib/constants";
 
 export async function GET(
   request: NextRequest,
@@ -119,6 +119,7 @@ export async function GET(
     const isHost = post.authorId === currentUser.id;
     const isJoined = post.members.some((m) => m.userId === currentUser.id);
     const authorIsAnon = post.authorAnonymous || post.author.isAnonymous;
+    const lifecycle = getSquadLifecycle(post);
 
     return NextResponse.json({
       authenticated: true,
@@ -143,6 +144,10 @@ export async function GET(
         maxMembers: post.maxMembers,
         memberCount: post.members.length,
         status: post.status,
+        isActivityEnded: lifecycle.isActivityEnded,
+        isRecruitExpired: lifecycle.isRecruitExpired,
+        isChatReadOnly: lifecycle.isChatReadOnly,
+        chatExpireAt: lifecycle.chatExpireAt,
         isHost,
         isJoined,
         likeCount: post.reactions.filter((r) => r.type === "LIKE").length,

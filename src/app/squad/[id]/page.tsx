@@ -57,6 +57,9 @@ interface SquadDetail {
   maxMembers: number;
   memberCount: number;
   status: string;
+  isActivityEnded?: boolean;
+  isRecruitExpired?: boolean;
+  isChatReadOnly?: boolean;
   isHost: boolean;
   isJoined: boolean;
   likeCount: number;
@@ -548,14 +551,26 @@ export default function SquadDetailPage() {
             </div>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                post.status === "CLOSED"
+                post.isActivityEnded
+                  ? "bg-stone-200 text-stone-600"
+                  : post.isRecruitExpired
+                  ? "bg-stone-200 text-stone-700"
+                  : post.status === "CLOSED"
                   ? "bg-stone-200 text-stone-600"
                   : isFull
                   ? "bg-amber-100 text-amber-700"
                   : "bg-emerald-100 text-emerald-700"
               }`}
             >
-              {post.status === "CLOSED" ? "已結團" : isFull ? "已額滿" : "招募中"}
+              {post.isActivityEnded
+                ? "已結束"
+                : post.isRecruitExpired
+                ? "徵求截止"
+                : post.status === "CLOSED"
+                ? "已結團"
+                : isFull
+                ? "已額滿"
+                : "招募中"}
             </span>
           </div>
 
@@ -755,7 +770,14 @@ export default function SquadDetailPage() {
           ) : (
             <button
               onClick={handleToggleJoin}
-              disabled={joinLoading || (!post.isJoined && (isFull || post.status === "CLOSED"))}
+              disabled={
+                joinLoading ||
+                (!post.isJoined &&
+                  (isFull ||
+                    post.status === "CLOSED" ||
+                    post.isActivityEnded ||
+                    post.isRecruitExpired))
+              }
               className={`btn-3d-lg w-full py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50 ${
                 post.isJoined
                   ? "bg-white hover:bg-stone-100 text-stone-900"
@@ -774,6 +796,10 @@ export default function SquadDetailPage() {
                   <UserPlus className="w-4 h-4" />
                   {joinLoading
                     ? "加入中..."
+                    : post.isActivityEnded
+                    ? "此活動已結束"
+                    : post.isRecruitExpired
+                    ? "徵求期已截止"
                     : post.status === "CLOSED"
                     ? "此團已結束"
                     : isFull
@@ -815,8 +841,12 @@ export default function SquadDetailPage() {
           {activeTab === "chat" ? (
             post.isJoined || post.isHost ? (
               <div className="flex flex-col">
-                <div className="px-4 py-2 bg-emerald-50/70 text-[11px] text-emerald-800 font-medium border-b border-emerald-100">
-                  💬 僅限同團夥伴可見。不用急著交換私人 LINE，先在這裡輕鬆當點頭之交聊聊吧！
+                <div className="px-4 py-2 bg-stone-50 text-[11px] text-stone-700 font-bold border-b border-stone-200">
+                  {post.isChatReadOnly
+                    ? "🔒 活動結束已超過 7 天，聊天室已轉為唯讀紀念紀錄。喜歡這次的夥伴可以點擊上方頭像追蹤喔！"
+                    : post.isActivityEnded
+                    ? "🎉 活動已結束！聊天室仍開放 7 天互動，快跟大家道謝或互相追蹤吧～"
+                    : "💬 僅限同團夥伴可見。不用急著交換私人 LINE，先在這裡輕鬆當點頭之交聊聊吧！"}
                 </div>
 
                 <div className="p-4 space-y-3 max-h-96 overflow-y-auto bg-stone-50/50">
@@ -863,28 +893,34 @@ export default function SquadDetailPage() {
                   <div ref={chatEndRef} />
                 </div>
 
-                <form
-                  onSubmit={handleSendChat}
-                  className="p-3 bg-white border-t border-stone-100 flex gap-2"
-                >
-                  <input
-                    type="text"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="輸入團內訊息..."
-                    maxLength={500}
-                    className="flex-1 px-3.5 py-2.5 rounded-2xl bg-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!chatInput.trim() || sendingChat}
-                    className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-white font-black text-sm disabled:opacity-50 ${
-                      post.isOnline ? "bg-violet-600" : "bg-orange-500"
-                    }`}
+                {post.isChatReadOnly ? (
+                  <div className="p-3 bg-stone-50 border-t border-stone-200 text-center text-xs font-bold text-stone-500">
+                    聊天室已結束互動（活動結束後 7 天唯讀保存）
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleSendChat}
+                    className="p-3 bg-white border-t border-stone-100 flex gap-2"
                   >
-                    <Send className="w-4 h-4" />
-                  </button>
-                </form>
+                    <input
+                      type="text"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      placeholder="輸入團內訊息..."
+                      maxLength={500}
+                      className="flex-1 px-3.5 py-2.5 rounded-2xl bg-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!chatInput.trim() || sendingChat}
+                      className={`btn-3d-sm px-4 py-2.5 rounded-2xl text-white font-black text-sm disabled:opacity-50 ${
+                        post.isOnline ? "bg-violet-600" : "bg-orange-500"
+                      }`}
+                    >
+                      <Send className="w-4 h-4" />
+                    </button>
+                  </form>
+                )}
               </div>
             ) : (
               <div className="p-8 text-center space-y-2">

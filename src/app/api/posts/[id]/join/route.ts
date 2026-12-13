@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
-import { getPublicUserName } from "@/lib/constants";
+import { getPublicUserName, getSquadLifecycle } from "@/lib/constants";
 
 export async function POST(
   request: NextRequest,
@@ -58,6 +58,13 @@ export async function POST(
     }
 
     // Joining
+    const lifecycle = getSquadLifecycle(post);
+    if (lifecycle.isActivityEnded) {
+      return NextResponse.json({ error: "此活動已經結束，無法再報名 +1" }, { status: 400 });
+    }
+    if (lifecycle.isRecruitExpired) {
+      return NextResponse.json({ error: "此揪團已過徵求期，無法再報名 +1" }, { status: 400 });
+    }
     if (post.status === "CLOSED") {
       return NextResponse.json({ error: "此揪團已結束招募" }, { status: 400 });
     }

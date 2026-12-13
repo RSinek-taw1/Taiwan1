@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/auth";
 import {
   CITY_COORDINATES,
   getPublicUserName,
+  getSquadLifecycle,
   haversineDistanceKm,
   SQUAD_CATEGORIES,
   TAIWAN_CITIES,
@@ -60,14 +61,18 @@ export async function GET(request: NextRequest) {
       ? `guest:${guestId}`
       : null;
 
-    // Also compute city counts for the Taiwan Vector Map (all open/active posts)
-    const cityGroups = await prisma.squadPost.groupBy({
-      by: ["city"],
-      _count: { _all: true },
+    // Compute city counts ONLY for active (non-expired, non-ended, non-closed) squads
+    const nowMs = Date.now();
+    const allForCounts = await prisma.squadPost.findMany({
+      where: { status: { not: "CLOSED" } },
+      select: { city: true, status: true, startTime: true, durationMinutes: true, recruitEndTime: true },
     });
     const cityCounts: Record<string, number> = {};
-    for (const g of cityGroups) {
-      cityCounts[g.city] = g._count._all;
+    for (const p of allForCounts) {
+      const lc = getSquadLifecycle(p, nowMs);
+      if (!lc.isActivityEnded && !lc.isRecruitExpired) {
+        cityCounts[p.city] = (cityCounts[p.city] || 0) + 1;
+      }
     }
 
     const where: Record<string, unknown> = {};
@@ -184,9 +189,17 @@ export async function GET(request: NextRequest) {
       take: 60,
     });
 
+    // Filter out expired/ended/closed squads on the public explore feed (keep them in "mine" tabs!)
+    const filteredPosts = !mine
+      ? rawPosts.filter((p) => {
+          const lc = getSquadLifecycle(p, nowMs);
+          return p.status !== "CLOSED" && !lc.isActivityEnded && !lc.isRecruitExpired;
+        })
+      : rawPosts;
+
     // Compute distance & sorting in memory (fast for <=60 items and supports GPS Haversine + quick_join)
-    const nowMs = Date.now();
-    const enriched = rawPosts.map((post) => {
+    const enriched = filteredPosts.map((post) => {
+      const lifecycle = getSquadLifecycle(post, nowMs);
       const coords =
         post.latitude != null && post.longitude != null
           ? { lat: post.latitude, lng: post.longitude }
@@ -216,6 +229,7 @@ export async function GET(request: NextRequest) {
 
       return {
         post,
+        lifecycle,
         distanceKm,
         likeCount,
         bookmarkCount,
@@ -286,6 +300,8 @@ export async function GET(request: NextRequest) {
         maxMembers: post.maxMembers,
         memberCount,
         status: post.status,
+        isActivityEnded: item.lifecycle.isActivityEnded,
+        isRecruitExpired: item.lifecycle.isRecruitExpired,
         isJoined,
         isHost,
         commentCount: post._count.comments,

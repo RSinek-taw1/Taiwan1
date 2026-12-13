@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/auth";
-import { getPublicUserName } from "@/lib/constants";
+import { getPublicUserName, getSquadLifecycle } from "@/lib/constants";
 
 async function checkMembership(postId: string, userId: string) {
   const post = await prisma.squadPost.findUnique({
     where: { id: postId },
-    select: { id: true, authorId: true, authorAnonymous: true },
+    select: {
+      id: true,
+      authorId: true,
+      authorAnonymous: true,
+      status: true,
+      startTime: true,
+      durationMinutes: true,
+      recruitEndTime: true,
+    },
   });
   if (!post) return { post: null, allowed: false };
   if (post.authorId === userId) return { post, allowed: true };
@@ -99,6 +107,14 @@ export async function POST(
     }
     if (!allowed) {
       return NextResponse.json({ error: "只有同團成員可以在這裡聊天" }, { status: 403 });
+    }
+
+    const lifecycle = getSquadLifecycle(post);
+    if (lifecycle.isChatReadOnly) {
+      return NextResponse.json(
+        { error: "活動結束已超過 7 天，聊天室已轉為唯讀紀錄，歡迎到夥伴專頁互相追蹤！" },
+        { status: 403 }
+      );
     }
 
     const body = await request.json();
