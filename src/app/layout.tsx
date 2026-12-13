@@ -3,6 +3,7 @@ import { Noto_Sans_TC } from "next/font/google";
 import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
 import { BottomNav } from "@/components/BottomNav";
+import { AdSenseScript } from "@/components/AdSenseScript";
 
 const notoSansTC = Noto_Sans_TC({
   subsets: ["latin"],
@@ -27,6 +28,13 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/icon-192.svg", type: "image/svg+xml" }],
   },
+  ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
+    ? {
+        other: {
+          "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID,
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -46,6 +54,7 @@ export default function RootLayout({
   return (
     <html lang="zh-Hant-TW">
       <body className={`${notoSansTC.className} antialiased min-h-screen bg-stone-50`}>
+        <AdSenseScript />
         <PwaRegister />
         <div className="mx-auto min-h-screen max-w-lg bg-white shadow-[0_0_40px_rgba(0,0,0,0.05)] relative pb-24">
           {children}

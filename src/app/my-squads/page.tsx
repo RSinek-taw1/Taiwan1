@@ -26,7 +26,7 @@ interface MySquadItem {
 
 export default function MySquadsPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"joined" | "hosted" | "bookmarked">("joined");
+  const [tab, setTab] = useState<"joined" | "hosted" | "following" | "bookmarked">("joined");
   const [posts, setPosts] = useState<MySquadItem[]>([]);
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,15 +61,16 @@ export default function MySquadsPage() {
     <main className="min-h-screen bg-white pb-10">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-200 px-4 pt-3 pb-0">
         <h1 className="text-base font-black text-stone-800 mb-3">我的組隊</h1>
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {[
-            { id: "joined", label: "我參加的 (+1)" },
-            { id: "hosted", label: "我發起的團" },
+            { id: "joined", label: "我參加的" },
+            { id: "hosted", label: "我發起的" },
+            { id: "following", label: "追蹤動態" },
             { id: "bookmarked", label: "我收藏的" },
           ].map((t) => (
             <button
               key={t.id}
-              onClick={() => setTab(t.id as "joined" | "hosted" | "bookmarked")}
+              onClick={() => setTab(t.id as "joined" | "hosted" | "following" | "bookmarked")}
               className={`pb-2.5 text-xs font-black border-b-2 transition-colors ${
                 tab === t.id
                   ? "border-orange-500 text-orange-600"
@@ -99,6 +100,8 @@ export default function MySquadsPage() {
                 ? "你還沒有 +1 加入任何揪團"
                 : tab === "hosted"
                 ? "你還沒有發起過揪團"
+                : tab === "following"
+                ? "你追蹤的主揪目前還沒有新開團"
                 : "你還沒有收藏任何揪團"}
             </p>
             <p className="text-xs text-stone-500 mt-1">

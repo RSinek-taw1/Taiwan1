@@ -35,6 +35,7 @@ import { ReactionBar } from "@/components/ReactionBar";
 import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
 import { DurationAccordionPicker, type DurationFilterValue } from "@/components/DurationAccordionPicker";
 import { SectionDivider } from "@/components/SectionDivider";
+import { AdBanner } from "@/components/AdBanner";
 
 interface GuestPost {
   id: string;
@@ -644,7 +645,8 @@ export default function HomePage() {
             </div>
           </div>
         ) : (
-          posts.map((post) => {
+          <>
+            {posts.map((post, idx) => {
             const cat = getCategoryDisplay(post.category, post.customCategory);
             const isOnline = post.isOnline;
 
@@ -654,8 +656,8 @@ export default function HomePage() {
 
             if (post.locked) {
               return (
+                <div key={post.id} className="space-y-4">
                 <article
-                  key={post.id}
                   onClick={() => setLoginModalOpen(true)}
                   className={`p-4 rounded-3xl bg-white border-2 border-stone-300 ${accentBorder} shadow-sm hover:border-stone-900 transition-all cursor-pointer`}
                 >
@@ -709,6 +711,13 @@ export default function HomePage() {
                     <span className="text-[11px] font-bold text-stone-500">訪客可先讚/收藏</span>
                   </div>
                 </article>
+                {idx === 2 && (
+                  <AdBanner
+                    slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED}
+                    label="首頁列表廣告版位（支持 Taiwan+1 永久免費使用）"
+                  />
+                )}
+                </div>
               );
             }
 
@@ -716,8 +725,8 @@ export default function HomePage() {
             const isClosed = post.status === "CLOSED";
 
             return (
+              <div key={post.id} className="space-y-4">
               <Link
-                key={post.id}
                 href={`/squad/${post.id}`}
                 className={`block p-4 rounded-3xl bg-white border-2 border-stone-300 ${accentBorder} shadow-sm hover:border-stone-900 transition-all`}
               >
@@ -845,8 +854,16 @@ export default function HomePage() {
                   </div>
                 </div>
               </Link>
+              {idx === 2 && (
+                <AdBanner
+                  slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED}
+                  label="首頁列表廣告版位（支持 Taiwan+1 永久免費使用）"
+                />
+              )}
+              </div>
             );
-          })
+          })}
+          </>
         )}
       </section>
 

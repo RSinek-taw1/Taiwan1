@@ -21,6 +21,8 @@ import {
   CalendarClock,
   Timer,
   ExternalLink,
+  Flag,
+  X,
 } from "lucide-react";
 import {
   buildGoogleMapsLink,
@@ -31,6 +33,7 @@ import { getOrCreateGuestId } from "@/lib/guestId";
 import { Avatar } from "@/components/Avatar";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
 import { ReactionBar } from "@/components/ReactionBar";
+import { AdBanner } from "@/components/AdBanner";
 
 interface SquadDetail {
   id: string;
@@ -150,6 +153,13 @@ export default function SquadDetailPage() {
 
   const [commentInput, setCommentInput] = useState("");
   const [sendingComment, setSendingComment] = useState(false);
+
+  // Report modal state
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<"spam" | "harassment" | "fake" | "unsafe" | "other">("spam");
+  const [reportDetail, setReportDetail] = useState("");
+  const [reporting, setReporting] = useState(false);
+  const [reportedDone, setReportedDone] = useState(false);
 
   const loadPost = useCallback(async () => {
     try {
@@ -277,6 +287,44 @@ export default function SquadDetailPage() {
     if (res.ok) router.push("/");
   }
 
+  async function handleRemoveMember(memberId: string, name: string) {
+    if (!confirm(`確定要將「${name}」移出此次隊伍嗎？`)) return;
+    const res = await fetch(`/api/posts/${id}/members/${memberId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      await loadPost();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "移除失敗");
+    }
+  }
+
+  async function handleSubmitReport(e: React.FormEvent) {
+    e.preventDefault();
+    setReporting(true);
+    try {
+      const res = await fetch(`/api/posts/${id}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: reportReason, detail: reportDetail }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setReportedDone(true);
+        setReportDetail("");
+        setTimeout(() => {
+          setReportOpen(false);
+          setReportedDone(false);
+        }, 1600);
+      } else {
+        alert(data.error || "檢舉失敗");
+      }
+    } finally {
+      setReporting(false);
+    }
+  }
+
   if (loading) {
     return (
       <main className="p-4 space-y-4">
@@ -388,7 +436,19 @@ export default function SquadDetailPage() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <span className="text-sm font-black text-stone-800">揪團詳情</span>
-        <div className="w-9" />
+        {!post.isHost ? (
+          <button
+            type="button"
+            onClick={() => setReportOpen(true)}
+            className="btn-3d-sm px-2.5 py-1.5 rounded-xl bg-white text-stone-600 hover:text-rose-600 text-xs font-black flex items-center gap-1"
+            aria-label="檢舉此揪團"
+          >
+            <Flag className="w-3.5 h-3.5" />
+            檢舉
+          </button>
+        ) : (
+          <div className="w-9" />
+        )}
       </header>
 
       <div className="p-4 space-y-4">
@@ -561,6 +621,21 @@ export default function SquadDetailPage() {
                     />
                     <span>{m.displayName}</span>
                     {m.isHost && <span className="text-[10px] text-orange-600">★</span>}
+                    {post.isHost && !m.isHost && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleRemoveMember(m.id, m.displayName);
+                        }}
+                        className="ml-0.5 p-0.5 rounded-full bg-white border border-stone-300 text-stone-500 hover:text-rose-600 hover:border-rose-300"
+                        title="移出隊伍"
+                        aria-label={`移出 ${m.displayName}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 );
                 return m.userId && !m.isSelf ? (
@@ -798,7 +873,96 @@ export default function SquadDetailPage() {
             </div>
           )}
         </section>
+
+        <AdBanner
+          slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DETAIL}
+          label="揪團詳情頁廣告版位（支持 Taiwan+1 永久免費使用）"
+        />
       </div>
+
+      {/* Report Modal */}
+      {reportOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+          <form
+            onSubmit={handleSubmitReport}
+            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border-2 border-stone-200 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-black text-stone-800 flex items-center gap-2">
+                <Flag className="w-5 h-5 text-orange-500" />
+                檢舉此揪團
+              </h2>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                className="btn-3d-sm p-1.5 rounded-xl bg-white text-stone-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {reportedDone ? (
+              <div className="py-6 text-center space-y-2">
+                <div className="text-3xl">🛡️</div>
+                <p className="font-black text-stone-800">已收到你的檢舉！</p>
+                <p className="text-xs text-stone-500">感謝你協助維護台灣友善的揪團環境。</p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  {[
+                    { id: "spam", label: "廣告推銷／商業拉客" },
+                    { id: "fake", label: "疑似詐騙／假活動" },
+                    { id: "harassment", label: "騷擾或不當言論" },
+                    { id: "unsafe", label: "地點或活動有安全疑慮" },
+                    { id: "other", label: "其他違規原因" },
+                  ].map((opt) => (
+                    <label
+                      key={opt.id}
+                      className={`flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer text-xs font-bold ${
+                        reportReason === opt.id
+                          ? "border-orange-500 bg-orange-50 text-stone-900"
+                          : "border-stone-200 bg-white text-stone-700"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="reportReason"
+                        value={opt.id}
+                        checked={reportReason === opt.id}
+                        onChange={() =>
+                          setReportReason(
+                            opt.id as "spam" | "harassment" | "fake" | "unsafe" | "other"
+                          )
+                        }
+                        className="accent-orange-500"
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={reportDetail}
+                  onChange={(e) => setReportDetail(e.target.value)}
+                  placeholder="補充說明（選填）..."
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-300 text-sm focus:outline-none focus:border-orange-400"
+                />
+
+                <button
+                  type="submit"
+                  disabled={reporting}
+                  className="btn-3d w-full py-3 rounded-2xl bg-orange-500 text-white font-black text-sm disabled:opacity-60"
+                >
+                  {reporting ? "送出中..." : "送出檢舉"}
+                </button>
+              </>
+            )}
+          </form>
+        </div>
+      )}
     </main>
   );
 }

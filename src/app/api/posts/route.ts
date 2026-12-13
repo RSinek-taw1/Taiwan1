@@ -122,6 +122,14 @@ export async function GET(request: NextRequest) {
           type: "BOOKMARK",
         },
       };
+    } else if (currentUser && mine === "following") {
+      const follows = await prisma.follow.findMany({
+        where: { followerId: currentUser.id },
+        select: { followingId: true },
+      });
+      const followingIds = follows.map((f) => f.followingId);
+      where.authorId = { in: followingIds };
+      where.authorAnonymous = false;
     } else if (currentUser && mine === "hosted") {
       where.authorId = currentUser.id;
     } else if (currentUser && mine === "joined") {

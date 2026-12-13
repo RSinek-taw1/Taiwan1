@@ -1,0 +1,3 @@
+# Google AdSense 驗證檔 (ads.txt)
+# 申請通過 Google AdSense 後，請將下方註解拿掉並換成你的發佈商 ID（pub-後面的數字）：
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

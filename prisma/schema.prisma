@@ -31,6 +31,7 @@ model User {
   following         Follow[]        @relation("UserFollowing")
   followers         Follow[]        @relation("UserFollowers")
   reactions         PostReaction[]
+  reports           Report[]
 
   @@unique([provider, providerAccountId])
 }
@@ -76,6 +77,21 @@ model SquadPost {
   messages        SquadMessage[]
   comments        PublicComment[]
   reactions       PostReaction[]
+  reports         Report[]
+}
+
+model Report {
+  id         String    @id @default(cuid())
+  postId     String
+  reporterId String
+  reason     String    // spam | harassment | fake | unsafe | other
+  detail     String    @default("")
+  createdAt  DateTime  @default(now())
+
+  post       SquadPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, reporterId])
 }
 
 model PostReaction {
