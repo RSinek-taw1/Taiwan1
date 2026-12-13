@@ -36,6 +36,7 @@ import { CategoryAccordionPicker } from "@/components/CategoryAccordionPicker";
 import { DurationAccordionPicker, type DurationFilterValue } from "@/components/DurationAccordionPicker";
 import { SectionDivider } from "@/components/SectionDivider";
 import { AdBanner } from "@/components/AdBanner";
+import { SiteFooter } from "@/components/SiteFooter";
 
 interface GuestPost {
   id: string;
@@ -866,6 +867,8 @@ export default function HomePage() {
           </>
         )}
       </section>
+
+      <SiteFooter />
 
       {/* Floating Warm White Back to Top & Refresh Button */}
       <div className="fixed bottom-24 right-4 sm:right-[max(1rem,calc(50%-240px))] z-30">

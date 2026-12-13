@@ -23,9 +23,11 @@ import {
   ExternalLink,
   Flag,
   X,
+  Pencil,
 } from "lucide-react";
 import {
   buildGoogleMapsLink,
+  DURATION_OPTIONS,
   formatDuration,
   getCategoryDisplay,
 } from "@/lib/constants";
@@ -161,6 +163,19 @@ export default function SquadDetailPage() {
   const [reporting, setReporting] = useState(false);
   const [reportedDone, setReportedDone] = useState(false);
 
+  // Host Edit modal state
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editLocation, setEditLocation] = useState("");
+  const [editMapsUrl, setEditMapsUrl] = useState("");
+  const [editStartTime, setEditStartTime] = useState("");
+  const [editRecruitEnd, setEditRecruitEnd] = useState("");
+  const [editDuration, setEditDuration] = useState(120);
+  const [editMaxMembers, setEditMaxMembers] = useState(4);
+  const [editDescription, setEditDescription] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState("");
+
   const loadPost = useCallback(async () => {
     try {
       const guestId = getOrCreateGuestId();
@@ -285,6 +300,64 @@ export default function SquadDetailPage() {
     if (!confirm("確定要刪除這篇揪團嗎？刪除後無法復原。")) return;
     const res = await fetch(`/api/posts/${id}`, { method: "DELETE" });
     if (res.ok) router.push("/");
+  }
+
+  function toDatetimeLocal(iso: string | null) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+      d.getHours()
+    )}:${pad(d.getMinutes())}`;
+  }
+
+  function openEditModal() {
+    if (!post) return;
+    setEditTitle(post.title);
+    setEditLocation(post.locationDetail);
+    setEditMapsUrl(post.googleMapsUrl || "");
+    setEditStartTime(toDatetimeLocal(post.startTime));
+    setEditRecruitEnd(toDatetimeLocal(post.recruitEndTime));
+    setEditDuration(post.durationMinutes);
+    setEditMaxMembers(post.maxMembers);
+    setEditDescription(post.description);
+    setEditError("");
+    setEditOpen(true);
+  }
+
+  async function handleSaveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    setEditError("");
+    if (editRecruitEnd && editStartTime && new Date(editRecruitEnd) > new Date(editStartTime)) {
+      setEditError("徵求期截止時間不能晚於活動開始時間");
+      return;
+    }
+    setEditSaving(true);
+    try {
+      const res = await fetch(`/api/posts/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: editTitle,
+          locationDetail: editLocation,
+          googleMapsUrl: editMapsUrl,
+          startTime: new Date(editStartTime).toISOString(),
+          recruitEndTime: editRecruitEnd ? new Date(editRecruitEnd).toISOString() : null,
+          durationMinutes: Number(editDuration),
+          maxMembers: Number(editMaxMembers),
+          description: editDescription,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEditError(data.error || "更新失敗");
+        return;
+      }
+      setEditOpen(false);
+      await loadPost();
+    } finally {
+      setEditSaving(false);
+    }
   }
 
   async function handleRemoveMember(memberId: string, name: string) {
@@ -653,24 +726,30 @@ export default function SquadDetailPage() {
           {post.isHost ? (
             <div className="flex gap-2 pt-2">
               <button
+                onClick={openEditModal}
+                className="btn-3d-sm px-3.5 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center gap-1"
+              >
+                <Pencil className="w-3.5 h-3.5 text-orange-500" /> 編輯
+              </button>
+              <button
                 onClick={handleToggleStatus}
-                className="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold flex items-center justify-center gap-1.5"
+                className="btn-3d-sm flex-1 py-2.5 rounded-2xl bg-white text-stone-800 text-xs font-black flex items-center justify-center gap-1.5"
               >
                 {post.status === "CLOSED" ? (
                   <>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" /> 重新開放招募
+                    <CheckCircle2 className="w-4 h-4 text-orange-500" /> 重新開放
                   </>
                 ) : (
                   <>
-                    <XCircle className="w-4 h-4 text-stone-600" /> 提前結束招募
+                    <XCircle className="w-4 h-4 text-stone-500" /> 提前結團
                   </>
                 )}
               </button>
               <button
                 onClick={handleDelete}
-                className="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1"
+                className="btn-3d-sm px-3.5 py-2.5 rounded-2xl bg-white text-rose-600 text-xs font-black flex items-center gap-1"
               >
-                <Trash2 className="w-4 h-4" /> 刪除
+                <Trash2 className="w-3.5 h-3.5" /> 刪除
               </button>
             </div>
           ) : (
@@ -879,6 +958,151 @@ export default function SquadDetailPage() {
           label="揪團詳情頁廣告版位（支持 Taiwan+1 永久免費使用）"
         />
       </div>
+
+      {/* Host Edit Squad Modal */}
+      {editOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+          <form
+            onSubmit={handleSaveEdit}
+            className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-2 border-stone-200 space-y-3.5 max-h-[88vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-black text-stone-800 flex items-center gap-1.5">
+                <Pencil className="w-4 h-4 text-orange-500" />
+                編輯揪團資訊
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditOpen(false)}
+                className="btn-3d-sm p-1.5 rounded-xl bg-white text-stone-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                {editError}
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-stone-700">揪團標題</label>
+              <input
+                type="text"
+                required
+                minLength={3}
+                maxLength={60}
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">徵求期截止時間</label>
+                <input
+                  type="datetime-local"
+                  value={editRecruitEnd}
+                  onChange={(e) => setEditRecruitEnd(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">活動開始時間</label>
+                <input
+                  type="datetime-local"
+                  required
+                  value={editStartTime}
+                  onChange={(e) => setEditStartTime(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">預計時長</label>
+                <select
+                  value={editDuration}
+                  onChange={(e) => setEditDuration(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs font-bold"
+                >
+                  {DURATION_OPTIONS.map((d) => (
+                    <option key={d.minutes} value={d.minutes}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">人數上限</label>
+                <select
+                  value={editMaxMembers}
+                  onChange={(e) => setEditMaxMembers(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs font-bold"
+                >
+                  {[2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map((n) => (
+                    <option key={n} value={n} disabled={n < post.memberCount}>
+                      {n} 人
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-stone-700">
+                {post.isOnline ? "線上方式 / 平台" : "集合地點"}
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={120}
+                value={editLocation}
+                onChange={(e) => setEditLocation(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm"
+              />
+            </div>
+
+            {!post.isOnline && (
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-stone-700">Google Maps 連結（選填）</label>
+                <input
+                  type="url"
+                  value={editMapsUrl}
+                  onChange={(e) => setEditMapsUrl(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-stone-700">活動說明</label>
+              <textarea
+                rows={3}
+                required
+                minLength={5}
+                maxLength={1000}
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={editSaving}
+              className={`btn-3d w-full py-3 rounded-2xl text-white font-black text-sm disabled:opacity-60 ${
+                post.isOnline ? "bg-violet-600" : "bg-orange-500"
+              }`}
+            >
+              {editSaving ? "儲存中..." : "儲存變更"}
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Report Modal */}
       {reportOpen && (

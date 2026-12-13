@@ -223,16 +223,86 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const status = body.status;
-    if (status && ["OPEN", "CLOSED"].includes(status)) {
+
+    // Quick status toggle
+    if (body.status && ["OPEN", "CLOSED"].includes(body.status) && Object.keys(body).length === 1) {
       const updated = await prisma.squadPost.update({
         where: { id },
-        data: { status },
+        data: { status: body.status },
       });
       return NextResponse.json({ post: updated });
     }
 
-    return NextResponse.json({ error: "無效的更新內容" }, { status: 400 });
+    // Full host edit
+    const currentMemberCount = await prisma.squadMember.count({
+      where: { postId: id, status: "APPROVED" },
+    });
+
+    const title = typeof body.title === "string" ? body.title.trim() : post.title;
+    const locationDetail =
+      typeof body.locationDetail === "string" ? body.locationDetail.trim() : post.locationDetail;
+    const googleMapsUrl =
+      typeof body.googleMapsUrl === "string" ? body.googleMapsUrl.trim() : post.googleMapsUrl;
+    const description =
+      typeof body.description === "string" ? body.description.trim() : post.description;
+    const maxMembers =
+      typeof body.maxMembers === "number" ? Math.round(body.maxMembers) : post.maxMembers;
+    const durationMinutes =
+      typeof body.durationMinutes === "number"
+        ? Math.round(body.durationMinutes)
+        : post.durationMinutes;
+    const startTime =
+      typeof body.startTime === "string" && !Number.isNaN(Date.parse(body.startTime))
+        ? new Date(body.startTime)
+        : post.startTime;
+    const recruitEndTime =
+      body.recruitEndTime === null || body.recruitEndTime === ""
+        ? null
+        : typeof body.recruitEndTime === "string" && !Number.isNaN(Date.parse(body.recruitEndTime))
+        ? new Date(body.recruitEndTime)
+        : post.recruitEndTime;
+
+    if (title.length < 3 || title.length > 60) {
+      return NextResponse.json({ error: "標題需介於 3 到 60 字" }, { status: 400 });
+    }
+    if (locationDetail.length < 2 || locationDetail.length > 120) {
+      return NextResponse.json({ error: "請填寫有效的集合地點或線上方式" }, { status: 400 });
+    }
+    if (description.length < 5 || description.length > 1000) {
+      return NextResponse.json({ error: "活動說明需介於 5 到 1000 字" }, { status: 400 });
+    }
+    if (maxMembers < currentMemberCount || maxMembers > 50) {
+      return NextResponse.json(
+        { error: `人數上限不能低於目前已加入人數（${currentMemberCount} 人）` },
+        { status: 400 }
+      );
+    }
+    if (recruitEndTime && recruitEndTime.getTime() > startTime.getTime()) {
+      return NextResponse.json({ error: "徵求期截止時間不能晚於活動開始時間" }, { status: 400 });
+    }
+
+    const nextStatus =
+      post.status === "CLOSED"
+        ? "CLOSED"
+        : currentMemberCount >= maxMembers
+        ? "FULL"
+        : "OPEN";
+
+    const updated = await prisma.squadPost.update({
+      where: { id },
+      data: {
+        title,
+        locationDetail,
+        googleMapsUrl: post.isOnline ? "" : googleMapsUrl,
+        description,
+        maxMembers,
+        durationMinutes: Math.max(15, Math.min(43200, durationMinutes)),
+        startTime,
+        recruitEndTime,
+        status: nextStatus,
+      },
+    });
+    return NextResponse.json({ post: updated });
   } catch (error) {
     console.error("PATCH /api/posts/[id] error:", error);
     return NextResponse.json({ error: "更新失敗" }, { status: 500 });
