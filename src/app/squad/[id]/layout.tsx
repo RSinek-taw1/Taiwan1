@@ -36,11 +36,22 @@ export async function generateMetadata({
   return {
     title: fullTitle,
     description: desc,
+    alternates: {
+      canonical: `/squad/${id}`,
+    },
     openGraph: {
       title: fullTitle,
       description: desc,
       type: "article",
+      locale: "zh_TW",
       siteName: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
+      images: ["/opengraph-image"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: desc,
+      images: ["/opengraph-image"],
     },
   };
 }

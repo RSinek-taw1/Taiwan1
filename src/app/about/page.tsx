@@ -2,12 +2,17 @@ import Link from "next/link";
 import { ArrowLeft, Sparkles, Smartphone, Shield, HeartHandshake } from "lucide-react";
 
 export const metadata = {
-  title: "關於我們與新手教學 | 台灣人揪團組隊交友萬用搜尋器 (Taiwan+1)",
+  title: "關於我們與新手教學",
+  description:
+    "3 步驟學會使用台灣人揪團組隊交友萬用搜尋器（Taiwan+1），免費找實體活動或線上組隊夥伴，並安裝到手機桌面！",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-white pb-16">
+    <main className="min-h-screen bg-[#faf6f0] pb-16">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-200 px-4 py-3 flex items-center gap-3">
         <Link
           href="/"
@@ -21,14 +26,14 @@ export default function AboutPage() {
 
       <div className="p-5 space-y-6 text-sm text-stone-700 leading-relaxed">
         {/* Mission */}
-        <section className="p-5 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-violet-600 text-white space-y-2 shadow-sm">
-          <div className="inline-flex items-center gap-1.5 text-xs font-black bg-white/20 px-3 py-1 rounded-full">
+        <section className="p-5 rounded-3xl bg-gradient-to-r from-orange-400 via-rose-300 to-violet-400 text-stone-950 border-2 border-stone-900 space-y-2 shadow-sm">
+          <div className="inline-flex items-center gap-1.5 text-xs font-black bg-white/70 px-3 py-1 rounded-full">
             <Sparkles className="w-3.5 h-3.5" /> 我們的使命
           </div>
           <h2 className="text-lg font-black leading-snug">
             沒有人應該一個人，一起終結孤單！
           </h2>
-          <p className="text-xs text-white/95 leading-relaxed">
+          <p className="text-xs text-stone-900 font-bold leading-relaxed">
             台灣人揪團組隊交友萬用搜尋器（Taiwan+1）希望能讓全台灣人 24 小時 365 天，任何空出的時間都可以隨時隨地找到志同道合的夥伴——不論是慢跑、打羽球、圖書館讀書、吃拉麵、看電影、爬山，還是在家線上打遊戲、一起看直播！
           </p>
         </section>

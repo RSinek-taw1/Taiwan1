@@ -14,8 +14,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/about", "/privacy", "/terms"],
-        disallow: ["/api/", "/profile", "/my-squads", "/create"],
+        allow: ["/", "/about", "/creator", "/privacy", "/terms", "/squad/"],
+        disallow: ["/api/", "/admin", "/profile", "/my-squads", "/create", "/login"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
