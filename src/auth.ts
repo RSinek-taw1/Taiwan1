@@ -3,6 +3,8 @@ import Google from "next-auth/providers/google";
 import Line from "next-auth/providers/line";
 import Credentials from "next-auth/providers/credentials";
 import type { Provider } from "next-auth/providers";
+import crypto from "crypto";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { AVATAR_GRADIENTS, TERMS_VERSION } from "@/lib/constants";
 
@@ -109,6 +111,75 @@ if (process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true") {
   );
 }
 
+// Lv.1 訪客體驗通行證（全站含正式站皆啟用：免註冊取暱稱即可體驗互動，並可隨時無痛升級正式帳號）
+providers.push(
+  Credentials({
+    id: "guest",
+    name: "Guest Pass",
+    credentials: {
+      nickname: { label: "Nickname", type: "text" },
+      guestToken: { label: "GuestToken", type: "text" },
+    },
+    async authorize(credentials) {
+      const rawNick = String(credentials?.nickname || "").trim().slice(0, 20);
+      const rawToken = String(credentials?.guestToken || "")
+        .replace(/[^a-zA-Z0-9_-]/g, "")
+        .slice(0, 48);
+      const token = rawToken.length >= 8 ? rawToken : crypto.randomUUID().replace(/-/g, "");
+      const accountId = `guest-${token}`;
+      const cleanNick = rawNick || `愛狗訪客#${randomCode()}`;
+
+      const existing = await prisma.user.findFirst({
+        where: {
+          provider: "guest",
+          providerAccountId: accountId,
+        },
+      });
+
+      if (existing) {
+        const updated = await prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            displayName: rawNick || existing.displayName,
+            name: rawNick || existing.name,
+            agreedTermsAt: existing.agreedTermsAt ?? new Date(),
+            agreedTermsVersion: TERMS_VERSION,
+          },
+        });
+        return {
+          id: updated.id,
+          name: updated.displayName,
+          email: updated.email,
+          image: updated.image,
+        };
+      }
+
+      const created = await prisma.user.create({
+        data: {
+          provider: "guest",
+          providerAccountId: accountId,
+          name: cleanNick,
+          displayName: cleanNick,
+          isAnonymous: false,
+          anonymousCode: randomCode(),
+          avatarColor: pickGradient(accountId),
+          bio: "🐾 訪客體驗中！歡迎一起守護全台灣毛孩",
+          city: "台北市",
+          agreedTermsAt: new Date(),
+          agreedTermsVersion: TERMS_VERSION,
+        },
+      });
+
+      return {
+        id: created.id,
+        name: created.displayName,
+        email: created.email,
+        image: created.image,
+      };
+    },
+  })
+);
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   session: {
@@ -120,7 +191,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ user, account }) {
       if (!account) return false;
-      if (account.provider === "demo") {
+      if (account.provider === "demo" || account.provider === "guest") {
         return true;
       }
 
@@ -144,7 +215,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       if (!dbUser) {
-        const displayName = user.name || (provider === "line" ? "LINE 夥伴" : "Google 夥伴");
+        const displayName = user.name || (provider === "line" ? "LINE 飼主" : "Google 飼主");
         dbUser = await prisma.user.create({
           data: {
             email: user.email || undefined,
@@ -155,7 +226,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             image: user.image || undefined,
             anonymousCode: randomCode(),
             avatarColor: pickGradient(providerAccountId),
-            bio: "剛加入 Taiwan+1，隨時歡迎一起組隊！",
+            bio: "剛加入台灣寵物終身陪伴總站，一起守護毛孩！",
             agreedTermsAt: new Date(),
             agreedTermsVersion: TERMS_VERSION,
           },
@@ -172,18 +243,51 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
       }
 
+      // 若先前以 Lv.1 訪客通行證建立過資料，升級正式登入時自動無痛合併
+      try {
+        const cookieStore = await cookies();
+        const guestId = cookieStore.get("pet_upgrade_guest_id")?.value;
+        if (guestId && guestId !== dbUser.id) {
+          const guestUser = await prisma.user.findUnique({
+            where: { id: guestId },
+            select: { id: true, provider: true },
+          });
+          if (guestUser && guestUser.provider === "guest") {
+            await Promise.all([
+              prisma.pet.updateMany({ where: { ownerId: guestId }, data: { ownerId: dbUser.id } }),
+              prisma.petDiaryEntry.updateMany({ where: { authorId: guestId }, data: { authorId: dbUser.id } }),
+              prisma.petCareRequest.updateMany({ where: { authorId: guestId }, data: { authorId: dbUser.id } }),
+              prisma.petResource.updateMany({ where: { authorId: guestId }, data: { authorId: dbUser.id } }),
+              prisma.petMemorial.updateMany({ where: { ownerId: guestId }, data: { ownerId: dbUser.id } }),
+              prisma.petMemorialMessage.updateMany({ where: { senderId: guestId }, data: { senderId: dbUser.id } }),
+            ]);
+          }
+          cookieStore.delete("pet_upgrade_guest_id");
+        }
+      } catch {
+        // Never block OAuth sign-in if cookie merge fails
+      }
+
       user.id = dbUser.id;
       return true;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user?.id) {
         token.userId = user.id;
+      }
+      if (account?.provider) {
+        token.provider = account.provider;
       }
       return token;
     },
     async session({ session, token }) {
       if (token.userId && session.user) {
         session.user.id = String(token.userId);
+        (session.user as { provider?: string; isGuest?: boolean }).provider = String(
+          token.provider || ""
+        );
+        (session.user as { provider?: string; isGuest?: boolean }).isGuest =
+          token.provider === "guest";
       }
       return session;
     },

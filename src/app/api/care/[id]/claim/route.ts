@@ -26,6 +26,16 @@ export async function POST(
   if (!request) {
     return NextResponse.json({ error: "找不到這則互助請求" }, { status: 404 });
   }
+  if (!request.isEmergency && user?.provider === "guest") {
+    return NextResponse.json(
+      {
+        error:
+          "🛡️ 為保護毛孩與居家安全，「報名到府照顧／接力遛狗」需先升級綁定 Google 或 LINE 正式帳號（10 秒完成，訪客資料會自動保留）！",
+        requiresUpgrade: true,
+      },
+      { status: 403 }
+    );
+  }
   if (request.requireVerifiedKeeper && !user?.isVerifiedKeeper) {
     return NextResponse.json(
       {

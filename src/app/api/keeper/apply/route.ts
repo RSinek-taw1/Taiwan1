@@ -13,6 +13,7 @@ export async function GET() {
       id: true,
       displayName: true,
       email: true,
+      provider: true,
       city: true,
       district: true,
       isVerifiedKeeper: true,
@@ -22,13 +23,30 @@ export async function GET() {
       keeperHelpCount: true,
     },
   });
-  return NextResponse.json({ isLoggedIn: true, user });
+  return NextResponse.json({
+    isLoggedIn: Boolean(user),
+    isGuest: user?.provider === "guest",
+    user,
+  });
 }
 
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "請先登入再申請認證良人" }, { status: 401 });
+  }
+  const currentUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { provider: true },
+  });
+  if (currentUser?.provider === "guest") {
+    return NextResponse.json(
+      {
+        error:
+          "🛡️ 申請「🏅 認證良人」需先升級綁定 Google 或 LINE 正式帳號（升級後訪客資料會自動保留）！",
+      },
+      { status: 403 }
+    );
   }
   const body = await req.json().catch(() => null);
   const city = String(body?.city || "台北市");

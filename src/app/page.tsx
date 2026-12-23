@@ -23,6 +23,7 @@ import {
 import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { SiteFooter } from "@/components/SiteFooter";
+import { LoginPromptModal } from "@/components/LoginPromptModal";
 import {
   BRAND,
   CARE_REQUEST_TYPES,
@@ -64,6 +65,7 @@ interface CareItem {
     id: string;
     displayName: string;
     image: string | null;
+    isGuest?: boolean;
     isVerifiedKeeper: boolean;
     keeperHelpCount: number;
   };
@@ -83,6 +85,11 @@ export default function HomePage() {
   const [items, setItems] = useState<CareItem[]>([]);
   const [cityCounts, setCityCounts] = useState<Record<string, number>>({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
+  const [isFullMember, setIsFullMember] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [loginUpgradeOnly, setLoginUpgradeOnly] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [selectedCity, setSelectedCity] = useState("全台灣");
@@ -124,6 +131,9 @@ export default function HomePage() {
       setItems(data.items || []);
       setCityCounts(data.cityCounts || {});
       setIsLoggedIn(Boolean(data.isLoggedIn));
+      setIsGuest(Boolean(data.isGuest));
+      setIsFullMember(Boolean(data.isFullMember));
+      setCurrentUserId(data.currentUserId || null);
     } finally {
       setLoading(false);
     }
@@ -195,7 +205,13 @@ export default function HomePage() {
 
   function openClaimModal(item: CareItem) {
     if (!isLoggedIn) {
-      window.location.href = "/login";
+      setLoginUpgradeOnly(!item.isEmergency);
+      setLoginModalOpen(true);
+      return;
+    }
+    if (isGuest && !item.isEmergency) {
+      setLoginUpgradeOnly(true);
+      setLoginModalOpen(true);
       return;
     }
     setClaimTarget(item);
@@ -268,13 +284,28 @@ export default function HomePage() {
             </div>
           </Link>
 
-          <Link
-            href={isLoggedIn ? "/profile" : "/login"}
-            className="btn-3d-sm bg-white text-stone-950 px-2.5 py-1.5 rounded-xl text-xs font-black shrink-0 inline-flex items-center gap-1"
-          >
-            <User className="w-3.5 h-3.5 text-orange-600" />
-            {isLoggedIn ? "我的/良人" : "登入"}
-          </Link>
+          {isLoggedIn ? (
+            <Link
+              href="/profile"
+              className={`btn-3d-sm px-2.5 py-1.5 rounded-xl text-xs font-black shrink-0 inline-flex items-center gap-1 ${
+                isGuest ? "bg-amber-200 text-stone-950" : "bg-white text-stone-950"
+              }`}
+            >
+              <User className="w-3.5 h-3.5 text-orange-600" />
+              {isGuest ? "🐾 訪客/升級" : "我的/良人"}
+            </Link>
+          ) : (
+            <button
+              onClick={() => {
+                setLoginUpgradeOnly(false);
+                setLoginModalOpen(true);
+              }}
+              className="btn-3d-sm bg-amber-300 text-stone-950 px-2.5 py-1.5 rounded-xl text-xs font-black shrink-0 inline-flex items-center gap-1"
+            >
+              <User className="w-3.5 h-3.5 text-stone-950" />
+              訪客/登入
+            </button>
+          )}
         </div>
 
         {/* 快捷操作列 */}
@@ -311,6 +342,47 @@ export default function HomePage() {
 
       <div className="px-3.5 pt-3 space-y-4">
         <PwaInstallBanner />
+
+        {/* 三級身分快速體驗提示條（Lv.0 / Lv.1 可一鍵操作） */}
+        {!isLoggedIn && (
+          <button
+            onClick={() => {
+              setLoginUpgradeOnly(false);
+              setLoginModalOpen(true);
+            }}
+            className="w-full text-left bg-amber-100 hover:bg-amber-200/80 border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition"
+          >
+            <div className="text-xs font-black text-stone-950 leading-snug">
+              🐾 免註冊也能用！<span className="text-orange-800">3 秒領取「訪客通行證」</span>
+              <span className="block text-[11px] font-bold text-stone-700">
+                可建毛孩每日一照、發緊急 SOS、分享醫院與彩虹橋紀念室
+              </span>
+            </div>
+            <span className="shrink-0 bg-stone-950 text-amber-300 text-[11px] font-black px-2.5 py-1 rounded-xl">
+              立即試玩 →
+            </span>
+          </button>
+        )}
+
+        {isGuest && (
+          <button
+            onClick={() => {
+              setLoginUpgradeOnly(true);
+              setLoginModalOpen(true);
+            }}
+            className="w-full text-left bg-emerald-50 hover:bg-emerald-100/80 border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition"
+          >
+            <div className="text-xs font-black text-stone-950 leading-snug">
+              🐾 目前身分：Lv.1 訪客通行證
+              <span className="block text-[11px] font-bold text-emerald-800">
+                升級綁定 Google 正式帳號（資料全保留）即可看門牌＆報名到府照顧！
+              </span>
+            </div>
+            <span className="shrink-0 bg-emerald-400 text-stone-950 border border-stone-900 text-[11px] font-black px-2.5 py-1 rounded-xl">
+              免費升級 →
+            </span>
+          </button>
+        )}
 
         {/* 品牌溫度簡介 */}
         <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-4 space-y-3">
@@ -693,12 +765,17 @@ export default function HomePage() {
 
                   {/* 底部操作列 */}
                   <div className="flex items-center justify-between pt-2 border-t border-stone-100 gap-2">
-                    <div className="text-[11px] font-bold text-stone-600 truncate">
-                      發起人：
-                      <span className="font-black text-stone-900">
+                    <div className="text-[11px] font-bold text-stone-600 truncate flex items-center gap-1">
+                      <span>發起人：</span>
+                      <span className="font-black text-stone-900 truncate">
                         {item.author.displayName}
                       </span>
-                      {item.author.isVerifiedKeeper && " 🏅"}
+                      {item.author.isVerifiedKeeper && <span>🏅</span>}
+                      {item.author.isGuest && (
+                        <span className="text-[10px] font-black bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded-md shrink-0">
+                          🐾訪客
+                        </span>
+                      )}
                     </div>
 
                     {item.isOwner ? (
@@ -734,6 +811,15 @@ export default function HomePage() {
 
         <SiteFooter />
       </div>
+
+      {/* 訪客通行證 / 正式登入 / 無痛升級彈窗 */}
+      <LoginPromptModal
+        open={loginModalOpen}
+        onClose={() => setLoginModalOpen(false)}
+        upgradeOnly={loginUpgradeOnly}
+        currentGuestId={isGuest ? currentUserId : null}
+        callbackUrl="/"
+      />
 
       {/* 認領互助／分天數照顧彈窗 */}
       {claimTarget && (

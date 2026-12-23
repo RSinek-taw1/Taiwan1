@@ -15,6 +15,7 @@ import {
 import { TAIWAN_DISTRICTS } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { LoginPromptModal } from "@/components/LoginPromptModal";
 
 const CITIES = Object.keys(TAIWAN_DISTRICTS);
 
@@ -22,6 +23,7 @@ interface ProfileUser {
   id: string;
   displayName: string;
   email: string | null;
+  provider?: string;
   city: string;
   district: string;
   isVerifiedKeeper: boolean;
@@ -33,6 +35,8 @@ interface ProfileUser {
 
 export default function ProfilePage() {
   const [user, setUser] = useState<ProfileUser | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [city, setCity] = useState("台北市");
@@ -51,6 +55,7 @@ export default function ProfilePage() {
         const d = await res.json();
         if (d.isLoggedIn && d.user) {
           setUser(d.user);
+          setIsGuest(Boolean(d.isGuest || d.user.provider === "guest"));
           setCity(d.user.city || "台北市");
           setDistrict(d.user.district || TAIWAN_DISTRICTS[d.user.city || "台北市"]?.[0] || "");
           if (d.user.keeperDistricts) setKeeperDistricts(d.user.keeperDistricts);
@@ -111,13 +116,13 @@ export default function ProfilePage() {
             登入台灣寵物終身陪伴總站
           </h1>
           <p className="text-xs font-bold text-stone-600 leading-relaxed">
-            使用 Google 或 LINE 登入後，即可發布同區互助、申請成為「🏅 認證良人」、建立毛孩每日一照與彩虹橋紀念屋！
+            免註冊也能先領取「🐾 訪客通行證」體驗建毛孩、發 SOS 與彩虹橋；登入 Google 或 LINE 則可解鎖到府照顧與「🏅 認證良人」！
           </p>
           <Link
             href="/login"
-            className="btn-3d inline-block w-full bg-orange-400 text-stone-950 py-3 rounded-2xl text-sm font-black"
+            className="btn-3d inline-block w-full bg-amber-300 text-stone-950 py-3 rounded-2xl text-sm font-black"
           >
-            前往 Google / LINE 登入
+            領取訪客通行證 ／ 正式登入 🐾
           </Link>
         </div>
         <SiteFooter />
@@ -135,9 +140,17 @@ export default function ProfilePage() {
               <h1 className="text-lg font-black text-stone-950">
                 {user.displayName}
               </h1>
-              {user.isVerifiedKeeper && (
+              {isGuest ? (
+                <span className="text-xs font-black bg-amber-200 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
+                  🐾 Lv.1 訪客通行證
+                </span>
+              ) : user.isVerifiedKeeper ? (
                 <span className="text-xs font-black bg-amber-300 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
                   🏅 認證良人
+                </span>
+              ) : (
+                <span className="text-xs font-black bg-emerald-200 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
+                  ✅ Lv.2 正式飼主
                 </span>
               )}
             </div>
@@ -180,6 +193,40 @@ export default function ProfilePage() {
         </div>
       </section>
 
+      {/* Lv.1 訪客無痛升級正式帳號卡片 */}
+      {isGuest && (
+        <section className="bg-emerald-50 rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-black text-stone-950">
+              ✨ 升級正式飼主帳號（資料全保留）
+            </h2>
+            <span className="text-[10px] font-black bg-emerald-300 text-stone-950 px-2 py-0.5 rounded-full border border-stone-900">
+              免費 10 秒
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] font-black">
+            <div className="bg-white/70 border border-stone-300 rounded-xl py-1.5 text-stone-500">
+              Lv.0 純瀏覽
+            </div>
+            <div className="bg-amber-200 border-2 border-stone-900 rounded-xl py-1.5 text-stone-950">
+              🐾 Lv.1 訪客（目前）
+            </div>
+            <div className="bg-white border border-emerald-400 rounded-xl py-1.5 text-emerald-800">
+              🏅 Lv.2 正式/良人
+            </div>
+          </div>
+          <p className="text-xs font-bold text-stone-700 leading-relaxed">
+            升級綁定 Google／LINE 後，你目前建立的<strong>毛孩檔案、每日一照、SOS 貼文與彩虹橋紀念館都會自動合併保留</strong>，同時解鎖「查看門牌」、「報名到府照顧」與「申請🏅認證良人」！
+          </p>
+          <button
+            onClick={() => setUpgradeModalOpen(true)}
+            className="btn-3d w-full bg-emerald-400 text-stone-950 py-3 rounded-2xl text-sm font-black"
+          >
+            立即升級綁定正式帳號 🚀
+          </button>
+        </section>
+      )}
+
       {/* 認證良人專區 */}
       <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-5 space-y-3">
         <div className="flex items-center justify-between">
@@ -202,6 +249,20 @@ export default function ProfilePage() {
           到府幫忙遛狗、餵食或陪看醫生需要高度信任！通過站長馬吉審核成為「認證良人」後，頭像旁將顯示專屬徽章，可接取飼主指定「僅限認證良人」的到府照顧任務。
         </p>
 
+        {isGuest ? (
+          <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-center space-y-2.5">
+            <p className="text-xs font-black text-stone-800">
+              🔒 為確保毛孩與飼主居家安全，申請「🏅 認證良人」需先升級綁定正式帳號。
+            </p>
+            <button
+              type="button"
+              onClick={() => setUpgradeModalOpen(true)}
+              className="btn-3d-sm bg-emerald-300 text-stone-950 px-4 py-2 rounded-xl text-xs font-black"
+            >
+              點此升級並申請認證良人
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handleApplyKeeper} className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -289,7 +350,16 @@ export default function ProfilePage() {
               : "送出認證良人申請 🏅"}
           </button>
         </form>
+        )}
       </section>
+
+      <LoginPromptModal
+        open={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
+        upgradeOnly={true}
+        currentGuestId={user.id}
+        callbackUrl="/profile"
+      />
 
       <SiteFooter />
     </main>

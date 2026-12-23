@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { checkGuestRateLimit } from "@/lib/guestRateLimit";
 
 const VALID_SECTIONS = ["VET", "FOOD", "HOME", "ADOPT", "FUNDRAISE"];
 
@@ -37,7 +38,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "請先登入再分享情報" }, { status: 401 });
+    return NextResponse.json({ error: "請先領取訪客通行證或登入再分享情報" }, { status: 401 });
+  }
+  const limit = await checkGuestRateLimit(session.user.id, "resource");
+  if (!limit.allowed) {
+    return NextResponse.json({ error: limit.error }, { status: 429 });
   }
   const body = await req.json().catch(() => null);
   const section = String(body?.section || "VET");

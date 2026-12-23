@@ -1,20 +1,39 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const upgradeOnly = searchParams.get("mode") === "upgrade";
+  const guestId = searchParams.get("guestId");
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   return (
-    <main className="min-h-screen bg-white flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-4">
       <LoginPromptModal
         open={true}
         onClose={() => router.push("/")}
-        title="歡迎來到台灣寵物終身陪伴總站"
-        subtitle="使用 Google 或 LINE 登入，發起同區互助照顧／緊急 SOS、申請認證良人、幫毛孩建立每日一照日記與彩虹橋紀念室！"
-        callbackUrl="/"
+        upgradeOnly={upgradeOnly}
+        currentGuestId={guestId}
+        callbackUrl={callbackUrl}
       />
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-4 text-sm font-bold text-stone-500">
+          載入登入頁面中…
+        </main>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

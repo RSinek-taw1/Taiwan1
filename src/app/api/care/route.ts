@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { CITY_COORDINATES } from "@/lib/constants";
+import { checkGuestRateLimit } from "@/lib/guestRateLimit";
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
@@ -18,6 +19,14 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
 export async function GET(req: NextRequest) {
   const session = await auth();
   const isLoggedIn = Boolean(session?.user?.id);
+  const currentUser = session?.user?.id
+    ? await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { id: true, provider: true },
+      })
+    : null;
+  const isGuest = currentUser?.provider === "guest";
+  const isFullMember = Boolean(currentUser && currentUser.provider !== "guest");
   const { searchParams } = new URL(req.url);
 
   const city = searchParams.get("city") || "";
@@ -56,6 +65,7 @@ export async function GET(req: NextRequest) {
           id: true,
           displayName: true,
           image: true,
+          provider: true,
           isVerifiedKeeper: true,
           keeperHelpCount: true,
         },
@@ -103,17 +113,23 @@ export async function GET(req: NextRequest) {
       parsedSlots = [];
     }
 
+    const isOwner = Boolean(session?.user?.id && session.user.id === row.authorId);
+    const canSeePrivateLocation = isFullMember || row.isEmergency || isOwner;
+
     return {
       id: row.id,
       requestType: row.requestType,
       isEmergency: row.isEmergency,
       title: row.title,
-      description: isLoggedIn || row.isEmergency ? row.description : "登入後即可查看完整照顧說明與聯絡方式",
+      // Lv.0/Lv.1 皆可完整閱讀照顧說明，只鎖定詳細門牌與精準地圖點位
+      description: row.description,
       photoUrl: row.photoUrl,
       city: row.city,
       district: row.district,
-      locationDetail: isLoggedIn || row.isEmergency ? row.locationDetail : "登入後顯示詳細門牌或集合點",
-      googleMapsUrl: isLoggedIn || row.isEmergency ? row.googleMapsUrl : "",
+      locationDetail: canSeePrivateLocation
+        ? row.locationDetail
+        : "🔒 正式登入 Google / LINE 後顯示詳細門牌與集合點",
+      googleMapsUrl: canSeePrivateLocation ? row.googleMapsUrl : "",
       hasHomeCamera: row.hasHomeCamera,
       requireVerifiedKeeper: row.requireVerifiedKeeper,
       dateSlots: parsedSlots,
@@ -124,25 +140,24 @@ export async function GET(req: NextRequest) {
       status: row.status,
       createdAt: row.createdAt,
       distanceKm,
-      author: isLoggedIn
-        ? row.author
-        : {
-            id: "",
-            displayName: "愛狗飼主（登入可見）",
-            image: null,
-            isVerifiedKeeper: row.author.isVerifiedKeeper,
-            keeperHelpCount: row.author.keeperHelpCount,
-          },
+      author: {
+        id: isFullMember || isOwner ? row.author.id : "",
+        displayName: row.author.displayName,
+        image: row.author.image,
+        isGuest: row.author.provider === "guest",
+        isVerifiedKeeper: row.author.isVerifiedKeeper,
+        keeperHelpCount: row.author.keeperHelpCount,
+      },
       pet: row.pet,
       claims: row.claims.map((c) => ({
         id: c.id,
-        helperId: isLoggedIn ? c.helperId : "",
-        helperName: isLoggedIn ? c.helper.displayName : "熱心飼主",
+        helperId: isFullMember ? c.helperId : "",
+        helperName: c.helper.displayName,
         helperVerified: c.helper.isVerifiedKeeper,
         claimedDates: c.claimedDates ? c.claimedDates.split(",").filter(Boolean) : [],
-        note: isLoggedIn ? c.note : "",
+        note: isFullMember || isOwner ? c.note : "",
       })),
-      isOwner: Boolean(session?.user?.id && session.user.id === row.authorId),
+      isOwner,
       hasClaimed: Boolean(
         session?.user?.id && row.claims.some((c) => c.helperId === session.user?.id)
       ),
@@ -169,6 +184,9 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     isLoggedIn,
+    isGuest,
+    isFullMember,
+    currentUserId: currentUser?.id || null,
     items,
     cityCounts,
   });
@@ -177,7 +195,12 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "請先登入 Google 或 LINE 帳號" }, { status: 401 });
+    return NextResponse.json({ error: "請先領取訪客通行證或登入 Google／LINE 帳號" }, { status: 401 });
+  }
+
+  const limit = await checkGuestRateLimit(session.user.id, "care");
+  if (!limit.allowed) {
+    return NextResponse.json({ error: limit.error }, { status: 429 });
   }
 
   const body = await req.json().catch(() => null);
