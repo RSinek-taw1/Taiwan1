@@ -11,8 +11,8 @@ export default function LoginPage() {
       <LoginPromptModal
         open={true}
         onClose={() => router.push("/")}
-        title="歡迎來到台灣人揪團組隊交友萬用搜尋器"
-        subtitle="使用 Google 或 LINE 登入，隨時隨地發起或 +1 加入全台揪團，在 App 內安心聊天不尷尬！"
+        title="歡迎來到台灣寵物終身陪伴總站"
+        subtitle="使用 Google 或 LINE 登入，發起同區互助照顧／緊急 SOS、申請認證良人、幫毛孩建立每日一照日記與彩虹橋紀念室！"
         callbackUrl="/"
       />
     </main>

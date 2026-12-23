@@ -67,20 +67,11 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} | 用心延續寵物的愛`,
     description: BRAND.subtitle,
-    images: [
-      {
-        url: "/icons/maji-director.jpg",
-        width: 1200,
-        height: 1500,
-        alt: `${BRAND.name} 站長馬吉`,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.name} | 用心延續寵物的愛`,
     description: BRAND.subtitle,
-    images: ["/icons/maji-director.jpg"],
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -89,8 +80,11 @@ export const metadata: Metadata = {
     title: BRAND.shortName,
   },
   icons: {
-    icon: [{ url: "/icons/maji-director.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/icons/maji-director.jpg", type: "image/jpeg" }],
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? {
@@ -129,7 +123,7 @@ const jsonLd = {
       "@type": "Organization",
       name: `${BRAND.name}（站長${BRAND.directorName}）`,
       url: siteUrl,
-      logo: `${siteUrl}/icons/maji-director.jpg`,
+      logo: `${siteUrl}/icons/icon-512.png`,
     },
   ],
 };

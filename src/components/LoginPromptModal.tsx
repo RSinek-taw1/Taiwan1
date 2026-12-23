@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { Lock, ShieldCheck, X, Sparkles } from "lucide-react";
+import { ShieldCheck, X, Sparkles } from "lucide-react";
 
 interface LoginPromptModalProps {
   open: boolean;
@@ -16,8 +16,8 @@ interface LoginPromptModalProps {
 export function LoginPromptModal({
   open,
   onClose,
-  title = "登入解鎖完整揪團資訊",
-  subtitle = "為保護全台灣夥伴的隱私與安全，需使用 Google 或 LINE 登入才能查看發文者、時間、地點、活動內容並按 +1 加入組隊。",
+  title = "登入台灣寵物終身陪伴總站",
+  subtitle = "為保護全台灣飼主與毛孩的安全，請使用 Google 或 LINE 登入，即可查看完整互助資訊、申請認證良人、幫毛孩記錄每日一照或建立彩虹橋紀念室。",
   callbackUrl = "/",
 }: LoginPromptModalProps) {
   const [providers, setProviders] = useState({ google: false, line: false, demo: true });
@@ -67,8 +67,13 @@ export function LoginPromptModal({
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
       <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
         <div className="flex items-start justify-between mb-3">
-          <div className="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center">
-            <Lock className="w-5 h-5" />
+          <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-stone-900 bg-white shadow-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icons/pet-station-logo.jpg"
+              alt="台灣寵物終身陪伴總站 Logo"
+              className="w-full h-full object-cover"
+            />
           </div>
           <button
             onClick={onClose}

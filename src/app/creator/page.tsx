@@ -101,8 +101,17 @@ export default function CreatorPage() {
           台灣寵物終身陪伴總站 · 靈魂站長
         </div>
 
-        <div className="flex justify-center">
-          <div className="w-[65%] max-w-[260px] aspect-[4/5] rounded-3xl overflow-hidden border-[3px] border-stone-900 shadow-[0_6px_0_0_#1c1917] bg-amber-50">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-[56%] max-w-[220px] aspect-square rounded-full overflow-hidden border-[3px] border-stone-900 shadow-[0_6px_0_0_#1c1917] bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={BRAND.logoPhoto}
+              alt={`${BRAND.name} 官方 Logo`}
+              className="w-full h-full object-cover scale-105"
+            />
+          </div>
+
+          <div className="w-[62%] max-w-[240px] aspect-[4/5] rounded-3xl overflow-hidden border-[3px] border-stone-900 shadow-[0_6px_0_0_#1c1917] bg-amber-50">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={BRAND.directorPhoto}

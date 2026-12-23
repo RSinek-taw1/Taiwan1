@@ -7,7 +7,7 @@ export const BRAND = {
   subtitle: "用心延續寵物的愛 讓全台灣每一位飼主能更好地愛著身邊的寵物",
   directorName: "馬吉",
   directorPhoto: "/icons/maji-director.jpg",
-  logoPhoto: "/icons/maji-director.jpg", // 待業主提供正式新 Logo 後一鍵替換
+  logoPhoto: "/icons/pet-station-logo.jpg",
   shareMessage:
     "🐾 Hello! 我發現這個「台灣寵物終身陪伴總站」，全台灣各行政區飼主可以互相照顧毛孩、緊急 SOS 協尋、記錄每日一照，還有彩虹橋心靈專區，一起來守護毛孩吧！",
 } as const;

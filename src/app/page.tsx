@@ -250,12 +250,12 @@ export default function HomePage() {
       <header className="sticky top-0 z-30 bg-[#faf6f0]/95 backdrop-blur-md border-b-2 border-stone-200 px-3 py-2.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <Link href="/creator" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-13 h-13 rounded-2xl overflow-hidden border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] shrink-0 bg-amber-100">
+            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] shrink-0 bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={BRAND.directorPhoto}
-                alt={`站長${BRAND.directorName}`}
-                className="w-full h-full object-cover"
+                src={BRAND.logoPhoto}
+                alt={`${BRAND.name} 官方 Logo`}
+                className="w-full h-full object-cover scale-105"
               />
             </div>
             <div className="min-w-0">
