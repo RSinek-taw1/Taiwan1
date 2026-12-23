@@ -4,6 +4,7 @@ import "./globals.css";
 import { PwaRegister } from "@/components/PwaRegister";
 import { BottomNav } from "@/components/BottomNav";
 import { AdSenseScript } from "@/components/AdSenseScript";
+import { BRAND } from "@/lib/petConstants";
 
 const notoSansTC = Noto_Sans_TC({
   subsets: ["latin"],
@@ -22,32 +23,30 @@ const siteUrl = (
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
-    template: "%s | Taiwan+1",
+    default: `${BRAND.name} | 站長馬吉`,
+    template: `%s | ${BRAND.name}`,
   },
   description:
-    "全台灣24小時365天隨時隨地找伴+1，支持永久免費使用。隨時隨地30秒找到同伴，戶外運動、重訓慢跑、羽球爬山、逛展探店、喝咖啡閱讀、看電影K歌，甚至線上組隊打遊戲看直播，一起終結孤單！",
+    "用心延續寵物的愛，讓全台灣每一位飼主能更好地愛著身邊的寵物。全台灣各行政區飼主到府互助照顧狗狗、緊急SOS走失協尋與救援、認證良人、每日一照毛孩日記、動物醫院與領養情報、狗狗公益周邊義賣、彩虹橋心靈陪伴專區。",
   keywords: [
-    "台灣揪團",
-    "揪團組隊",
-    "找伴",
-    "Taiwan+1",
-    "台灣人揪團組隊交友萬用搜尋器",
-    "台北揪團",
-    "台中揪團",
-    "高雄揪團",
-    "台南揪團",
-    "羽球揪團",
-    "爬山找伴",
-    "吃飯找伴",
-    "線上組隊",
-    "打遊戲找隊友",
-    "交友活動",
-    "免費揪團平台",
+    "台灣寵物終身陪伴總站",
+    "寵物互助",
+    "到府遛狗",
+    "到府餵食",
+    "寵物照顧",
+    "狗狗走失協尋",
+    "寵物緊急SOS",
+    "動物醫院推薦",
+    "寵物領養",
+    "毛孩日記",
+    "寵物離世",
+    "彩虹橋",
+    "寵物紀念",
+    "站長馬吉",
   ],
-  authors: [{ name: "站長卡皮88", url: `${siteUrl}/creator` }],
-  creator: "2026by站長卡皮88",
-  publisher: "Taiwan+1",
+  authors: [{ name: `站長${BRAND.directorName}`, url: `${siteUrl}/creator` }],
+  creator: `站長${BRAND.directorName}`,
+  publisher: BRAND.name,
   alternates: {
     canonical: "/",
   },
@@ -65,38 +64,33 @@ export const metadata: Metadata = {
     type: "website",
     locale: "zh_TW",
     url: siteUrl,
-    siteName: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
-    title: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
-    description:
-      "全台灣24小時365天隨時隨地找伴+1，支持永久免費使用！實體活動與線上組隊 30 秒找到同伴，一起終結孤單。",
+    siteName: BRAND.name,
+    title: `${BRAND.name} | 用心延續寵物的愛`,
+    description: BRAND.subtitle,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/icons/maji-director.jpg",
         width: 1200,
-        height: 630,
-        alt: "台灣人揪團組隊交友萬用搜尋器 Taiwan+1",
+        height: 1500,
+        alt: `${BRAND.name} 站長馬吉`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
-    description:
-      "全台灣24小時365天隨時隨地找伴+1，支持永久免費使用！實體活動與線上組隊 30 秒找到同伴。",
-    images: ["/opengraph-image"],
+    title: `${BRAND.name} | 用心延續寵物的愛`,
+    description: BRAND.subtitle,
+    images: ["/icons/maji-director.jpg"],
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Taiwan+1",
+    title: BRAND.shortName,
   },
   icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/icons/maji-director.jpg", type: "image/jpeg" }],
+    apple: [{ url: "/icons/maji-director.jpg", type: "image/jpeg" }],
   },
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? {
@@ -126,39 +120,16 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: "台灣人揪團組隊交友萬用搜尋器 | Taiwan+1",
-      alternateName: ["Taiwan+1", "全台灣組隊搜尋器"],
+      name: BRAND.name,
       url: siteUrl,
       inLanguage: "zh-Hant-TW",
-      description:
-        "全台灣24小時365天隨時隨地找伴+1，支持永久免費使用。涵蓋實體活動揪團與線上組隊交友。",
+      description: BRAND.subtitle,
     },
     {
       "@type": "Organization",
-      name: "Taiwan+1（2026by站長卡皮88）",
+      name: `${BRAND.name}（站長${BRAND.directorName}）`,
       url: siteUrl,
-      logo: `${siteUrl}/icons/icon-512.png`,
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "台灣人揪團組隊交友萬用搜尋器（Taiwan+1）真的永久免費使用嗎？",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "是的！發起揪團、+1 報名、團內專屬聊天室與追蹤主揪功能皆永久免費使用。",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "未登入訪客看得到揪團的詳細地點與發文者嗎？",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "為了保護全台灣用戶隱私，未登入訪客僅看得到貼文標題、縣市與活動分類；使用 Google 或 LINE 登入後即可查看完整時間地點並一鍵 +1 加入。",
-          },
-        },
-      ],
+      logo: `${siteUrl}/icons/maji-director.jpg`,
     },
   ],
 };

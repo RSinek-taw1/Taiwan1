@@ -2,335 +2,250 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldAlert, EyeOff, RotateCcw, Trash2, RefreshCw, Mail } from "lucide-react";
+import { ShieldCheck, ShoppingBag, MessageSquare, Check, X } from "lucide-react";
 
-interface ContactMsgItem {
+interface KeeperApplicant {
+  id: string;
+  displayName: string;
+  email: string | null;
+  city: string;
+  district: string;
+  isVerifiedKeeper: boolean;
+  keeperStatus: string;
+  keeperDistricts: string;
+  keeperExperience: string;
+  keeperProofImage: string;
+  keeperHelpCount: number;
+}
+
+interface MerchOrder {
+  id: string;
+  itemName: string;
+  quantity: number;
+  unitPrice: number;
+  buyerName: string;
+  contactInfo: string;
+  note: string;
+  status: string;
+  createdAt: string;
+}
+
+interface ContactMsg {
   id: string;
   senderName: string;
   contactInfo: string;
   content: string;
-  isRead: boolean;
   createdAt: string;
 }
-
-interface AdminReportItem {
-  id: string;
-  title: string;
-  city: string;
-  isOnline: boolean;
-  status: string;
-  description: string;
-  createdAt: string;
-  authorName: string;
-  authorProvider: string;
-  reports: Array<{
-    id: string;
-    reason: string;
-    detail: string;
-    reporterName: string;
-    createdAt: string;
-  }>;
-}
-
-const REASON_LABELS: Record<string, string> = {
-  spam: "廣告推銷",
-  fake: "疑似詐騙",
-  harassment: "騷擾不當",
-  unsafe: "安全疑慮",
-  other: "其他違規",
-};
 
 export default function AdminPage() {
+  const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [unauthorized, setUnauthorized] = useState(false);
-  const [error, setError] = useState("");
-  const [stats, setStats] = useState({
-    totalUsers: 0,
-    totalPosts: 0,
-    hiddenPosts: 0,
-    totalReports: 0,
-    totalMessages: 0,
-  });
-  const [adminTab, setAdminTab] = useState<"reports" | "messages">("reports");
-  const [items, setItems] = useState<AdminReportItem[]>([]);
-  const [messages, setMessages] = useState<ContactMsgItem[]>([]);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [applicants, setApplicants] = useState<KeeperApplicant[]>([]);
+  const [merchOrders, setMerchOrders] = useState<MerchOrder[]>([]);
+  const [contacts, setContacts] = useState<ContactMsg[]>([]);
 
-  const loadData = useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true);
-    setError("");
     try {
-      const res = await fetch("/api/admin/reports");
-      if (res.status === 401 || res.status === 403 || res.status === 404) {
-        setUnauthorized(true);
+      const [kRes, rRes] = await Promise.all([
+        fetch("/api/admin/keepers", { cache: "no-store" }),
+        fetch("/api/admin/reports", { cache: "no-store" }),
+      ]);
+      if (kRes.status === 404 || rRes.status === 404) {
+        setNotFound(true);
         return;
       }
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "載入失敗");
-        return;
+      if (kRes.ok) {
+        const kd = await kRes.json();
+        setApplicants(kd.applicants || []);
+        setMerchOrders(kd.merchOrders || []);
       }
-      setUnauthorized(false);
-      setStats(data.stats);
-      setItems(data.reportedPosts || []);
-      setMessages(data.contactMessages || []);
-    } catch {
-      setError("載入失敗");
+      if (rRes.ok) {
+        const rd = await rRes.json();
+        setContacts(rd.contacts || []);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    load();
+  }, [load]);
 
-  async function handleAction(postId: string, action: "hide" | "restore" | "delete") {
-    if (action === "delete" && !confirm("確定要永久刪除這篇貼文？無法復原。")) return;
-    setBusyId(postId);
-    try {
-      const res = await fetch("/api/admin/reports", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ postId, action }),
-      });
-      if (res.ok) {
-        await loadData();
-      }
-    } finally {
-      setBusyId(null);
-    }
+  async function decideKeeper(userId: string, approve: boolean) {
+    await fetch("/api/admin/keepers", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, approve }),
+    });
+    load();
   }
 
-  // Show a completely neutral 404 page to guests / non-admins without revealing any admin info
-  if (!loading && unauthorized) {
+  if (loading) {
     return (
-      <main className="min-h-screen bg-[#faf6f0] flex items-center justify-center p-6">
-        <div className="w-full max-w-sm p-7 rounded-3xl bg-white border-2 border-stone-200 text-center space-y-4 shadow-sm">
-          <div className="text-4xl">🔍</div>
-          <h1 className="text-lg font-black text-stone-900">找不到這個頁面</h1>
-          <p className="text-xs text-stone-500 leading-relaxed">
-            這個網址可能已經移除或不存在，回首頁看看全台最新的揪團活動吧！
-          </p>
-          <Link
-            href="/"
-            className="btn-3d inline-block px-6 py-3 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 text-xs font-black"
-          >
-            回到首頁
-          </Link>
-        </div>
+      <main className="p-8 text-center text-sm font-bold text-stone-500">
+        載入中…
+      </main>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <div className="text-4xl font-black text-stone-300">404</div>
+        <h1 className="text-lg font-black text-stone-900">找不到這個頁面</h1>
+        <Link
+          href="/"
+          className="btn-3d-sm bg-orange-400 text-stone-950 px-4 py-2 rounded-xl text-xs font-black"
+        >
+          回到首頁
+        </Link>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#faf6f0] pb-16">
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-stone-200 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Link href="/" className="btn-3d-sm p-2 rounded-xl bg-white text-stone-700">
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <h1 className="text-base font-black text-stone-800 flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4 text-orange-500" />
-            站長管理專區
+    <main className="min-h-screen px-4 pt-4 pb-12 space-y-5">
+      <div className="bg-white rounded-3xl border-2 border-stone-900 p-4 flex items-center justify-between">
+        <div>
+          <h1 className="text-lg font-black text-stone-950">
+            🐾 站長馬吉管理中心
           </h1>
+          <p className="text-xs font-bold text-stone-500">
+            認證良人審核 · 公益義賣登記 · 站內信
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={loadData}
-          className="btn-3d-sm p-2 rounded-xl bg-white text-stone-700"
-          aria-label="重新整理"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-        </button>
-      </header>
+        <Link href="/" className="text-xs font-black text-orange-700 underline">
+          回首頁
+        </Link>
+      </div>
 
-      <div className="p-4 space-y-5">
-        {loading ? (
-          <div className="h-40 rounded-3xl bg-white border-2 border-stone-200 animate-pulse" />
-        ) : error ? (
-          <div className="p-6 rounded-3xl bg-white border-2 border-stone-200 text-center space-y-3">
-            <p className="font-black text-stone-800 text-sm">{error}</p>
-            <Link href="/" className="btn-3d-sm inline-block px-4 py-2 rounded-xl bg-white text-stone-800 text-xs font-black">
-              回首頁
-            </Link>
+      {/* 認證良人審核 */}
+      <section className="space-y-2.5">
+        <h2 className="text-sm font-black text-stone-950 flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          認證良人申請名單 ({applicants.length})
+        </h2>
+        {applicants.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 text-xs text-stone-500 font-bold">
+            目前沒有良人申請紀錄
           </div>
         ) : (
-          <>
-            {/* Site Stats */}
-            <section className="grid grid-cols-4 gap-2">
-              {[
-                { label: "總會員", value: stats.totalUsers },
-                { label: "總開團", value: stats.totalPosts },
-                { label: "已下架", value: stats.hiddenPosts },
-                { label: "檢舉數", value: stats.totalReports },
-              ].map((s) => (
-                <div
-                  key={s.label}
-                  className="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-center"
+          applicants.map((a) => (
+            <div
+              key={a.id}
+              className="bg-white rounded-2xl border-2 border-stone-900 p-4 space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-sm font-black text-stone-950">
+                  {a.displayName}（{a.city}
+                  {a.district}）
+                </div>
+                <span
+                  className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
+                    a.keeperStatus === "APPROVED"
+                      ? "bg-emerald-200 text-emerald-950"
+                      : a.keeperStatus === "PENDING"
+                      ? "bg-amber-200 text-stone-950"
+                      : "bg-rose-200 text-rose-950"
+                  }`}
                 >
-                  <div className="text-lg font-black text-stone-800">{s.value}</div>
-                  <div className="text-[11px] font-bold text-stone-500">{s.label}</div>
-                </div>
-              ))}
-            </section>
-
-            {/* Tab Switcher: Reports vs Private Messages */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setAdminTab("reports")}
-                className={`btn-3d-sm py-2.5 rounded-2xl text-xs font-black ${
-                  adminTab === "reports"
-                    ? "bg-orange-400 text-stone-950"
-                    : "bg-white text-stone-700"
-                }`}
-              >
-                🚩 檢舉審查 ({items.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAdminTab("messages")}
-                className={`btn-3d-sm py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1 ${
-                  adminTab === "messages"
-                    ? "bg-violet-400 text-stone-950"
-                    : "bg-white text-stone-700"
-                }`}
-              >
-                <Mail className="w-3.5 h-3.5" /> 站長私信 ({messages.length})
-              </button>
-            </div>
-
-            {adminTab === "messages" ? (
-              <section className="space-y-3">
-                <h2 className="text-xs font-black text-stone-600 px-1">
-                  給站長卡皮88的私信（{messages.length}）
-                </h2>
-                {messages.length === 0 ? (
-                  <div className="p-10 rounded-3xl bg-stone-50 border border-stone-200 text-center text-xs text-stone-500">
-                    目前還沒有收到私信
-                  </div>
-                ) : (
-                  messages.map((m) => (
-                    <div
-                      key={m.id}
-                      className="p-4 rounded-3xl bg-white border-2 border-stone-200 space-y-2"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-black text-stone-800">{m.senderName}</span>
-                        <span className="text-[11px] text-stone-400">
-                          {new Date(m.createdAt).toLocaleString("zh-TW", {
-                            month: "numeric",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      </div>
-                      {m.contactInfo && (
-                        <div className="text-[11px] font-bold text-orange-600">
-                          聯絡方式：{m.contactInfo}
-                        </div>
-                      )}
-                      <p className="text-xs text-stone-700 whitespace-pre-wrap leading-relaxed bg-stone-50 p-3 rounded-2xl">
-                        {m.content}
-                      </p>
-                    </div>
-                  ))
-                )}
-              </section>
-            ) : (
-            /* Reported / Hidden Queue */
-            <section className="space-y-3">
-              <h2 className="text-xs font-black text-stone-600 px-1">
-                被檢舉或已下架的貼文（{items.length}）
-              </h2>
-
-              {loading ? (
-                <div className="h-32 rounded-3xl bg-stone-100 animate-pulse" />
-              ) : items.length === 0 ? (
-                <div className="p-10 rounded-3xl bg-stone-50 border border-stone-200 text-center space-y-1">
-                  <div className="text-2xl">✨</div>
-                  <div className="text-sm font-black text-stone-800">目前沒有待處理的檢舉</div>
-                  <div className="text-xs text-stone-500">社群環境很健康！</div>
-                </div>
-              ) : (
-                items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-4 rounded-3xl bg-white border-2 border-stone-200 space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${
-                          item.status === "HIDDEN"
-                            ? "bg-rose-100 text-rose-700"
-                            : "bg-orange-100 text-orange-700"
-                        }`}
-                      >
-                        {item.status === "HIDDEN" ? "已自動/手動下架" : `狀態：${item.status}`}
-                      </span>
-                      <span className="text-[11px] font-bold text-stone-500">
-                        主揪：{item.authorName} ({item.authorProvider})
-                      </span>
-                    </div>
-
-                    <div>
-                      <div className="text-sm font-black text-stone-900">{item.title}</div>
-                      <p className="text-xs text-stone-600 mt-1 line-clamp-2">{item.description}</p>
-                    </div>
-
-                    {item.reports.length > 0 && (
-                      <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200 space-y-1.5">
-                        <div className="text-[11px] font-black text-stone-700">
-                          檢舉明細（共 {item.reports.length} 筆）：
-                        </div>
-                        {item.reports.map((r) => (
-                          <div key={r.id} className="text-[11px] text-stone-600">
-                            • <strong>{REASON_LABELS[r.reason] || r.reason}</strong>
-                            {r.detail ? `：「${r.detail}」` : ""}（{r.reporterName}）
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex gap-2 pt-1">
-                      {item.status !== "HIDDEN" ? (
-                        <button
-                          type="button"
-                          disabled={busyId === item.id}
-                          onClick={() => handleAction(item.id, "hide")}
-                          className="btn-3d-sm flex-1 py-2 rounded-xl bg-orange-400 text-stone-950 text-xs font-black flex items-center justify-center gap-1"
-                        >
-                          <EyeOff className="w-3.5 h-3.5" /> 下架隱藏
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={busyId === item.id}
-                          onClick={() => handleAction(item.id, "restore")}
-                          className="btn-3d-sm flex-1 py-2 rounded-xl bg-white text-stone-800 text-xs font-black flex items-center justify-center gap-1"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5 text-orange-500" /> 恢復上架
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        disabled={busyId === item.id}
-                        onClick={() => handleAction(item.id, "delete")}
-                        className="btn-3d-sm px-3.5 py-2 rounded-xl bg-white text-rose-600 text-xs font-black flex items-center gap-1"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> 刪除
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  {a.keeperStatus}
+                </span>
+              </div>
+              <div className="text-xs font-bold text-stone-600">
+                可支援區域：{a.keeperDistricts}
+              </div>
+              <p className="text-xs text-stone-700 bg-[#FAF6F0] p-2.5 rounded-xl">
+                {a.keeperExperience}
+              </p>
+              {a.keeperProofImage && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={a.keeperProofImage}
+                  alt="佐證照"
+                  className="w-full max-h-48 object-cover rounded-xl border border-stone-200"
+                />
               )}
-            </section>
-            )}
-          </>
+              <div className="flex gap-2 pt-1">
+                <button
+                  onClick={() => decideKeeper(a.id, true)}
+                  className="btn-3d-sm flex-1 bg-emerald-300 text-stone-950 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1"
+                >
+                  <Check className="w-4 h-4" />
+                  核准認證良人 🏅
+                </button>
+                <button
+                  onClick={() => decideKeeper(a.id, false)}
+                  className="btn-3d-sm flex-1 bg-rose-200 text-rose-950 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1"
+                >
+                  <X className="w-4 h-4" />
+                  退回
+                </button>
+              </div>
+            </div>
+          ))
         )}
-      </div>
+      </section>
+
+      {/* 公益義賣登記名單 */}
+      <section className="space-y-2.5">
+        <h2 className="text-sm font-black text-stone-950 flex items-center gap-1.5">
+          <ShoppingBag className="w-4 h-4 text-rose-600" />
+          公益周邊義賣登記 ({merchOrders.length})
+        </h2>
+        {merchOrders.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 text-xs text-stone-500 font-bold">
+            尚無義賣登記
+          </div>
+        ) : (
+          merchOrders.map((o) => (
+            <div
+              key={o.id}
+              className="bg-white rounded-2xl border border-stone-300 p-3 text-xs space-y-1"
+            >
+              <div className="font-black text-stone-950">
+                {o.itemName} × {o.quantity}（NT${" "}
+                {(o.quantity * o.unitPrice).toLocaleString()}）
+              </div>
+              <div className="font-bold text-stone-700">
+                登記人：{o.buyerName} · 聯絡：{o.contactInfo}
+              </div>
+              {o.note && <div className="text-stone-500">祝福：{o.note}</div>}
+            </div>
+          ))
+        )}
+      </section>
+
+      {/* 給站長馬吉的私信 */}
+      <section className="space-y-2.5">
+        <h2 className="text-sm font-black text-stone-950 flex items-center gap-1.5">
+          <MessageSquare className="w-4 h-4 text-orange-600" />
+          給站長馬吉的私信 ({contacts.length})
+        </h2>
+        {contacts.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-stone-200 p-4 text-xs text-stone-500 font-bold">
+            目前沒有新私信
+          </div>
+        ) : (
+          contacts.map((c) => (
+            <div
+              key={c.id}
+              className="bg-white rounded-2xl border border-stone-300 p-3 text-xs space-y-1"
+            >
+              <div className="font-black text-stone-950">
+                {c.senderName}{" "}
+                <span className="font-normal text-stone-500">
+                  ({c.contactInfo || "未留聯絡方式"})
+                </span>
+              </div>
+              <p className="text-stone-700 whitespace-pre-line">{c.content}</p>
+            </div>
+          ))
+        )}
+      </section>
     </main>
   );
 }

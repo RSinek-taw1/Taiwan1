@@ -1,492 +1,297 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { Ghost, LogOut, Save, ExternalLink, Check, X, MapPin, Ban } from "lucide-react";
-import { TAIWAN_CITIES } from "@/lib/constants";
-import { Avatar } from "@/components/Avatar";
-import { LoginPromptModal } from "@/components/LoginPromptModal";
+import {
+  ShieldCheck,
+  Clock,
+  CheckCircle2,
+  LogOut,
+  PawPrint,
+  HeartHandshake,
+  Sparkles,
+} from "lucide-react";
+import { TAIWAN_DISTRICTS } from "@/lib/petConstants";
+import { ImageUploader } from "@/components/ImageUploader";
+import { SiteFooter } from "@/components/SiteFooter";
 
-interface UserProfile {
+const CITIES = Object.keys(TAIWAN_DISTRICTS);
+
+interface ProfileUser {
   id: string;
-  provider: string;
   displayName: string;
-  isAnonymous: boolean;
-  anonymousCode: string;
-  image: string | null;
-  avatarColor: string;
-  bio: string;
+  email: string | null;
   city: string;
-  interests: string;
-  followersCount: number;
-  followingCount: number;
-  hostedCount: number;
-  joinedCount: number;
+  district: string;
+  isVerifiedKeeper: boolean;
+  keeperStatus: string;
+  keeperDistricts: string;
+  keeperExperience: string;
+  keeperHelpCount: number;
 }
 
 export default function ProfilePage() {
-  const router = useRouter();
+  const [user, setUser] = useState<ProfileUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<UserProfile | null>(null);
 
-  const [displayName, setDisplayName] = useState("");
-  const [isAnonymous, setIsAnonymous] = useState(false);
-  const [bio, setBio] = useState("");
   const [city, setCity] = useState("台北市");
-  const [interests, setInterests] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [savedToast, setSavedToast] = useState(false);
+  const [district, setDistrict] = useState("大安區");
+  const [keeperDistricts, setKeeperDistricts] = useState("大安區、信義區");
+  const [keeperExperience, setKeeperExperience] = useState("");
+  const [keeperProofImage, setKeeperProofImage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState("");
 
-  // Follows modal state
-  const [followModal, setFollowModal] = useState<"following" | "followers" | null>(null);
-  const [followList, setFollowList] = useState<
-    Array<{
-      id: string;
-      displayName: string;
-      isAnonymous: boolean;
-      image: string | null;
-      avatarColor: string;
-      city: string;
-      bio: string;
-      isFollowing: boolean;
-    }>
-  >([]);
-  const [loadingFollows, setLoadingFollows] = useState(false);
-
-  // Blocked users modal state
-  const [blockModalOpen, setBlockModalOpen] = useState(false);
-  const [blockedUsers, setBlockedUsers] = useState<
-    Array<{
-      id: string;
-      displayName: string;
-      isAnonymous: boolean;
-      image: string | null;
-      avatarColor: string;
-      city: string;
-    }>
-  >([]);
-  const [loadingBlocks, setLoadingBlocks] = useState(false);
-
-  async function openBlockModal() {
-    setBlockModalOpen(true);
-    setLoadingBlocks(true);
+  const load = useCallback(async () => {
+    setLoading(true);
     try {
-      const res = await fetch("/api/users/me/blocks");
-      if (res.ok) {
-        const data = await res.json();
-        setBlockedUsers(data.users || []);
-      }
-    } finally {
-      setLoadingBlocks(false);
-    }
-  }
-
-  async function handleUnblock(targetId: string) {
-    const res = await fetch(`/api/users/${targetId}/block`, { method: "POST" });
-    if (res.ok) {
-      setBlockedUsers((prev) => prev.filter((u) => u.id !== targetId));
-    }
-  }
-
-  async function openFollowModal(type: "following" | "followers") {
-    setFollowModal(type);
-    setLoadingFollows(true);
-    try {
-      const res = await fetch(`/api/users/me/follows?type=${type}`);
-      if (res.ok) {
-        const data = await res.json();
-        setFollowList(data.users || []);
-      }
-    } finally {
-      setLoadingFollows(false);
-    }
-  }
-
-  async function toggleFollowInModal(targetId: string) {
-    const res = await fetch(`/api/users/${targetId}/follow`, { method: "POST" });
-    if (res.ok) {
-      const data = await res.json();
-      setFollowList((prev) =>
-        prev.map((u) => (u.id === targetId ? { ...u, isFollowing: data.following } : u))
-      );
-      setUser((prev) =>
-        prev
-          ? {
-              ...prev,
-              followingCount: prev.followingCount + (data.following ? 1 : -1),
-            }
-          : prev
-      );
-    }
-  }
-
-  useEffect(() => {
-    fetch("/api/users/me")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.user) {
-          setUser(d.user);
-          setDisplayName(d.user.displayName);
-          setIsAnonymous(d.user.isAnonymous);
-          setBio(d.user.bio || "");
-          setCity(d.user.city || "台北市");
-          setInterests(d.user.interests || "");
-        }
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setSavedToast(false);
-    try {
-      const res = await fetch("/api/users/me", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          displayName,
-          isAnonymous,
-          bio,
-          city,
-          interests,
-        }),
-      });
+      const res = await fetch("/api/keeper/apply", { cache: "no-store" });
       if (res.ok) {
         const d = await res.json();
-        setUser((prev) => (prev ? { ...prev, ...d.user } : prev));
-        setSavedToast(true);
-        setTimeout(() => setSavedToast(false), 2500);
+        if (d.isLoggedIn && d.user) {
+          setUser(d.user);
+          setCity(d.user.city || "台北市");
+          setDistrict(d.user.district || TAIWAN_DISTRICTS[d.user.city || "台北市"]?.[0] || "");
+          if (d.user.keeperDistricts) setKeeperDistricts(d.user.keeperDistricts);
+          if (d.user.keeperExperience) setKeeperExperience(d.user.keeperExperience);
+        }
       }
     } finally {
-      setSaving(false);
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function handleApplyKeeper(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/keeper/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          city,
+          district,
+          keeperDistricts,
+          keeperExperience,
+          keeperProofImage,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage(d.error || "送出失敗");
+        return;
+      }
+      setMessage("✅ 已送出認證良人申請！站長馬吉審核通過後就會亮起 🏅 徽章。");
+      load();
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  if (!loading && !user) {
+  if (loading) {
     return (
-      <main className="min-h-screen bg-[#faf6f0]">
-        <LoginPromptModal
-          open={true}
-          onClose={() => router.push("/")}
-          title="登入管理你的個人專頁"
-          subtitle="可自由設定匿名或自訂暱稱、撰寫自我介紹，讓志同道合的夥伴追蹤你！"
-          callbackUrl="/profile"
-        />
+      <main className="p-6 text-center text-sm font-bold text-stone-500">
+        載入飼主個人專頁中…
       </main>
     );
   }
 
-  if (loading || !user) {
+  if (!user) {
     return (
-      <main className="p-4">
-        <div className="h-48 rounded-3xl bg-white border border-stone-200 animate-pulse" />
+      <main className="px-4 pt-10 pb-10 space-y-4 text-center">
+        <div className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_5px_0_0_#1c1917] p-6 space-y-4">
+          <div className="text-4xl">🐾</div>
+          <h1 className="text-lg font-black text-stone-950">
+            登入台灣寵物終身陪伴總站
+          </h1>
+          <p className="text-xs font-bold text-stone-600 leading-relaxed">
+            使用 Google 或 LINE 登入後，即可發布同區互助、申請成為「🏅 認證良人」、建立毛孩每日一照與彩虹橋紀念屋！
+          </p>
+          <Link
+            href="/login"
+            className="btn-3d inline-block w-full bg-orange-400 text-stone-950 py-3 rounded-2xl text-sm font-black"
+          >
+            前往 Google / LINE 登入
+          </Link>
+        </div>
+        <SiteFooter />
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen pb-10">
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/70 px-4 py-3 flex items-center justify-between">
-        <h1 className="text-base font-black text-stone-900">個人專頁與設定</h1>
-        <button
-          onClick={() => signOut({ callbackUrl: "/" })}
-          className="btn-3d-sm inline-flex items-center gap-1 text-xs font-black text-stone-700 bg-white hover:bg-stone-50 px-3 py-1.5 rounded-xl"
-        >
-          <LogOut className="w-3.5 h-3.5" /> 登出
-        </button>
-      </header>
+    <main className="min-h-screen px-3.5 pt-4 pb-10 space-y-4">
+      {/* 飼主身分卡片 */}
+      <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-5 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h1 className="text-lg font-black text-stone-950">
+                {user.displayName}
+              </h1>
+              {user.isVerifiedKeeper && (
+                <span className="text-xs font-black bg-amber-300 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
+                  🏅 認證良人
+                </span>
+              )}
+            </div>
+            <p className="text-xs font-bold text-stone-500 mt-0.5">
+              {user.city}
+              {user.district} · 已協助 {user.keeperHelpCount} 次毛孩互助
+            </p>
+          </div>
+          <button
+            onClick={() => signOut({ callbackUrl: "/" })}
+            className="text-xs font-black text-stone-500 hover:text-rose-600 inline-flex items-center gap-1"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            登出
+          </button>
+        </div>
 
-      <div className="p-4 space-y-4">
-        {/* Profile Summary Card */}
-        <section className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs">
-          <div className="flex items-center gap-4">
-            <Avatar
-              displayName={displayName || user.displayName}
-              image={user.image}
-              avatarColor={user.avatarColor}
-              isAnonymous={isAnonymous}
-              size="lg"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="text-lg font-black text-stone-900 truncate">
-                {isAnonymous ? `匿名夥伴 #${user.anonymousCode}` : displayName || user.displayName}
-              </div>
-              <div className="text-xs text-stone-500 mt-0.5">
-                登入方式：{user.provider.toUpperCase()} · 常出沒：{city}
-              </div>
-              <Link
-                href={`/u/${user.id}`}
-                className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 mt-1.5"
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          <Link
+            href="/pets"
+            className="btn-3d-sm bg-amber-100 text-stone-950 py-2 rounded-2xl text-xs font-black text-center"
+          >
+            <PawPrint className="w-4 h-4 mx-auto mb-0.5 text-amber-700" />
+            我的毛孩
+          </Link>
+          <Link
+            href="/care/new"
+            className="btn-3d-sm bg-orange-200 text-stone-950 py-2 rounded-2xl text-xs font-black text-center"
+          >
+            <HeartHandshake className="w-4 h-4 mx-auto mb-0.5 text-orange-700" />
+            發起互助
+          </Link>
+          <Link
+            href="/memorial"
+            className="btn-3d-sm bg-indigo-100 text-stone-950 py-2 rounded-2xl text-xs font-black text-center"
+          >
+            <Sparkles className="w-4 h-4 mx-auto mb-0.5 text-indigo-700" />
+            彩虹橋
+          </Link>
+        </div>
+      </section>
+
+      {/* 認證良人專區 */}
+      <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-black text-stone-950 flex items-center gap-1.5">
+            <ShieldCheck className="w-5 h-5 text-emerald-600" />
+            申請「🏅 認證良人」徽章
+          </h2>
+          {user.keeperStatus === "APPROVED" ? (
+            <span className="text-xs font-black text-emerald-700 inline-flex items-center gap-1">
+              <CheckCircle2 className="w-4 h-4" /> 已通過
+            </span>
+          ) : user.keeperStatus === "PENDING" ? (
+            <span className="text-xs font-black text-amber-700 inline-flex items-center gap-1">
+              <Clock className="w-4 h-4" /> 審核中
+            </span>
+          ) : null}
+        </div>
+
+        <p className="text-xs font-medium text-stone-600 leading-relaxed">
+          到府幫忙遛狗、餵食或陪看醫生需要高度信任！通過站長馬吉審核成為「認證良人」後，頭像旁將顯示專屬徽章，可接取飼主指定「僅限認證良人」的到府照顧任務。
+        </p>
+
+        <form onSubmit={handleApplyKeeper} className="space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-xs font-black text-stone-800">常駐縣市</label>
+              <select
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setDistrict(TAIWAN_DISTRICTS[e.target.value]?.[0] || "");
+                }}
+                className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-xs font-bold bg-[#FAF6F0]"
               >
-                預覽我的公開專頁 <ExternalLink className="w-3 h-3" />
-              </Link>
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-black text-stone-800">常駐行政區</label>
+              <select
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-xs font-bold bg-[#FAF6F0]"
+              >
+                {(TAIWAN_DISTRICTS[city] || []).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          {/* Stats (Followers & Following clickable!) */}
-          <div className="grid grid-cols-4 gap-2 mt-5 pt-4 border-t border-stone-100 text-center">
-            <button
-              type="button"
-              onClick={() => openFollowModal("followers")}
-              className="py-1.5 rounded-2xl hover:bg-orange-50 transition-colors"
-            >
-              <div className="text-base font-black text-stone-900">{user.followersCount}</div>
-              <div className="text-[11px] font-bold text-orange-600">粉絲追蹤 ▾</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => openFollowModal("following")}
-              className="py-1.5 rounded-2xl hover:bg-orange-50 transition-colors"
-            >
-              <div className="text-base font-black text-stone-900">{user.followingCount}</div>
-              <div className="text-[11px] font-bold text-orange-600">追蹤中 ▾</div>
-            </button>
-            <div className="py-1.5">
-              <div className="text-base font-black text-stone-900">{user.hostedCount}</div>
-              <div className="text-[11px] text-stone-500">發起揪團</div>
-            </div>
-            <div className="py-1.5">
-              <div className="text-base font-black text-stone-900">{user.joinedCount}</div>
-              <div className="text-[11px] text-stone-500">參與 +1</div>
-            </div>
-          </div>
-            <button
-              type="button"
-              onClick={openBlockModal}
-              className="mt-3 w-full py-2 px-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-600 flex items-center justify-center gap-1.5"
-            >
-              <Ban className="w-3.5 h-3.5 text-stone-500" />
-              管理已封鎖名單
-            </button>
-        </section>
-
-        {/* Edit Form */}
-        <form
-          onSubmit={handleSave}
-          className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs space-y-4"
-        >
-          <h2 className="text-sm font-black text-stone-900">編輯個人專頁</h2>
-
-          {/* Anonymous Mode Toggle */}
-          <label className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer">
-            <div className="flex items-center gap-2.5">
-              <Ghost className="w-5 h-5 text-stone-600" />
-              <div>
-                <div className="text-sm font-bold text-stone-800">開啟全域匿名模式</div>
-                <div className="text-[11px] text-stone-500">
-                  開啟後將顯示為「匿名夥伴 #{user.anonymousCode}」
-                </div>
-              </div>
-            </div>
+          <div>
+            <label className="text-xs font-black text-stone-800">
+              可就近協助的行政區 *
+            </label>
             <input
-              type="checkbox"
-              checked={isAnonymous}
-              onChange={(e) => setIsAnonymous(e.target.checked)}
-              className="w-5 h-5 accent-orange-500"
-            />
-          </label>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-700">自訂顯示名稱</label>
-            <input
-              type="text"
               required
-              maxLength={24}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              value={keeperDistricts}
+              onChange={(e) => setKeeperDistricts(e.target.value)}
+              placeholder="例如：大安區、信義區、松山區"
+              className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-sm font-bold bg-[#FAF6F0]"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-700">常出沒縣市</label>
-            <select
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-400"
-            >
-              {TAIWAN_CITIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-700">自我介紹（讓想追蹤你的夥伴更認識你）</label>
+          <div>
+            <label className="text-xs font-black text-stone-800">
+              飼養毛孩經驗與照護專長 *
+            </label>
             <textarea
+              required
               rows={3}
-              maxLength={240}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="例如：喜歡週末打羽球、探店吃美食、線上打 ARAM，輕鬆相處無壓力！"
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              value={keeperExperience}
+              onChange={(e) => setKeeperExperience(e.target.value)}
+              placeholder="例如：養黃金獵犬 8 年，熟悉大型犬牽繩、餵藥與高齡犬照護，平日晚上與週末皆可支援！"
+              className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-sm font-medium bg-[#FAF6F0]"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-stone-700">興趣標籤（用逗號分隔）</label>
-            <input
-              type="text"
-              maxLength={120}
-              value={interests}
-              onChange={(e) => setInterests(e.target.value)}
-              placeholder="羽球,慢跑,咖啡廳,讀書,英雄聯盟"
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-            />
-          </div>
+          <ImageUploader
+            value={keeperProofImage}
+            onChange={setKeeperProofImage}
+            label="上傳與自家毛孩合照或良民證／寵物保母佐證（僅站長馬吉審核可見）"
+            aspectClass="h-32"
+          />
+
+          {message && (
+            <p className="text-xs font-black text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-300">
+              {message}
+            </p>
+          )}
 
           <button
             type="submit"
-            disabled={saving}
-            className="btn-3d w-full py-3.5 rounded-2xl bg-orange-400 hover:bg-orange-500 text-stone-950 font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+            disabled={submitting}
+            className="btn-3d w-full bg-emerald-300 text-stone-950 py-3 rounded-2xl text-sm font-black disabled:opacity-50"
           >
-            {savedToast ? (
-              <>
-                <Check className="w-4 h-4" /> 已儲存個人資料！
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" /> {saving ? "儲存中..." : "儲存設定"}
-              </>
-            )}
+            {submitting
+              ? "送出中…"
+              : user.isVerifiedKeeper
+              ? "更新認證良人資料"
+              : "送出認證良人申請 🏅"}
           </button>
         </form>
-      </div>
+      </section>
 
-      {/* Blocked Users Modal */}
-      {blockModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
-          <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-2 border-stone-200 space-y-4 max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-black text-stone-800 flex items-center gap-1.5">
-                <Ban className="w-4 h-4 text-stone-600" />
-                已封鎖名單
-              </h2>
-              <button
-                type="button"
-                onClick={() => setBlockModalOpen(false)}
-                className="btn-3d-sm p-1.5 rounded-xl bg-white text-stone-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="overflow-y-auto space-y-2.5 flex-1">
-              {loadingBlocks ? (
-                <div className="py-8 text-center text-xs text-stone-400">載入中...</div>
-              ) : blockedUsers.length === 0 ? (
-                <div className="py-10 text-center text-xs text-stone-500">
-                  目前沒有封鎖任何用戶
-                </div>
-              ) : (
-                blockedUsers.map((u) => (
-                  <div
-                    key={u.id}
-                    className="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Avatar
-                        displayName={u.displayName}
-                        image={u.image}
-                        avatarColor={u.avatarColor}
-                        isAnonymous={u.isAnonymous}
-                        size="sm"
-                      />
-                      <span className="text-xs font-black text-stone-800 truncate">
-                        {u.displayName}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleUnblock(u.id)}
-                      className="btn-3d-sm px-3 py-1.5 rounded-xl bg-white text-stone-700 text-[11px] font-black shrink-0"
-                    >
-                      解除封鎖
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Followers / Following Modal */}
-      {followModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
-          <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border-2 border-stone-200 space-y-4 max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-black text-stone-800">
-                {followModal === "following" ? "我追蹤的夥伴" : "追蹤我的粉絲"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setFollowModal(null)}
-                className="btn-3d-sm p-1.5 rounded-xl bg-white text-stone-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto space-y-2.5 flex-1">
-              {loadingFollows ? (
-                <div className="py-8 text-center text-xs text-stone-400">載入中...</div>
-              ) : followList.length === 0 ? (
-                <div className="py-10 text-center text-xs text-stone-500">
-                  {followModal === "following"
-                    ? "目前還沒有追蹤任何夥伴，去逛逛揪團認識新朋友吧！"
-                    : "目前還沒有粉絲，發起一場有趣的揪團就能吸引同好追蹤！"}
-                </div>
-              ) : (
-                followList.map((u) => (
-                  <div
-                    key={u.id}
-                    className="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-2.5"
-                  >
-                    <Link
-                      href={`/u/${u.id}`}
-                      onClick={() => setFollowModal(null)}
-                      className="flex items-center gap-2.5 min-w-0 flex-1"
-                    >
-                      <Avatar
-                        displayName={u.displayName}
-                        image={u.image}
-                        avatarColor={u.avatarColor}
-                        isAnonymous={u.isAnonymous}
-                        size="sm"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-black text-stone-800 truncate">
-                          {u.displayName}
-                        </div>
-                        <div className="text-[10px] text-stone-500 flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-orange-500" />
-                          <span>{u.city}</span>
-                        </div>
-                      </div>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => toggleFollowInModal(u.id)}
-                      className={`btn-3d-sm px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${
-                        u.isFollowing
-                          ? "bg-white text-stone-700"
-                          : "bg-orange-400 text-stone-950"
-                      }`}
-                    >
-                      {u.isFollowing ? "已追蹤" : "+ 追蹤"}
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <SiteFooter />
     </main>
   );
 }

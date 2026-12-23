@@ -20,9 +20,16 @@ model User {
   avatarColor       String          @default("from-orange-400 to-rose-500")
   bio               String          @default("")
   city              String          @default("台北市")
+  district          String          @default("")
   interests         String          @default("")
+  isVerifiedKeeper  Boolean         @default(false) // 認證良人徽章
+  keeperStatus      String          @default("NONE") // NONE | PENDING | APPROVED | REJECTED
+  keeperDistricts   String          @default("") // 可協助的行政區（逗號分隔）
+  keeperExperience  String          @default("") // 飼養與照護經驗
+  keeperProofImage  String          @default("") // 認證良人佐證照片（僅站長可見）
+  keeperHelpCount   Int             @default(0)
   agreedTermsAt     DateTime?
-  agreedTermsVersion String         @default("2026-12-v1")
+  agreedTermsVersion String         @default("2026-12-v2")
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -36,6 +43,15 @@ model User {
   blockedBy          Block[]         @relation("UserBlockedBy")
   reactions          PostReaction[]
   reports            Report[]
+
+  pets               Pet[]
+  petDiaryEntries    PetDiaryEntry[]
+  careRequests       PetCareRequest[]
+  careClaims         PetCareClaim[]
+  petResources       PetResource[]
+  petMemorials       PetMemorial[]
+  memorialMessages   PetMemorialMessage[]
+  charityOrders      CharityMerchOrder[]
 
   @@unique([provider, providerAccountId])
 }
@@ -173,4 +189,168 @@ model PublicComment {
 
   post      SquadPost @relation(fields: [postId], references: [id], onDelete: Cascade)
   author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================
+// 台灣寵物終身陪伴總站 (v2.0) 核心資料模型
+// ============================================================
+
+model Pet {
+  id            String          @id @default(cuid())
+  ownerId       String
+  name          String
+  species       String          @default("DOG") // DOG | CAT | OTHER
+  breed         String          @default("米克斯")
+  gender        String          @default("未知") // 男生 | 女生 | 未知
+  birthDate     String          @default("") // YYYY-MM or YYYY-MM-DD
+  weightKg      Float?
+  avatarUrl     String          @default("")
+  personality   String          @default("") // 活潑親人、怕雷聲...
+  careNotes     String          @default("") // 餵食、用藥、過敏注意事項
+  vetName       String          @default("") // 常去的動物醫院
+  hasHomeCamera Boolean         @default(true)
+  isPassedAway  Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  owner         User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  diaryEntries  PetDiaryEntry[]
+  careRequests  PetCareRequest[]
+}
+
+model PetDiaryEntry {
+  id         String   @id @default(cuid())
+  petId      String
+  authorId   String
+  photoUrl   String   @default("")
+  caption    String
+  mood       String   @default("日常開心") // 日常開心 | 散步放風 | 撒嬌討拍 | 吃飯睡翻 | 健檢看醫 | 高齡陪伴
+  stageTag   String   @default("日常紀錄") // 幼犬成長 | 成犬日常 | 高齡變化 | 健康觀察
+  weightKg   Float?
+  likesCount Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  pet        Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+model PetCareRequest {
+  id                    String         @id @default(cuid())
+  authorId              String
+  petId                 String?
+  requestType           String         @default("CARE_WALK") // CARE_WALK | CARE_FEED | CARE_VET | CARE_MULTI_DAY | SOS_LOST | SOS_RESCUE
+  isEmergency           Boolean        @default(false)
+  title                 String
+  description           String
+  photoUrl              String         @default("")
+  city                  String         @default("台北市")
+  district              String         @default("")
+  locationDetail        String         @default("")
+  googleMapsUrl         String         @default("")
+  latitude              Float?
+  longitude             Float?
+  hasHomeCamera         Boolean        @default(true)
+  requireVerifiedKeeper Boolean        @default(false)
+  dateSlots             String         @default("[]") // JSON 字串陣列，例如 ["2026-12-25","2026-12-26"]
+  startTime             DateTime       @default(now())
+  durationMinutes       Int            @default(60)
+  rewardNote            String         @default("飼主互助無償／感謝心意")
+  recommendedVet        String         @default("")
+  status                String         @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  author                User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  pet                   Pet?           @relation(fields: [petId], references: [id], onDelete: SetNull)
+  claims                PetCareClaim[]
+}
+
+model PetCareClaim {
+  id           String         @id @default(cuid())
+  requestId    String
+  helperId     String
+  claimedDates String         @default("") // 逗號分隔日期，支援大家分天數接力照顧
+  note         String         @default("")
+  status       String         @default("APPROVED") // APPROVED | CANCELLED
+  createdAt    DateTime       @default(now())
+
+  request      PetCareRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  helper       User           @relation(fields: [helperId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, helperId])
+}
+
+model PetResource {
+  id            String   @id @default(cuid())
+  authorId      String
+  section       String   // VET | FOOD | HOME | ADOPT | FUNDRAISE
+  title         String
+  summary       String   @default("")
+  content       String
+  photoUrl      String   @default("")
+  city          String   @default("台北市")
+  district      String   @default("")
+  address       String   @default("")
+  googleMapsUrl String   @default("")
+  externalUrl   String   @default("")
+  tags          String   @default("")
+  is24Hour      Boolean  @default(false)
+  adoptStatus   String   @default("AVAILABLE") // AVAILABLE | ADOPTED | CLOSED
+  targetAmount  Int      @default(0)
+  likesCount    Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+model CharityMerchOrder {
+  id          String   @id @default(cuid())
+  userId      String?
+  itemCode    String
+  itemName    String
+  quantity    Int      @default(1)
+  unitPrice   Int      @default(299)
+  buyerName   String
+  contactInfo String
+  note        String   @default("")
+  status      String   @default("PENDING") // PENDING | CONFIRMED | SHIPPED
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model PetMemorial {
+  id            String               @id @default(cuid())
+  ownerId       String
+  petName       String
+  breed         String               @default("黃金獵犬")
+  photoUrl      String               @default("")
+  birthYear     String               @default("")
+  passedDate    String               @default("")
+  personality   String               @default("溫柔黏人") // 溫柔黏人 | 貪吃活潑 | 忠心守護 | 傲嬌可愛
+  favoriteThing String               @default("雞肉乾與海邊散步")
+  catchphrase   String               @default("汪！我一直在你身邊喔")
+  story         String               @default("")
+  candleCount   Int                  @default(1)
+  treatCount    Int                  @default(0)
+  isPublic      Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  owner         User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages      PetMemorialMessage[]
+}
+
+model PetMemorialMessage {
+  id         String      @id @default(cuid())
+  memorialId String
+  senderId   String?
+  senderName String      @default("思念的家人")
+  role       String      @default("USER") // USER | PET
+  content    String
+  createdAt  DateTime    @default(now())
+
+  memorial   PetMemorial @relation(fields: [memorialId], references: [id], onDelete: Cascade)
+  sender     User?       @relation(fields: [senderId], references: [id], onDelete: SetNull)
 }
