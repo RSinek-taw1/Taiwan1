@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { applyPrivacyJitter } from "@/lib/geoPrivacy";
 
 export async function GET() {
   const session = await auth();
@@ -45,6 +46,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "請輸入毛孩名字" }, { status: 400 });
   }
 
+  const rawLat = typeof body?.approxLat === "number" ? body.approxLat : null;
+  const rawLng = typeof body?.approxLng === "number" ? body.approxLng : null;
+  const blurred =
+    rawLat !== null && rawLng !== null ? applyPrivacyJitter(rawLat, rawLng) : null;
+
   const pet = await prisma.pet.create({
     data: {
       ownerId: session.user.id,
@@ -58,6 +64,11 @@ export async function POST(req: NextRequest) {
       personality: String(body?.personality || "").slice(0, 120),
       careNotes: String(body?.careNotes || "").slice(0, 300),
       vetName: String(body?.vetName || "").slice(0, 100),
+      city: String(body?.city || "台北市").slice(0, 20),
+      district: String(body?.district || "").slice(0, 30),
+      neighborhood: String(body?.neighborhood || "").slice(0, 40),
+      approxLat: blurred?.lat ?? null,
+      approxLng: blurred?.lng ?? null,
       hasHomeCamera: Boolean(body?.hasHomeCamera ?? true),
     },
   });

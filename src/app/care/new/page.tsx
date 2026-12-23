@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Siren, CalendarPlus, ShieldCheck, Video } from "lucide-react";
 import {
@@ -9,6 +10,11 @@ import {
   TAIWAN_DISTRICTS,
 } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
+
+const LocationPinPicker = dynamic(
+  () => import("@/components/LocationPinPicker").then((m) => m.LocationPinPicker),
+  { ssr: false }
+);
 
 const CITIES = Object.keys(TAIWAN_DISTRICTS);
 
@@ -40,6 +46,7 @@ export default function NewCareRequestPage() {
   const [hasHomeCamera, setHasHomeCamera] = useState(true);
   const [requireVerifiedKeeper, setRequireVerifiedKeeper] = useState(true);
   const [dateSlots, setDateSlots] = useState<string[]>([getUpcomingDates(1)[0]]);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -73,6 +80,8 @@ export default function NewCareRequestPage() {
           district,
           locationDetail: locationDetail.trim(),
           googleMapsUrl: googleMapsUrl.trim(),
+          latitude: coords?.lat ?? undefined,
+          longitude: coords?.lng ?? undefined,
           recommendedVet: recommendedVet.trim(),
           photoUrl,
           hasHomeCamera,
@@ -179,7 +188,10 @@ export default function NewCareRequestPage() {
             </label>
             <select
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
+              onChange={(e) => {
+                setDistrict(e.target.value);
+                setCoords(null);
+              }}
               className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-sm font-bold bg-[#FAF6F0] focus:border-stone-900 focus:outline-none"
             >
               {districts.map((d) => (
@@ -190,6 +202,15 @@ export default function NewCareRequestPage() {
             </select>
           </div>
         </div>
+
+        {/* 2.5 地圖標記大略生活圈（300m 隱私光圈） */}
+        <LocationPinPicker
+          city={city}
+          district={district}
+          lat={coords?.lat ?? null}
+          lng={coords?.lng ?? null}
+          onChange={setCoords}
+        />
 
         {/* 3. 標題與詳細說明 */}
         <div className="space-y-3">

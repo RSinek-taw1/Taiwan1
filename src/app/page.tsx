@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   RefreshCw,
   Share2,
@@ -24,6 +25,19 @@ import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
+import type { RadarPin } from "@/components/PetRadarMap";
+
+const PetRadarMap = dynamic(
+  () => import("@/components/PetRadarMap").then((m) => m.PetRadarMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[360px] rounded-3xl border-2 border-stone-900 bg-[#f5efe6] flex items-center justify-center text-xs font-black text-stone-600">
+        🗺️ 載入輕量街道雷達地圖中…
+      </div>
+    ),
+  }
+);
 import {
   BRAND,
   CARE_REQUEST_TYPES,
@@ -101,6 +115,9 @@ export default function HomePage() {
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState("");
   const [showMap, setShowMap] = useState(true);
+  const [mapMode, setMapMode] = useState<"vector" | "radar">("vector");
+  const [radarPins, setRadarPins] = useState<RadarPin[]>([]);
+  const [loadingRadar, setLoadingRadar] = useState(false);
 
   // 分天數接力認領彈窗狀態
   const [claimTarget, setClaimTarget] = useState<CareItem | null>(null);
@@ -142,6 +159,27 @@ export default function HomePage() {
   useEffect(() => {
     fetchCareList();
   }, [fetchCareList]);
+
+  // 懶載入：只有切換到「🗺️ 街道雷達模式」時才抓取附近毛孩與互助座標，首頁零負擔！
+  useEffect(() => {
+    if (mapMode !== "radar" || !showMap) return;
+    let cancelled = false;
+    setLoadingRadar(true);
+    const sp = new URLSearchParams();
+    if (selectedCity && selectedCity !== "全台灣") sp.set("city", selectedCity);
+    if (selectedDistrict && selectedDistrict !== "全區") sp.set("district", selectedDistrict);
+    fetch(`/api/radar?${sp.toString()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { pins: [] }))
+      .then((d) => {
+        if (!cancelled) setRadarPins(d.pins || []);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRadar(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mapMode, showMap, selectedCity, selectedDistrict]);
 
   function handleRequestLocation() {
     if (!navigator.geolocation) {
@@ -467,22 +505,55 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 台灣向量互動地圖 + 行政區二級快選 */}
+        {/* 雙層互動地圖：台灣向量總覽 / 附近毛孩街道雷達（300m 隱私生活圈） */}
         <section ref={mapRef} className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-black text-stone-950 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-orange-600" />
-              點選縣市與行政區，找周邊愛狗鄰居
+              {mapMode === "radar"
+                ? "附近毛孩街道雷達（300m 生活圈）"
+                : "點選縣市與行政區，找周邊愛狗鄰居"}
             </h2>
             <button
               onClick={() => setShowMap((v) => !v)}
               className="text-xs font-black text-orange-700 underline"
             >
-              {showMap ? "收起地圖" : "展開台灣地圖"}
+              {showMap ? "收起地圖" : "展開地圖"}
             </button>
           </div>
 
+          {/* 雙層切換按鈕 */}
           {showMap && (
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMapMode("vector")}
+                className={`btn-3d-sm py-2 px-3 rounded-2xl text-xs font-black transition ${
+                  mapMode === "vector"
+                    ? "bg-orange-400 text-stone-950"
+                    : "bg-white text-stone-700"
+                }`}
+              >
+                🇹🇼 台灣縣市向量圖
+              </button>
+              <button
+                type="button"
+                onClick={() => setMapMode("radar")}
+                className={`btn-3d-sm py-2 px-3 rounded-2xl text-xs font-black transition inline-flex items-center justify-center gap-1 ${
+                  mapMode === "radar"
+                    ? "bg-emerald-300 text-stone-950"
+                    : "bg-white text-stone-700"
+                }`}
+              >
+                <span>🗺️ 附近毛孩雷達</span>
+                <span className="text-[9px] bg-stone-950 text-amber-300 px-1.5 py-0.5 rounded-full">
+                  300m
+                </span>
+              </button>
+            </div>
+          )}
+
+          {showMap && mapMode === "vector" && (
             <TaiwanVectorMap
               selectedCity={selectedCity}
               cityCounts={cityCounts}
@@ -495,6 +566,32 @@ export default function HomePage() {
               gpsError={gpsError}
               onRequestLocation={handleRequestLocation}
             />
+          )}
+
+          {showMap && mapMode === "radar" && (
+            <div className="space-y-1.5">
+              {loadingRadar && radarPins.length === 0 ? (
+                <div className="h-[360px] rounded-3xl border-2 border-stone-900 bg-[#f5efe6] flex items-center justify-center text-xs font-black text-stone-600">
+                  🐾 正在搜尋附近毛孩生活圈…
+                </div>
+              ) : (
+                <PetRadarMap
+                  pins={radarPins}
+                  selectedCity={selectedCity}
+                  selectedDistrict={selectedDistrict}
+                  userCoords={userCoords}
+                  onRequestLocate={handleRequestLocation}
+                  onSelectCarePin={(careId) => {
+                    const el = document.getElementById(`care-card-${careId}`);
+                    if (el) {
+                      el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    } else {
+                      listRef.current?.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                />
+              )}
+            </div>
           )}
 
           {/* 行政區快選列 */}
@@ -625,6 +722,7 @@ export default function HomePage() {
               return (
                 <article
                   key={item.id}
+                  id={`care-card-${item.id}`}
                   className={`bg-white rounded-3xl border-2 p-4 space-y-3 ${
                     item.isEmergency
                       ? "border-rose-600 shadow-[0_5px_0_0_#e11d48] ring-2 ring-rose-100"

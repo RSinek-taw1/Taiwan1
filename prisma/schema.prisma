@@ -208,6 +208,11 @@ model Pet {
   personality   String          @default("") // 活潑親人、怕雷聲...
   careNotes     String          @default("") // 餵食、用藥、過敏注意事項
   vetName       String          @default("") // 常去的動物醫院
+  city          String          @default("台北市")
+  district      String          @default("")
+  neighborhood  String          @default("") // 里／常去公園或生活圈（不填門牌）
+  approxLat     Float?          // 隱私模糊化後之概略緯度（±200m）
+  approxLng     Float?          // 隱私模糊化後之概略經度（±200m）
   hasHomeCamera Boolean         @default(true)
   isPassedAway  Boolean         @default(false)
   createdAt     DateTime        @default(now())

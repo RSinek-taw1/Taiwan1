@@ -1,10 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { Camera, Heart, Plus, Sparkles, Scale, X, PawPrint } from "lucide-react";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { BRAND } from "@/lib/petConstants";
+import { BRAND, TAIWAN_DISTRICTS } from "@/lib/petConstants";
+
+const LocationPinPicker = dynamic(
+  () => import("@/components/LocationPinPicker").then((m) => m.LocationPinPicker),
+  { ssr: false }
+);
+
+const CITIES = Object.keys(TAIWAN_DISTRICTS);
 
 interface PetItem {
   id: string;
@@ -71,6 +79,10 @@ export default function PetsDiaryPage() {
   const [petPersonality, setPetPersonality] = useState("");
   const [petVet, setPetVet] = useState("");
   const [petAvatar, setPetAvatar] = useState("");
+  const [petCity, setPetCity] = useState("台北市");
+  const [petDistrict, setPetDistrict] = useState("大安區");
+  const [petNeighborhood, setPetNeighborhood] = useState("");
+  const [petCoords, setPetCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [savingPet, setSavingPet] = useState(false);
 
   // 每日一照表單
@@ -128,6 +140,11 @@ export default function PetsDiaryPage() {
           personality: petPersonality.trim(),
           vetName: petVet.trim(),
           avatarUrl: petAvatar,
+          city: petCity,
+          district: petDistrict,
+          neighborhood: petNeighborhood.trim(),
+          approxLat: petCoords?.lat ?? null,
+          approxLng: petCoords?.lng ?? null,
         }),
       });
       if (res.status === 401) {
@@ -490,6 +507,66 @@ export default function PetsDiaryPage() {
                   className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-sm font-medium bg-[#FAF6F0]"
                 />
               </div>
+
+              {/* 平常出沒生活圈（300m 隱私光圈，顯示於首頁毛孩雷達） */}
+              <div className="space-y-2 bg-[#FAF6F0] rounded-2xl border border-stone-200 p-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-xs font-black text-stone-800">常駐縣市</label>
+                    <select
+                      value={petCity}
+                      onChange={(e) => {
+                        setPetCity(e.target.value);
+                        setPetDistrict(TAIWAN_DISTRICTS[e.target.value]?.[0] || "");
+                        setPetCoords(null);
+                      }}
+                      className="w-full rounded-xl border-2 border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white"
+                    >
+                      {CITIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-black text-stone-800">常駐行政區</label>
+                    <select
+                      value={petDistrict}
+                      onChange={(e) => {
+                        setPetDistrict(e.target.value);
+                        setPetCoords(null);
+                      }}
+                      className="w-full rounded-xl border-2 border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white"
+                    >
+                      {(TAIWAN_DISTRICTS[petCity] || []).map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-black text-stone-800">
+                    里名或常去公園（不需填門牌）
+                  </label>
+                  <input
+                    value={petNeighborhood}
+                    onChange={(e) => setPetNeighborhood(e.target.value)}
+                    placeholder="例如：龍安里・大安森林公園周邊"
+                    className="w-full rounded-xl border-2 border-stone-300 px-3 py-1.5 text-xs font-bold bg-white"
+                  />
+                </div>
+                <LocationPinPicker
+                  city={petCity}
+                  district={petDistrict}
+                  lat={petCoords?.lat ?? null}
+                  lng={petCoords?.lng ?? null}
+                  onChange={setPetCoords}
+                />
+              </div>
+
               <button
                 type="submit"
                 disabled={savingPet}
