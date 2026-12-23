@@ -1,15 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   RefreshCw,
   Share2,
-  Siren,
-  HeartHandshake,
-  Camera,
-  Sparkles,
   ShieldCheck,
   Video,
   MapPin,
@@ -25,6 +21,7 @@ import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
+import { PetStationFloorplan, type RoomId } from "@/components/PetStationFloorplan";
 import type { RadarPin } from "@/components/PetRadarMap";
 
 const PetRadarMap = dynamic(
@@ -159,6 +156,21 @@ export default function HomePage() {
   useEffect(() => {
     fetchCareList();
   }, [fetchCareList]);
+
+  // 支援從子頁透過隔間總圖跳回首頁特定房間 (?room=SOS | RADAR | CARE)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const r = sp.get("room");
+    if (r === "SOS") {
+      setEmergencyOnly(true);
+      setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth" }), 200);
+    } else if (r === "RADAR") {
+      setShowMap(true);
+      setMapMode("radar");
+      setTimeout(() => mapRef.current?.scrollIntoView({ behavior: "smooth" }), 200);
+    }
+  }, []);
 
   // 懶載入：只有切換到「🗺️ 街道雷達模式」時才抓取附近毛孩與互助座標，首頁零負擔！
   useEffect(() => {
@@ -296,7 +308,11 @@ export default function HomePage() {
 
   const districts =
     selectedCity !== "全台灣" ? TAIWAN_DISTRICTS[selectedCity] || [] : [];
-  const emergencyCount = items.filter((i) => i.isEmergency).length;
+  const activeHomeRoom: RoomId = emergencyOnly
+    ? "SOS"
+    : mapMode === "radar"
+    ? "RADAR"
+    : "CARE";
 
   return (
     <main className="min-h-screen">
@@ -422,87 +438,47 @@ export default function HomePage() {
           </button>
         )}
 
-        {/* 品牌溫度簡介 */}
-        <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-4 space-y-3">
-          <p className="text-xs font-extrabold text-stone-700 leading-relaxed">
-            🐾 <span className="text-stone-950 font-black">{BRAND.subtitle}</span>
-            ——家裡有監視器、臨時需要同行政區「認證良人」到府遛狗、餵食、陪看醫生或分天數接力照顧？還是遇到狗狗走失急需 SOS？全台愛狗鄰居都在這裡！
-          </p>
-
-          {/* 2 + 1 黃金入口 */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              onClick={() => {
-                setEmergencyOnly(true);
-                setSelectedType("ALL");
-                listRef.current?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`btn-3d rounded-2xl p-3.5 text-left transition ${
-                emergencyOnly
-                  ? "bg-rose-600 text-white ring-2 ring-rose-300"
-                  : "bg-rose-500 text-white"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <Siren className="w-6 h-6" />
-                {emergencyCount > 0 && (
-                  <span className="bg-white text-rose-700 text-[10px] font-black px-2 py-0.5 rounded-full">
-                    {emergencyCount} 件急尋
-                  </span>
-                )}
-              </div>
-              <div className="text-sm font-black leading-snug">
-                緊急 SOS 救援
-              </div>
-              <div className="text-[11px] opacity-90 font-bold mt-0.5">
-                走失協尋 · 受傷急救
-              </div>
-            </button>
-
-            <button
-              onClick={() => {
-                setEmergencyOnly(false);
-                setSelectedType("ALL");
-                setShowMap(true);
-                mapRef.current?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`btn-3d rounded-2xl p-3.5 text-left transition ${
-                !emergencyOnly
-                  ? "bg-orange-400 text-stone-950 ring-2 ring-orange-200"
-                  : "bg-orange-300 text-stone-950"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <HeartHandshake className="w-6 h-6" />
-                <span className="bg-white/90 text-stone-950 text-[10px] font-black px-2 py-0.5 rounded-full">
-                  全台 22 縣市
-                </span>
-              </div>
-              <div className="text-sm font-black leading-snug">
-                行政區互助照顧
-              </div>
-              <div className="text-[11px] text-stone-900 font-bold mt-0.5">
-                遛狗 · 餵食 · 分天接力
-              </div>
-            </button>
+        {/* 品牌溫度簡介 + 固定位置 3×3 立體隔間總部導覽 */}
+        <section className="space-y-3">
+          <div className="bg-white rounded-2xl border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] px-3.5 py-2.5">
+            <p className="text-xs font-extrabold text-stone-700 leading-relaxed">
+              🐾 <span className="text-stone-950 font-black">{BRAND.subtitle}</span>
+              ——所有功能都固定在下方 9 間專屬隔間裡，一眼找到你想去的地方！
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              href="/pets"
-              className="btn-3d-sm bg-amber-200 text-stone-950 rounded-2xl py-2.5 px-3 text-xs font-black flex items-center justify-center gap-1.5"
-            >
-              <Camera className="w-4 h-4 text-amber-800" />
-              毛孩群組＆每日一照
-            </Link>
-            <Link
-              href="/memorial"
-              className="btn-3d-sm bg-indigo-200 text-stone-950 rounded-2xl py-2.5 px-3 text-xs font-black flex items-center justify-center gap-1.5"
-            >
-              <Sparkles className="w-4 h-4 text-indigo-800" />
-              🌈 彩虹橋數位陪伴
-            </Link>
-          </div>
+          <Suspense fallback={null}>
+            <PetStationFloorplan
+              activeRoomOverride={activeHomeRoom}
+              onSelectHomeRoom={(room) => {
+                if (room === "SOS") {
+                  setEmergencyOnly(true);
+                  setSelectedType("ALL");
+                  setTimeout(
+                    () => listRef.current?.scrollIntoView({ behavior: "smooth" }),
+                    80
+                  );
+                } else if (room === "RADAR") {
+                  setEmergencyOnly(false);
+                  setShowMap(true);
+                  setMapMode("radar");
+                  setTimeout(
+                    () => mapRef.current?.scrollIntoView({ behavior: "smooth" }),
+                    80
+                  );
+                } else {
+                  setEmergencyOnly(false);
+                  setSelectedType("ALL");
+                  setShowMap(true);
+                  setMapMode("vector");
+                  setTimeout(
+                    () => mapRef.current?.scrollIntoView({ behavior: "smooth" }),
+                    80
+                  );
+                }
+              }}
+            />
+          </Suspense>
         </section>
 
         {/* 雙層互動地圖：台灣向量總覽 / 附近毛孩街道雷達（300m 隱私生活圈） */}

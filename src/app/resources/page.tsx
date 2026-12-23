@@ -49,6 +49,13 @@ function ResourcesContent() {
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") || "VET";
   const [tab, setTab] = useState<string>(initialTab);
+
+  useEffect(() => {
+    const qTab = searchParams.get("tab");
+    if (qTab && qTab !== tab) {
+      setTab(qTab);
+    }
+  }, [searchParams, tab]);
   const [city, setCity] = useState("全台灣");
   const [items, setItems] = useState<ResourceItem[]>([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
