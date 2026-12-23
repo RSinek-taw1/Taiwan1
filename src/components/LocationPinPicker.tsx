@@ -43,8 +43,9 @@ export function LocationPinPicker({
       attributionControl: false,
     });
 
+    // 使用台灣國土測繪中心 NLSC 臺灣通用電子地圖（完全免費免 API Key、繁體中文路名最清晰）
     L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+      "https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}",
       { maxZoom: 18, minZoom: 8 }
     ).addTo(map);
 

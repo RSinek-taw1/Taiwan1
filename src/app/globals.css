@@ -68,3 +68,8 @@ body {
   transform: translateY(4px);
   box-shadow: 0 1px 0 0 #57534e;
 }
+
+/* 讓台灣通用電子地圖呈現溫暖米色柔和視覺（不刺眼、凸顯毛孩大頭針） */
+.leaflet-tile-pane {
+  filter: sepia(0.14) saturate(0.85) brightness(1.03);
+}
