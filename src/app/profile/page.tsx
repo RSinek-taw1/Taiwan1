@@ -40,6 +40,7 @@ interface MyPetItem {
   name: string;
   breed: string;
   avatarUrl: string;
+  allowLobbyChat?: boolean;
 }
 
 export default function ProfilePage() {
@@ -56,9 +57,10 @@ export default function ProfilePage() {
   const [savingAvatar, setSavingAvatar] = useState(false);
   const [avatarMsg, setAvatarMsg] = useState("");
 
-  // 毛孩大頭貼快速更換狀態
+  // 毛孩大頭貼與大廳互動設定狀態
   const [editingPet, setEditingPet] = useState<MyPetItem | null>(null);
   const [petAvatarDraft, setPetAvatarDraft] = useState("");
+  const [petAllowLobbyDraft, setPetAllowLobbyDraft] = useState(true);
   const [savingPetAvatar, setSavingPetAvatar] = useState(false);
 
   const [city, setCity] = useState("台北市");
@@ -134,7 +136,10 @@ export default function ProfilePage() {
       const res = await fetch(`/api/pets/${editingPet.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatarUrl: nextImg }),
+        body: JSON.stringify({
+          avatarUrl: nextImg,
+          allowLobbyChat: petAllowLobbyDraft,
+        }),
       });
       if (res.ok) {
         setEditingPet(null);
@@ -327,6 +332,7 @@ export default function ProfilePage() {
                   onClick={() => {
                     setEditingPet(p);
                     setPetAvatarDraft(p.avatarUrl || BRAND.logoPhoto);
+                    setPetAllowLobbyDraft(p.allowLobbyChat ?? true);
                   }}
                   className="flex items-center gap-2 bg-white border-2 border-stone-900 rounded-2xl px-2.5 py-1.5 shrink-0 hover:bg-amber-100 transition"
                 >
@@ -552,6 +558,15 @@ export default function ProfilePage() {
               label="上傳毛孩新照片（選填，不想上傳可用總站 Logo）"
               aspectClass="h-36"
             />
+            <label className="flex items-center gap-2 text-xs font-bold text-stone-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={petAllowLobbyDraft}
+                onChange={(e) => setPetAllowLobbyDraft(e.target.checked)}
+                className="accent-orange-500"
+              />
+              🏡 允許鄰居在首頁大廳跟「{editingPet.name}」打招呼＆摸頭
+            </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"

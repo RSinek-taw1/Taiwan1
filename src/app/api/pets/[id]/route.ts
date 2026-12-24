@@ -23,15 +23,33 @@ export async function PATCH(
   }
 
   const body = await req.json().catch(() => null);
-  const rawAvatar = typeof body?.avatarUrl === "string" ? body.avatarUrl.trim() : "";
-  const nextAvatar =
-    !rawAvatar || rawAvatar === "LOGO"
-      ? BRAND.logoPhoto
-      : rawAvatar.slice(0, 400000);
+  const updateData: {
+    avatarUrl?: string;
+    allowLobbyChat?: boolean;
+    personality?: string;
+    species?: string;
+  } = {};
+
+  if (body && "avatarUrl" in body) {
+    const rawAvatar = typeof body.avatarUrl === "string" ? body.avatarUrl.trim() : "";
+    updateData.avatarUrl =
+      !rawAvatar || rawAvatar === "LOGO"
+        ? BRAND.logoPhoto
+        : rawAvatar.slice(0, 400000);
+  }
+  if (typeof body?.allowLobbyChat === "boolean") {
+    updateData.allowLobbyChat = body.allowLobbyChat;
+  }
+  if (typeof body?.personality === "string") {
+    updateData.personality = body.personality.trim().slice(0, 120);
+  }
+  if (typeof body?.species === "string" && ["DOG", "CAT", "OTHER"].includes(body.species)) {
+    updateData.species = body.species;
+  }
 
   const updated = await prisma.pet.update({
     where: { id },
-    data: { avatarUrl: nextAvatar },
+    data: updateData,
   });
 
   return NextResponse.json({ ok: true, pet: updated });

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { generateLocalPetReply } from "@/lib/petConstants";
+import { generateMemorialAiReply } from "@/lib/petAi";
 
 export async function POST(
   req: NextRequest,
@@ -39,12 +39,19 @@ export async function POST(
     },
   });
 
-  const petReplyText = generateLocalPetReply({
+  const actorKey =
+    session?.user?.id ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "anon";
+
+  const { reply: petReplyText } = await generateMemorialAiReply({
     petName: memorial.petName,
+    breed: memorial.breed,
     personality: memorial.personality,
     favoriteThing: memorial.favoriteThing,
     catchphrase: memorial.catchphrase,
     userMessage: content,
+    actorKey,
   });
 
   const petMsg = await prisma.petMemorialMessage.create({

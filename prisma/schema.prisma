@@ -213,9 +213,12 @@ model Pet {
   neighborhood  String          @default("") // 里／常去公園或生活圈（不填門牌）
   approxLat     Float?          // 隱私模糊化後之概略緯度（±200m）
   approxLng     Float?          // 隱私模糊化後之概略經度（±200m）
-  hasHomeCamera Boolean         @default(true)
-  isPassedAway  Boolean         @default(false)
-  createdAt     DateTime        @default(now())
+  hasHomeCamera  Boolean         @default(true)
+  isPassedAway   Boolean         @default(false)
+  allowLobbyChat Boolean         @default(true)  // 允許鄰居在大廳與毛孩打招呼
+  lobbyPatCount  Int             @default(0)     // 大廳累積被摸摸頭次數
+  lobbyTreatCount Int            @default(0)     // 大廳累積收到零食次數
+  createdAt      DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
   owner         User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)

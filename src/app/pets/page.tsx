@@ -73,7 +73,9 @@ export default function PetsDiaryPage() {
 
   // 新增毛孩表單
   const [petName, setPetName] = useState("");
+  const [petSpecies, setPetSpecies] = useState("DOG");
   const [petBreed, setPetBreed] = useState("黃金獵犬");
+  const [petAllowLobby, setPetAllowLobby] = useState(true);
   const [petBirth, setPetBirth] = useState("");
   const [petWeight, setPetWeight] = useState("");
   const [petPersonality, setPetPersonality] = useState("");
@@ -134,6 +136,7 @@ export default function PetsDiaryPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: petName.trim(),
+          species: petSpecies,
           breed: petBreed.trim() || "米克斯",
           birthDate: petBirth,
           weightKg: petWeight ? Number(petWeight) : null,
@@ -145,6 +148,7 @@ export default function PetsDiaryPage() {
           neighborhood: petNeighborhood.trim(),
           approxLat: petCoords?.lat ?? null,
           approxLng: petCoords?.lng ?? null,
+          allowLobbyChat: petAllowLobby,
         }),
       });
       if (res.status === 401) {
@@ -496,8 +500,47 @@ export default function PetsDiaryPage() {
                   />
                 </div>
               </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-black text-stone-800">毛孩物種（會影響大廳 AI 撒嬌語氣）</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { id: "DOG", label: "🐶 狗狗" },
+                    { id: "CAT", label: "🐱 貓咪" },
+                    { id: "OTHER", label: "🐰 其他" },
+                  ].map((sp) => (
+                    <button
+                      key={sp.id}
+                      type="button"
+                      onClick={() => setPetSpecies(sp.id)}
+                      className={`py-1.5 rounded-xl border-2 text-xs font-black ${
+                        petSpecies === sp.id
+                          ? "bg-amber-300 border-stone-900 text-stone-950"
+                          : "bg-[#FAF6F0] border-stone-300 text-stone-600"
+                      }`}
+                    >
+                      {sp.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div>
-                <label className="text-xs font-black text-stone-800">個性與習慣</label>
+                <label className="text-xs font-black text-stone-800">個性與習慣（可點標籤快速帶入）</label>
+                <div className="flex flex-wrap gap-1 my-1">
+                  {["貪吃鬼", "黏人精", "傻大個", "傲嬌主子", "溫柔天使", "探險王"].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() =>
+                        setPetPersonality((prev) =>
+                          prev.includes(tag) ? prev : prev ? `${prev}、${tag}` : tag
+                        )
+                      }
+                      className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 border border-stone-900/20 text-stone-800 hover:bg-amber-200"
+                    >
+                      +{tag}
+                    </button>
+                  ))}
+                </div>
                 <input
                   value={petPersonality}
                   onChange={(e) => setPetPersonality(e.target.value)}
@@ -505,6 +548,15 @@ export default function PetsDiaryPage() {
                   className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-sm font-medium bg-[#FAF6F0]"
                 />
               </div>
+              <label className="flex items-center gap-2 text-xs font-bold text-stone-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={petAllowLobby}
+                  onChange={(e) => setPetAllowLobby(e.target.checked)}
+                  className="accent-orange-500"
+                />
+                🏡 允許鄰居在首頁大廳跟牠打招呼＆摸頭（隨時可在個人頁關閉）
+              </label>
               <div>
                 <label className="text-xs font-black text-stone-800">常去的動物醫院（方便互助時交接）</label>
                 <input

@@ -74,6 +74,7 @@ export async function POST(req: NextRequest) {
       approxLat: blurred?.lat ?? null,
       approxLng: blurred?.lng ?? null,
       hasHomeCamera: Boolean(body?.hasHomeCamera ?? true),
+      allowLobbyChat: Boolean(body?.allowLobbyChat ?? true),
     },
   });
 

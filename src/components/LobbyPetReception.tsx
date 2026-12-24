@@ -1,0 +1,606 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { RefreshCw, Send, Sparkles, Camera, Home, X } from "lucide-react";
+import { BRAND } from "@/lib/petConstants";
+import { ImageUploader } from "@/components/ImageUploader";
+
+interface LobbyPet {
+  id: string;
+  name: string;
+  species: string;
+  breed: string;
+  avatarUrl: string;
+  personality: string;
+  city: string;
+  district: string;
+  ownerName: string;
+  isOwner: boolean;
+  isMaji: boolean;
+  allowLobbyChat: boolean;
+  lobbyPatCount: number;
+  lobbyTreatCount: number;
+  greeting: string;
+  moodEmoji: string;
+}
+
+const LOCAL_GUEST_PET_KEY = "pet_station_lobby_guest_pet_v1";
+
+const SPECIES_OPTIONS = [
+  { id: "DOG", label: "🐶 狗狗" },
+  { id: "CAT", label: "🐱 貓咪" },
+  { id: "OTHER", label: "🐰 其他毛孩" },
+];
+
+const PERSONALITY_CHIPS = [
+  "貪吃鬼",
+  "黏人精",
+  "傻大個",
+  "傲嬌主子",
+  "溫柔天使",
+  "探險王",
+];
+
+function loadLocalGuestPet(): LobbyPet | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LOCAL_GUEST_PET_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.name) return null;
+    const sound = parsed.species === "CAT" ? "喵" : parsed.species === "OTHER" ? "啾" : "汪";
+    return {
+      id: "local-guest-pet",
+      name: String(parsed.name),
+      species: String(parsed.species || "DOG"),
+      breed: String(parsed.breed || "可愛毛孩"),
+      avatarUrl: String(parsed.avatarUrl || BRAND.logoPhoto),
+      personality: String(parsed.personality || "黏人精"),
+      city: "我的家",
+      district: "",
+      ownerName: "你",
+      isOwner: true,
+      isMaji: false,
+      allowLobbyChat: false,
+      lobbyPatCount: Number(parsed.lobbyPatCount || 0),
+      lobbyTreatCount: Number(parsed.lobbyTreatCount || 0),
+      greeting: `${sound}！你回來啦～${parsed.name}一直在總站大廳門口等你喔！先摸摸我的頭或跟我說句話嘛 💛`,
+      moodEmoji: "💛",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function LobbyPetReception() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [maji, setMaji] = useState<LobbyPet | null>(null);
+  const [myPets, setMyPets] = useState<LobbyPet[]>([]);
+  const [neighborPets, setNeighborPets] = useState<LobbyPet[]>([]);
+  const [localGuestPet, setLocalGuestPet] = useState<LobbyPet | null>(null);
+
+  const [activePet, setActivePet] = useState<LobbyPet | null>(null);
+  const [neighborIdx, setNeighborIdx] = useState(0);
+  const [speech, setSpeech] = useState("");
+  const [moodEmoji, setMoodEmoji] = useState("💛");
+  const [replySource, setReplySource] = useState<"ai" | "local">("local");
+
+  const [chatInput, setChatInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [floatingBurst, setFloatingBurst] = useState<string | null>(null);
+
+  // 10秒快速放上我家毛孩抽屜
+  const [showQuickSetup, setShowQuickSetup] = useState(false);
+  const [qName, setQName] = useState("");
+  const [qSpecies, setQSpecies] = useState("DOG");
+  const [qPersonality, setQPersonality] = useState("黏人精");
+  const [qAvatar, setQAvatar] = useState("");
+  const [qAllowNeighbor, setQAllowNeighbor] = useState(true);
+  const [savingQuick, setSavingQuick] = useState(false);
+
+  const selectPet = useCallback((pet: LobbyPet) => {
+    setActivePet(pet);
+    setSpeech(pet.greeting);
+    setMoodEmoji(pet.moodEmoji || "🐾");
+    setReplySource("local");
+  }, []);
+
+  const loadLobby = useCallback(async () => {
+    try {
+      const res = await fetch("/api/lobby", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      setIsLoggedIn(Boolean(data.isLoggedIn));
+      setMaji(data.maji || null);
+      setMyPets(data.myPets || []);
+      setNeighborPets(data.neighborPets || []);
+
+      const savedLocal = loadLocalGuestPet();
+      setLocalGuestPet(savedLocal);
+
+      if (data.myPets && data.myPets.length > 0) {
+        selectPet(data.myPets[0]);
+      } else if (savedLocal) {
+        selectPet(savedLocal);
+      } else if (data.maji) {
+        selectPet(data.maji);
+      }
+    } catch {
+      // ignore network blip
+    }
+  }, [selectPet]);
+
+  useEffect(() => {
+    loadLobby();
+  }, [loadLobby]);
+
+  function triggerBurst(emoji: string) {
+    setFloatingBurst(emoji);
+    setTimeout(() => setFloatingBurst(null), 900);
+  }
+
+  function handleCycleNeighbor() {
+    const pool: LobbyPet[] = [...neighborPets];
+    if (maji && (!activePet || !activePet.isMaji)) {
+      pool.push(maji);
+    }
+    if (pool.length === 0) {
+      if (maji) selectPet(maji);
+      return;
+    }
+    const nextIdx = neighborIdx % pool.length;
+    setNeighborIdx(nextIdx + 1);
+    selectPet(pool[nextIdx]);
+    triggerBurst("🐾");
+  }
+
+  function handleBackToMyPet() {
+    if (myPets.length > 0) {
+      const currentIdx = myPets.findIndex((p) => p.id === activePet?.id);
+      const next = myPets[(currentIdx + 1) % myPets.length];
+      selectPet(next);
+      triggerBurst("🏠");
+    } else if (localGuestPet) {
+      selectPet(localGuestPet);
+      triggerBurst("🏠");
+    }
+  }
+
+  async function handleQuickAction(action: "PAT" | "TREAT") {
+    if (!activePet || sending) return;
+    triggerBurst(action === "PAT" ? "💖" : "🦴");
+    setSending(true);
+    try {
+      const res = await fetch("/api/lobby", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          petId: activePet.id,
+          customPet:
+            activePet.id === "local-guest-pet"
+              ? {
+                  name: activePet.name,
+                  species: activePet.species,
+                  breed: activePet.breed,
+                  personality: activePet.personality,
+                }
+              : undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.reply) {
+        setSpeech(data.reply);
+        setMoodEmoji(data.moodEmoji || (action === "PAT" ? "🥰" : "🦴"));
+        setReplySource("local");
+
+        const nextPat =
+          activePet.id === "local-guest-pet"
+            ? activePet.lobbyPatCount + (action === "PAT" ? 1 : 0)
+            : data.lobbyPatCount ?? activePet.lobbyPatCount;
+        const nextTreat =
+          activePet.id === "local-guest-pet"
+            ? activePet.lobbyTreatCount + (action === "TREAT" ? 1 : 0)
+            : data.lobbyTreatCount ?? activePet.lobbyTreatCount;
+
+        const updated: LobbyPet = {
+          ...activePet,
+          lobbyPatCount: nextPat,
+          lobbyTreatCount: nextTreat,
+        };
+        setActivePet(updated);
+
+        if (activePet.id === "local-guest-pet") {
+          setLocalGuestPet(updated);
+          try {
+            localStorage.setItem(LOCAL_GUEST_PET_KEY, JSON.stringify(updated));
+          } catch {
+            // ignore
+          }
+        }
+      }
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleChatSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activePet || !chatInput.trim() || sending) return;
+    const msg = chatInput.trim();
+    setChatInput("");
+    setSending(true);
+    try {
+      const res = await fetch("/api/lobby", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "CHAT",
+          petId: activePet.id,
+          message: msg,
+          customPet:
+            activePet.id === "local-guest-pet"
+              ? {
+                  name: activePet.name,
+                  species: activePet.species,
+                  breed: activePet.breed,
+                  personality: activePet.personality,
+                }
+              : undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.reply) {
+        setSpeech(data.reply);
+        setMoodEmoji(data.moodEmoji || "🐾");
+        setReplySource(data.source === "ai" ? "ai" : "local");
+        triggerBurst(data.source === "ai" ? "✨" : "💬");
+      }
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function handleSaveQuickPet(e: React.FormEvent) {
+    e.preventDefault();
+    if (!qName.trim()) return;
+    setSavingQuick(true);
+    const chosenAvatar = qAvatar.trim() || BRAND.logoPhoto;
+
+    try {
+      if (isLoggedIn) {
+        const res = await fetch("/api/pets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: qName.trim(),
+            species: qSpecies,
+            breed: qSpecies === "CAT" ? "可愛貓咪" : qSpecies === "OTHER" ? "可愛毛孩" : "米克斯",
+            personality: qPersonality,
+            avatarUrl: chosenAvatar,
+            allowLobbyChat: qAllowNeighbor,
+          }),
+        });
+        if (res.ok) {
+          setShowQuickSetup(false);
+          setQName("");
+          setQAvatar("");
+          await loadLobby();
+          triggerBurst("🎉");
+          return;
+        }
+      }
+
+      // Lv.0 純訪客：直接存進瀏覽器，0 秒就能和自己上傳頭貼的毛孩互動！
+      const sound = qSpecies === "CAT" ? "喵" : qSpecies === "OTHER" ? "啾" : "汪";
+      const guestPet: LobbyPet = {
+        id: "local-guest-pet",
+        name: qName.trim(),
+        species: qSpecies,
+        breed: qSpecies === "CAT" ? "可愛貓咪" : qSpecies === "OTHER" ? "可愛毛孩" : "可愛狗狗",
+        avatarUrl: chosenAvatar,
+        personality: qPersonality,
+        city: "我的家",
+        district: "",
+        ownerName: "你",
+        isOwner: true,
+        isMaji: false,
+        allowLobbyChat: false,
+        lobbyPatCount: 0,
+        lobbyTreatCount: 0,
+        greeting: `${sound}！嗨～我是${qName.trim()}！我已經到大廳接待處報到囉，快摸摸我或跟我說話嘛 💛`,
+        moodEmoji: "💛",
+      };
+      try {
+        localStorage.setItem(LOCAL_GUEST_PET_KEY, JSON.stringify(guestPet));
+      } catch {
+        // ignore quota
+      }
+      setLocalGuestPet(guestPet);
+      selectPet(guestPet);
+      setShowQuickSetup(false);
+      setQName("");
+      setQAvatar("");
+      triggerBurst("🎉");
+    } finally {
+      setSavingQuick(false);
+    }
+  }
+
+  if (!activePet) {
+    return (
+      <div className="bg-[#fffaf0] rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-4 animate-pulse">
+        <div className="h-20 rounded-2xl bg-amber-100/70" />
+      </div>
+    );
+  }
+
+  const hasOwnPet = myPets.length > 0 || Boolean(localGuestPet);
+  const roleBadge = activePet.isMaji
+    ? "🐾 站長迎賓"
+    : activePet.isOwner
+    ? "🏠 我家寶貝"
+    : `🏘️ 鄰居串門子 · ${activePet.city}${activePet.district}`;
+
+  return (
+    <section
+      aria-label="總站大廳毛孩接待處"
+      className="relative rounded-3xl border-[3px] border-[#5c3d28] bg-gradient-to-b from-[#fff7e8] via-[#fffdf7] to-[#f8efe0] shadow-[0_5px_0_0_#3b2416] p-3.5 space-y-3 overflow-hidden"
+    >
+      {/* 頂部木質接待牌 + 切換毛孩按鈕 */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="bg-[#5c3d28] text-amber-100 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm shrink-0">
+            🛎️ 大廳接待處
+          </span>
+          <span
+            className={`text-[10px] font-black px-2 py-0.5 rounded-full border border-stone-900/20 truncate ${
+              activePet.isOwner
+                ? "bg-amber-200 text-stone-950"
+                : activePet.isMaji
+                ? "bg-orange-200 text-stone-950"
+                : "bg-sky-100 text-sky-900"
+            }`}
+          >
+            {roleBadge}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {hasOwnPet && (!activePet.isOwner || myPets.length > 1) && (
+            <button
+              type="button"
+              onClick={handleBackToMyPet}
+              className="btn-3d-sm bg-amber-200 text-stone-950 text-[10px] font-black px-2 py-1 rounded-xl inline-flex items-center gap-1"
+            >
+              <Home className="w-3 h-3" />
+              {activePet.isOwner ? "換我家另一隻" : "回我家毛孩"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleCycleNeighbor}
+            className="btn-3d-sm bg-white text-stone-900 text-[10px] font-black px-2 py-1 rounded-xl inline-flex items-center gap-1"
+            title="拜訪台灣各地鄰居的毛孩"
+          >
+            <RefreshCw className="w-3 h-3 text-orange-600" />
+            換鄰居毛孩
+          </button>
+        </div>
+      </div>
+
+      {/* 主舞台：毛孩圓形大頭貼 + 撒嬌對話氣泡 */}
+      <div className="flex items-start gap-3">
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => handleQuickAction("PAT")}
+            title={`摸摸 ${activePet.name} 的頭`}
+            className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-[3px] border-stone-900 shadow-[0_3px_0_0_#1c1917] bg-white transition-transform active:scale-95 ${
+              floatingBurst ? "scale-110" : "hover:scale-105"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={activePet.avatarUrl || BRAND.logoPhoto}
+              alt={activePet.name}
+              className="w-full h-full object-cover"
+            />
+          </button>
+
+          {/* 心情小氣泡 */}
+          <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-stone-900 flex items-center justify-center text-xs shadow-sm">
+            {moodEmoji}
+          </span>
+
+          {/* 互動愛心／骨頭噴發動畫 */}
+          {floatingBurst && (
+            <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-xl animate-bounce">
+              {floatingBurst}
+            </span>
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-sm font-black text-stone-950 truncate">
+                {activePet.name}
+              </span>
+              <span className="text-[10px] font-extrabold text-stone-500 truncate">
+                {activePet.personality || activePet.breed}
+              </span>
+            </div>
+            {replySource === "ai" && (
+              <span className="shrink-0 inline-flex items-center gap-0.5 text-[9px] font-black bg-violet-100 text-violet-800 border border-violet-300 px-1.5 py-0.5 rounded-full">
+                <Sparkles className="w-2.5 h-2.5" />
+                AI
+              </span>
+            )}
+          </div>
+
+          {/* 對話氣泡 */}
+          <div className="relative bg-white rounded-2xl rounded-tl-sm border-2 border-stone-900 px-3 py-2 shadow-[0_2px_0_0_#1c1917]">
+            <p className="text-xs font-extrabold text-stone-800 leading-relaxed">
+              {sending ? `（${activePet.name} 歪著頭思考中…🐾）` : speech}
+            </p>
+          </div>
+
+          {/* 暖心互動統計 */}
+          <div className="flex items-center justify-between text-[10px] font-bold text-stone-500 px-0.5">
+            <span>
+              💖 被摸 {activePet.lobbyPatCount} 次 · 🦴 收到 {activePet.lobbyTreatCount} 零食
+            </span>
+            {!activePet.isOwner && !activePet.isMaji && (
+              <span className="truncate">飼主：{activePet.ownerName}</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 一鍵快速互動鈕（免打字也能玩！） */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <button
+          type="button"
+          onClick={() => handleQuickAction("PAT")}
+          disabled={sending}
+          className="btn-3d-sm bg-rose-100 hover:bg-rose-200 text-stone-950 text-[11px] font-black px-2.5 py-1.5 rounded-xl"
+        >
+          👋 摸摸頭
+        </button>
+        <button
+          type="button"
+          onClick={() => handleQuickAction("TREAT")}
+          disabled={sending}
+          className="btn-3d-sm bg-amber-200 hover:bg-amber-300 text-stone-950 text-[11px] font-black px-2.5 py-1.5 rounded-xl"
+        >
+          🦴 給零食
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowQuickSetup((v) => !v)}
+          className="btn-3d-sm bg-emerald-100 hover:bg-emerald-200 text-stone-950 text-[11px] font-black px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 ml-auto"
+        >
+          <Camera className="w-3 h-3" />
+          {hasOwnPet ? "新增／換我家毛孩" : "📸 10秒換成我家毛孩"}
+        </button>
+      </div>
+
+      {/* 10秒快速設定我家毛孩（訪客 & 會員都能立刻上傳大頭貼跟自家寶貝對話） */}
+      {showQuickSetup && (
+        <form
+          onSubmit={handleSaveQuickPet}
+          className="bg-white rounded-2xl border-2 border-stone-900 p-3 space-y-2.5 shadow-inner"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-stone-950">
+              📸 放上我家毛孩大頭照，讓牠在大廳迎接你！
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowQuickSetup(false)}
+              className="p-1 rounded-full bg-stone-100 text-stone-600"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <ImageUploader
+            value={qAvatar}
+            onChange={setQAvatar}
+            label="上傳毛孩大頭照（不傳會自動套用總站黃金獵犬 Logo）"
+          />
+
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              required
+              maxLength={24}
+              value={qName}
+              onChange={(e) => setQName(e.target.value)}
+              placeholder="毛孩名字（例：豆豆）"
+              className="bg-stone-50 border-2 border-stone-300 focus:border-stone-900 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none"
+            />
+            <div className="flex gap-1">
+              {SPECIES_OPTIONS.map((sp) => (
+                <button
+                  key={sp.id}
+                  type="button"
+                  onClick={() => setQSpecies(sp.id)}
+                  className={`flex-1 rounded-xl border-2 text-[10px] font-black py-1.5 ${
+                    qSpecies === sp.id
+                      ? "bg-amber-300 border-stone-900 text-stone-950"
+                      : "bg-stone-50 border-stone-300 text-stone-600"
+                  }`}
+                >
+                  {sp.label.split(" ")[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1">
+            {PERSONALITY_CHIPS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setQPersonality(tag)}
+                className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                  qPersonality === tag
+                    ? "bg-stone-900 text-amber-300 border-stone-900"
+                    : "bg-stone-50 text-stone-700 border-stone-300"
+                }`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+
+          {isLoggedIn ? (
+            <label className="flex items-center gap-2 text-[11px] font-bold text-stone-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={qAllowNeighbor}
+                onChange={(e) => setQAllowNeighbor(e.target.checked)}
+                className="accent-orange-500"
+              />
+              🏡 允許台灣其他鄰居在大廳跟牠打招呼（隨時可關閉）
+            </label>
+          ) : (
+            <p className="text-[10px] font-bold text-amber-800 bg-amber-50 rounded-xl px-2.5 py-1.5">
+              💡 免登入可直接試玩！日後領取訪客通行證或 Google 登入即可永久同步到雲端。
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={savingQuick || !qName.trim()}
+            className="w-full btn-3d-sm bg-amber-300 text-stone-950 py-2 rounded-xl text-xs font-black disabled:opacity-50"
+          >
+            {savingQuick ? "報到中…" : "✨ 讓牠馬上到大廳迎接我！"}
+          </button>
+        </form>
+      )}
+
+      {/* 簡短打字對話欄 */}
+      <form onSubmit={handleChatSubmit} className="flex items-center gap-1.5">
+        <input
+          type="text"
+          maxLength={100}
+          value={chatInput}
+          onChange={(e) => setChatInput(e.target.value)}
+          placeholder={`跟 ${activePet.name} 說句話…（例：今天好累喔）`}
+          className="flex-1 min-w-0 bg-white border-2 border-stone-900 rounded-2xl px-3 py-2 text-xs font-bold text-stone-900 placeholder:text-stone-400 outline-none focus:ring-2 focus:ring-amber-300"
+        />
+        <button
+          type="submit"
+          disabled={sending || !chatInput.trim()}
+          className="btn-3d-sm bg-orange-400 text-stone-950 px-3 py-2 rounded-2xl text-xs font-black inline-flex items-center gap-1 shrink-0 disabled:opacity-50"
+        >
+          <Send className="w-3.5 h-3.5" />
+          送出
+        </button>
+      </form>
+    </section>
+  );
+}

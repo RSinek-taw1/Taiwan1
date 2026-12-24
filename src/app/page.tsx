@@ -21,6 +21,7 @@ import { TaiwanVectorMap } from "@/components/TaiwanVectorMap";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
+import { LobbyPetReception } from "@/components/LobbyPetReception";
 import { PetStationFloorplan, type RoomId } from "@/components/PetStationFloorplan";
 import type { RadarPin } from "@/components/PetRadarMap";
 
@@ -438,14 +439,16 @@ export default function HomePage() {
           </button>
         )}
 
-        {/* 品牌溫度簡介 + 固定位置 3×3 立體隔間總部導覽 */}
+        {/* 品牌溫度簡介 + 大廳毛孩接待處 + 固定位置 3×3 立體隔間總部導覽 */}
         <section className="space-y-3">
           <div className="bg-white rounded-2xl border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] px-3.5 py-2.5">
             <p className="text-xs font-extrabold text-stone-700 leading-relaxed">
               🐾 <span className="text-stone-950 font-black">{BRAND.subtitle}</span>
-              ——所有功能都固定在下方 9 間專屬隔間裡，一眼找到你想去的地方！
+              ——先在大廳跟毛孩打聲招呼，再從下方 9 間專屬隔間一眼前往想去的地方！
             </p>
           </div>
+
+          <LobbyPetReception />
 
           <Suspense fallback={null}>
             <PetStationFloorplan
