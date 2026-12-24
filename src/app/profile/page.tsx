@@ -11,8 +11,9 @@ import {
   PawPrint,
   HeartHandshake,
   Sparkles,
+  Camera,
 } from "lucide-react";
-import { TAIWAN_DISTRICTS } from "@/lib/petConstants";
+import { BRAND, TAIWAN_DISTRICTS } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
@@ -23,6 +24,7 @@ interface ProfileUser {
   id: string;
   displayName: string;
   email: string | null;
+  image?: string | null;
   provider?: string;
   city: string;
   district: string;
@@ -33,11 +35,31 @@ interface ProfileUser {
   keeperHelpCount: number;
 }
 
+interface MyPetItem {
+  id: string;
+  name: string;
+  breed: string;
+  avatarUrl: string;
+}
+
 export default function ProfilePage() {
   const [user, setUser] = useState<ProfileUser | null>(null);
+  const [myPets, setMyPets] = useState<MyPetItem[]>([]);
   const [isGuest, setIsGuest] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // 個人大頭貼編輯狀態
+  const [editingAvatar, setEditingAvatar] = useState(false);
+  const [avatarDraft, setAvatarDraft] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingAvatar, setSavingAvatar] = useState(false);
+  const [avatarMsg, setAvatarMsg] = useState("");
+
+  // 毛孩大頭貼快速更換狀態
+  const [editingPet, setEditingPet] = useState<MyPetItem | null>(null);
+  const [petAvatarDraft, setPetAvatarDraft] = useState("");
+  const [savingPetAvatar, setSavingPetAvatar] = useState(false);
 
   const [city, setCity] = useState("台北市");
   const [district, setDistrict] = useState("大安區");
@@ -50,17 +72,26 @@ export default function ProfilePage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/keeper/apply", { cache: "no-store" });
+      const [res, petsRes] = await Promise.all([
+        fetch("/api/keeper/apply", { cache: "no-store" }),
+        fetch("/api/pets", { cache: "no-store" }),
+      ]);
       if (res.ok) {
         const d = await res.json();
         if (d.isLoggedIn && d.user) {
           setUser(d.user);
+          setAvatarDraft(d.user.image || BRAND.logoPhoto);
+          setNameDraft(d.user.displayName || "");
           setIsGuest(Boolean(d.isGuest || d.user.provider === "guest"));
           setCity(d.user.city || "台北市");
           setDistrict(d.user.district || TAIWAN_DISTRICTS[d.user.city || "台北市"]?.[0] || "");
           if (d.user.keeperDistricts) setKeeperDistricts(d.user.keeperDistricts);
           if (d.user.keeperExperience) setKeeperExperience(d.user.keeperExperience);
         }
+      }
+      if (petsRes.ok) {
+        const pd = await petsRes.json();
+        setMyPets(pd.myPets || []);
       }
     } finally {
       setLoading(false);
@@ -70,6 +101,49 @@ export default function ProfilePage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  async function handleSaveMyAvatar(useLogo?: boolean) {
+    setSavingAvatar(true);
+    setAvatarMsg("");
+    try {
+      const nextImg = useLogo ? BRAND.logoPhoto : avatarDraft || BRAND.logoPhoto;
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          image: nextImg,
+          displayName: nameDraft.trim() || undefined,
+        }),
+      });
+      if (res.ok) {
+        setAvatarDraft(nextImg);
+        setAvatarMsg("✅ 已更新你的大頭貼與暱稱！");
+        setEditingAvatar(false);
+        load();
+      }
+    } finally {
+      setSavingAvatar(false);
+    }
+  }
+
+  async function handleSavePetAvatar(useLogo?: boolean) {
+    if (!editingPet) return;
+    setSavingPetAvatar(true);
+    try {
+      const nextImg = useLogo ? BRAND.logoPhoto : petAvatarDraft || BRAND.logoPhoto;
+      const res = await fetch(`/api/pets/${editingPet.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatarUrl: nextImg }),
+      });
+      if (res.ok) {
+        setEditingPet(null);
+        load();
+      }
+    } finally {
+      setSavingPetAvatar(false);
+    }
+  }
 
   async function handleApplyKeeper(e: React.FormEvent) {
     e.preventDefault();
@@ -132,41 +206,147 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen px-3.5 pt-4 pb-10 space-y-4">
-      {/* 飼主身分卡片 */}
+      {/* 飼主身分卡片（含更換個人大頭貼與一鍵套用 Logo） */}
       <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-5 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h1 className="text-lg font-black text-stone-950">
-                {user.displayName}
-              </h1>
-              {isGuest ? (
-                <span className="text-xs font-black bg-amber-200 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
-                  🐾 Lv.1 訪客通行證
-                </span>
-              ) : user.isVerifiedKeeper ? (
-                <span className="text-xs font-black bg-amber-300 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
-                  🏅 認證良人
-                </span>
-              ) : (
-                <span className="text-xs font-black bg-emerald-200 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
-                  ✅ Lv.2 正式飼主
-                </span>
-              )}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setEditingAvatar((v) => !v)}
+              className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] bg-white shrink-0 group"
+              title="點此更換個人大頭貼"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={user.image || BRAND.logoPhoto}
+                alt={user.displayName}
+                className="w-full h-full object-cover"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-stone-950/75 text-white text-[9px] font-black py-0.5 text-center">
+                換頭貼
+              </span>
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h1 className="text-lg font-black text-stone-950 truncate">
+                  {user.displayName}
+                </h1>
+                {isGuest ? (
+                  <span className="text-xs font-black bg-amber-200 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
+                    🐾 Lv.1 訪客通行證
+                  </span>
+                ) : user.isVerifiedKeeper ? (
+                  <span className="text-xs font-black bg-amber-300 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
+                    🏅 認證良人
+                  </span>
+                ) : (
+                  <span className="text-xs font-black bg-emerald-200 text-stone-950 px-2.5 py-0.5 rounded-full border border-stone-900">
+                    ✅ Lv.2 正式飼主
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-bold text-stone-500 mt-0.5">
+                {user.city}
+                {user.district} · 已協助 {user.keeperHelpCount} 次毛孩互助
+              </p>
+              <button
+                type="button"
+                onClick={() => setEditingAvatar((v) => !v)}
+                className="mt-1 inline-flex items-center gap-1 text-[11px] font-black text-orange-700 hover:underline"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                {editingAvatar ? "收起頭貼設定" : "更換我的大頭貼／暱稱"}
+              </button>
             </div>
-            <p className="text-xs font-bold text-stone-500 mt-0.5">
-              {user.city}
-              {user.district} · 已協助 {user.keeperHelpCount} 次毛孩互助
-            </p>
           </div>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="text-xs font-black text-stone-500 hover:text-rose-600 inline-flex items-center gap-1"
+            className="text-xs font-black text-stone-500 hover:text-rose-600 inline-flex items-center gap-1 shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
             登出
           </button>
         </div>
+
+        {avatarMsg && (
+          <p className="text-xs font-black text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2">
+            {avatarMsg}
+          </p>
+        )}
+
+        {editingAvatar && (
+          <div className="bg-[#FAF6F0] rounded-2xl border-2 border-stone-900 p-3.5 space-y-3">
+            <ImageUploader
+              value={avatarDraft === BRAND.logoPhoto ? "" : avatarDraft}
+              onChange={(val) => setAvatarDraft(val || BRAND.logoPhoto)}
+              label="上傳你的個人大頭貼（選填，不想上傳可直接用總站 Logo）"
+              aspectClass="h-32"
+            />
+            <div>
+              <label className="text-xs font-black text-stone-800">顯示暱稱</label>
+              <input
+                value={nameDraft}
+                onChange={(e) => setNameDraft(e.target.value)}
+                maxLength={24}
+                placeholder="輸入想顯示的飼主暱稱"
+                className="w-full rounded-xl border-2 border-stone-300 px-3 py-2 text-sm font-bold bg-white mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={savingAvatar}
+                onClick={() => handleSaveMyAvatar(true)}
+                className="btn-3d-sm bg-white text-stone-950 py-2 px-2.5 rounded-xl text-xs font-black"
+              >
+                🐾 用總站 Logo 取代
+              </button>
+              <button
+                type="button"
+                disabled={savingAvatar}
+                onClick={() => handleSaveMyAvatar(false)}
+                className="btn-3d-sm bg-amber-300 text-stone-950 py-2 px-2.5 rounded-xl text-xs font-black"
+              >
+                {savingAvatar ? "儲存中…" : "✅ 儲存頭貼與暱稱"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 我的毛孩大頭貼快速管理 */}
+        {myPets.length > 0 && (
+          <div className="bg-amber-50/70 rounded-2xl border border-amber-200 p-3 space-y-2">
+            <div className="text-xs font-black text-stone-900">
+              🐶 我的毛孩大頭貼（點毛孩可隨時更換照片或改用 Logo）
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {myPets.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setEditingPet(p);
+                    setPetAvatarDraft(p.avatarUrl || BRAND.logoPhoto);
+                  }}
+                  className="flex items-center gap-2 bg-white border-2 border-stone-900 rounded-2xl px-2.5 py-1.5 shrink-0 hover:bg-amber-100 transition"
+                >
+                  <div className="w-9 h-9 rounded-full overflow-hidden border border-stone-900 bg-white">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.avatarUrl || BRAND.logoPhoto}
+                      alt={p.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="text-left">
+                    <div className="text-xs font-black text-stone-950">{p.name}</div>
+                    <div className="text-[10px] font-bold text-orange-700">📷 換頭貼</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-2 pt-1">
           <Link
@@ -352,6 +532,47 @@ export default function ProfilePage() {
         </form>
         )}
       </section>
+
+      {/* 更換毛孩大頭貼彈窗 */}
+      {editingPet && (
+        <div
+          className="fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3"
+          onClick={() => setEditingPet(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-3xl border-2 border-stone-900 p-5 space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-black text-stone-950">
+              📷 更換「{editingPet.name}」的大頭貼
+            </h3>
+            <ImageUploader
+              value={petAvatarDraft === BRAND.logoPhoto ? "" : petAvatarDraft}
+              onChange={(val) => setPetAvatarDraft(val || BRAND.logoPhoto)}
+              label="上傳毛孩新照片（選填，不想上傳可用總站 Logo）"
+              aspectClass="h-36"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={savingPetAvatar}
+                onClick={() => handleSavePetAvatar(true)}
+                className="btn-3d-sm bg-white text-stone-950 py-2.5 rounded-2xl text-xs font-black"
+              >
+                🐾 用總站 Logo 取代
+              </button>
+              <button
+                type="button"
+                disabled={savingPetAvatar}
+                onClick={() => handleSavePetAvatar(false)}
+                className="btn-3d-sm bg-amber-300 text-stone-950 py-2.5 rounded-2xl text-xs font-black"
+              >
+                {savingPetAvatar ? "儲存中…" : "✅ 儲存毛孩頭貼"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <LoginPromptModal
         open={upgradeModalOpen}

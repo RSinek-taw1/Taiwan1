@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { applyPrivacyJitter } from "@/lib/geoPrivacy";
+import { BRAND } from "@/lib/petConstants";
 
 export async function GET() {
   const session = await auth();
@@ -60,7 +61,10 @@ export async function POST(req: NextRequest) {
       gender: String(body?.gender || "未知"),
       birthDate: String(body?.birthDate || "").slice(0, 20),
       weightKg: body?.weightKg ? Number(body.weightKg) : null,
-      avatarUrl: typeof body?.avatarUrl === "string" ? body.avatarUrl.slice(0, 400000) : "",
+      avatarUrl:
+        typeof body?.avatarUrl === "string" && body.avatarUrl.trim()
+          ? body.avatarUrl.trim().slice(0, 400000)
+          : BRAND.logoPhoto,
       personality: String(body?.personality || "").slice(0, 120),
       careNotes: String(body?.careNotes || "").slice(0, 300),
       vetName: String(body?.vetName || "").slice(0, 100),

@@ -839,8 +839,15 @@ export default function HomePage() {
 
                   {/* 底部操作列 */}
                   <div className="flex items-center justify-between pt-2 border-t border-stone-100 gap-2">
-                    <div className="text-[11px] font-bold text-stone-600 truncate flex items-center gap-1">
-                      <span>發起人：</span>
+                    <div className="text-[11px] font-bold text-stone-600 truncate flex items-center gap-1.5">
+                      <span className="w-6 h-6 rounded-full overflow-hidden border border-stone-900 bg-white shrink-0 inline-block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.author.image || BRAND.logoPhoto}
+                          alt={item.author.displayName}
+                          className="w-full h-full object-cover"
+                        />
+                      </span>
                       <span className="font-black text-stone-900 truncate">
                         {item.author.displayName}
                       </span>

@@ -58,9 +58,9 @@ function buildAvatarPinHtml(pin: RadarPin, isSelected: boolean) {
       : "#059669";
   const size = isSelected ? 54 : 46;
 
-  const avatarContent = pin.avatarUrl
-    ? `<img src="${escapeHtml(pin.avatarUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" />`
-    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fef3c7;border-radius:9999px;">🐶</div>`;
+  const avatarContent = `<img src="${escapeHtml(
+    pin.avatarUrl || "/icons/pet-station-logo.jpg"
+  )}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" />`;
 
   return `
     <div style="position:relative;width:${size}px;height:${size}px;transform:translate(-50%,-50%);transition:transform .15s ease;">

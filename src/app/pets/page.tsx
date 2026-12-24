@@ -292,7 +292,7 @@ export default function PetsDiaryPage() {
                   <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-stone-900 bg-amber-50">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={p.avatarUrl || BRAND.directorPhoto}
+                      src={p.avatarUrl || BRAND.logoPhoto}
                       alt={p.name}
                       className="w-full h-full object-cover"
                     />
@@ -441,11 +441,18 @@ export default function PetsDiaryPage() {
             </div>
             <form onSubmit={handleCreatePet} className="space-y-3">
               <ImageUploader
-                value={petAvatar}
+                value={petAvatar === BRAND.logoPhoto ? "" : petAvatar}
                 onChange={setPetAvatar}
-                label="毛孩大頭貼"
+                label="毛孩大頭貼（選填，不上傳自動使用總站 Logo）"
                 aspectClass="h-36"
               />
+              <button
+                type="button"
+                onClick={() => setPetAvatar(BRAND.logoPhoto)}
+                className="w-full py-1.5 px-3 rounded-xl border border-stone-300 bg-[#FAF6F0] text-[11px] font-black text-stone-700 hover:bg-amber-100 transition"
+              >
+                🐾 不想上傳照片？點此直接用總站 Logo 當頭貼
+              </button>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-xs font-black text-stone-800">毛孩名字 *</label>

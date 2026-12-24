@@ -13,6 +13,7 @@ export async function GET() {
       id: true,
       displayName: true,
       email: true,
+      image: true,
       provider: true,
       city: true,
       district: true,
