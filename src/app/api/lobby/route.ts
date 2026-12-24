@@ -76,30 +76,50 @@ export async function GET() {
   const isGuest =
     (session?.user as { provider?: string } | undefined)?.provider === "guest";
 
-  const [myRawPets, neighborRawPets] = await Promise.all([
-    userId
-      ? prisma.pet.findMany({
-          where: { ownerId: userId, isPassedAway: false },
-          orderBy: { createdAt: "asc" },
-          take: 10,
-          include: {
-            owner: { select: { displayName: true } },
-          },
-        })
-      : Promise.resolve([]),
-    prisma.pet.findMany({
-      where: {
-        isPassedAway: false,
-        allowLobbyChat: true,
-        ...(userId ? { ownerId: { not: userId } } : {}),
-      },
-      orderBy: { updatedAt: "desc" },
-      take: 18,
-      include: {
-        owner: { select: { displayName: true } },
-      },
-    }),
-  ]);
+  let myRawPets: Array<{
+    id: string;
+    name: string;
+    species: string;
+    breed: string;
+    avatarUrl: string;
+    personality: string;
+    city: string;
+    district: string;
+    allowLobbyChat: boolean;
+    lobbyPatCount: number;
+    lobbyTreatCount: number;
+    owner: { displayName: string } | null;
+  }> = [];
+  let neighborRawPets: typeof myRawPets = [];
+
+  try {
+    [myRawPets, neighborRawPets] = await Promise.all([
+      userId
+        ? prisma.pet.findMany({
+            where: { ownerId: userId, isPassedAway: false },
+            orderBy: { createdAt: "asc" },
+            take: 10,
+            include: {
+              owner: { select: { displayName: true } },
+            },
+          })
+        : Promise.resolve([]),
+      prisma.pet.findMany({
+        where: {
+          isPassedAway: false,
+          allowLobbyChat: true,
+          ...(userId ? { ownerId: { not: userId } } : {}),
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 18,
+        include: {
+          owner: { select: { displayName: true } },
+        },
+      }),
+    ]);
+  } catch (err) {
+    console.error("[GET /api/lobby] DB fallback to Maji:", err);
+  }
 
   const myPets: LobbyPetDTO[] = myRawPets.map((p) =>
     withGreeting({
