@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { RoomIllustration } from "@/components/RoomIllustrations";
 
 export type RoomId =
   | "SOS"
@@ -334,21 +335,9 @@ export function PetStationFloorplan({
                   </div>
                 )}
 
-                {/* 房間內部可愛立體陳設小場景 */}
-                <div className="w-full flex items-center justify-center gap-1 pt-2 pb-1">
-                  <span className="text-xs opacity-80 -translate-y-0.5">
-                    {room.propLeft}
-                  </span>
-                  <span
-                    className={`${
-                      compact ? "text-2xl" : "text-[28px]"
-                    } leading-none drop-shadow-sm group-hover:scale-110 transition-transform`}
-                  >
-                    {room.sceneEmoji}
-                  </span>
-                  <span className="text-xs opacity-80 translate-y-0.5">
-                    {room.propRight}
-                  </span>
+                {/* 房間內部統一繪本風立體小場景 */}
+                <div className="w-full flex items-center justify-center pt-1.5 pb-0.5">
+                  <RoomIllustration roomId={room.id} compact={compact} />
                 </div>
 
                 {/* 房間門牌膠囊（完全比照參考圖底部彩色圓角名牌！） */}

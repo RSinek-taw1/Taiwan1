@@ -1,9 +1,41 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw, Send, Sparkles, Camera, Home, X } from "lucide-react";
+import { RefreshCw, Send, Sparkles, Camera, Home, X, Bell, ChevronDown, ChevronUp, CheckCheck } from "lucide-react";
 import { BRAND } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
+
+interface LobbyInteraction {
+  id: string;
+  petId: string;
+  petName: string;
+  petAvatarUrl: string;
+  actorName: string;
+  actorCity: string;
+  action: "PAT" | "TREAT" | "CHAT";
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+function formatRelativeTime(iso: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return "剛剛";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分鐘前`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小時前`;
+  return `${Math.floor(diffSec / 86400)} 天前`;
+}
+
+function describeInteraction(item: LobbyInteraction): string {
+  const from = item.actorCity ? `${item.actorCity}・${item.actorName}` : item.actorName;
+  if (item.action === "TREAT") return `${from} 送了零食給 ${item.petName} 🦴`;
+  if (item.action === "CHAT") {
+    return item.message
+      ? `${from} 對 ${item.petName} 說：「${item.message}」`
+      : `${from} 跟 ${item.petName} 打了招呼 💬`;
+  }
+  return `${from} 剛剛摸了 ${item.petName} 的頭 💖`;
+}
 
 interface LobbyPet {
   id: string;
@@ -78,6 +110,9 @@ export function LobbyPetReception() {
   const [myPets, setMyPets] = useState<LobbyPet[]>([]);
   const [neighborPets, setNeighborPets] = useState<LobbyPet[]>([]);
   const [localGuestPet, setLocalGuestPet] = useState<LobbyPet | null>(null);
+  const [recentInteractions, setRecentInteractions] = useState<LobbyInteraction[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [showInteractions, setShowInteractions] = useState(false);
 
   const [activePet, setActivePet] = useState<LobbyPet | null>(null);
   const [neighborIdx, setNeighborIdx] = useState(0);
@@ -114,6 +149,8 @@ export function LobbyPetReception() {
       setMaji(data.maji || null);
       setMyPets(data.myPets || []);
       setNeighborPets(data.neighborPets || []);
+      setRecentInteractions(data.recentInteractions || []);
+      setUnreadCount(Number(data.unreadInteractionCount || 0));
 
       const savedLocal = loadLocalGuestPet();
       setLocalGuestPet(savedLocal);
@@ -137,6 +174,27 @@ export function LobbyPetReception() {
   function triggerBurst(emoji: string) {
     setFloatingBurst(emoji);
     setTimeout(() => setFloatingBurst(null), 900);
+  }
+
+  async function markInteractionsRead() {
+    if (unreadCount <= 0) return;
+    setUnreadCount(0);
+    setRecentInteractions((prev) => prev.map((it) => ({ ...it, isRead: true })));
+    try {
+      await fetch("/api/lobby", { method: "PATCH" });
+    } catch {
+      // ignore
+    }
+  }
+
+  function toggleInteractionsPanel() {
+    setShowInteractions((prev) => {
+      const next = !prev;
+      if (next && unreadCount > 0) {
+        void markInteractionsRead();
+      }
+      return next;
+    });
   }
 
   function handleCycleNeighbor() {
@@ -601,6 +659,97 @@ export function LobbyPetReception() {
           送出
         </button>
       </form>
+
+      {/* 鄰居剛剛摸了你家毛孩 — 溫馨互動通知紀錄 */}
+      {isLoggedIn && myPets.length > 0 && (
+        <div className="pt-1 border-t border-amber-200/80">
+          {recentInteractions.length > 0 ? (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={toggleInteractionsPanel}
+                className={`w-full flex items-center justify-between gap-2 rounded-2xl px-3 py-2 border-2 transition-colors text-left ${
+                  unreadCount > 0
+                    ? "bg-rose-50 border-rose-400 hover:bg-rose-100/80"
+                    : "bg-amber-50/80 border-amber-300 hover:bg-amber-100/70"
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`shrink-0 inline-flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-full ${
+                      unreadCount > 0
+                        ? "bg-rose-500 text-white animate-pulse"
+                        : "bg-amber-200 text-stone-900"
+                    }`}
+                  >
+                    <Bell className="w-3 h-3" />
+                    {unreadCount > 0 ? `${unreadCount} 則新摸摸` : "鄰居足跡"}
+                  </span>
+                  <span className="text-[11px] font-extrabold text-stone-800 truncate">
+                    {describeInteraction(recentInteractions[0])}
+                  </span>
+                </div>
+                <span className="shrink-0 text-stone-500">
+                  {showInteractions ? (
+                    <ChevronUp className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </span>
+              </button>
+
+              {showInteractions && (
+                <div className="bg-white rounded-2xl border-2 border-stone-900 p-2.5 space-y-2 shadow-inner">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-[11px] font-black text-stone-900">
+                      💌 最近來找我家毛孩玩的鄰居
+                    </span>
+                    <button
+                      type="button"
+                      onClick={markInteractionsRead}
+                      className="text-[10px] font-black text-amber-800 hover:text-stone-950 inline-flex items-center gap-0.5"
+                    >
+                      <CheckCheck className="w-3 h-3" />
+                      全部已讀
+                    </button>
+                  </div>
+                  <div className="max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
+                    {recentInteractions.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`flex items-start gap-2 rounded-xl px-2.5 py-1.5 border ${
+                          item.isRead
+                            ? "bg-stone-50 border-stone-200"
+                            : "bg-rose-50/70 border-rose-200"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.petAvatarUrl || BRAND.logoPhoto}
+                          alt={item.petName}
+                          className="w-7 h-7 rounded-full object-cover border border-stone-900 shrink-0 mt-0.5"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[11px] font-extrabold text-stone-800 leading-snug">
+                            {describeInteraction(item)}
+                          </p>
+                          <p className="text-[10px] font-bold text-stone-400 mt-0.5">
+                            {formatRelativeTime(item.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="text-[10px] font-bold text-stone-500 text-center py-0.5">
+              💌 當鄰居在大廳摸摸你家毛孩或送零食時，溫馨足跡會顯示在這裡喔！
+            </p>
+          )}
+        </div>
+      )}
     </section>
   );
 }

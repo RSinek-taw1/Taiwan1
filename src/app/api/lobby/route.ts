@@ -8,6 +8,19 @@ import {
   type LobbyPetProfile,
 } from "@/lib/petAi";
 
+export interface LobbyInteractionDTO {
+  id: string;
+  petId: string;
+  petName: string;
+  petAvatarUrl: string;
+  actorName: string;
+  actorCity: string;
+  action: "PAT" | "TREAT" | "CHAT";
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export interface LobbyPetDTO {
   id: string;
   name: string;
@@ -126,6 +139,47 @@ export async function GET() {
     })
   );
 
+  const myPetIds = myRawPets.map((p) => p.id);
+  let recentInteractions: LobbyInteractionDTO[] = [];
+  let unreadInteractionCount = 0;
+
+  if (myPetIds.length > 0) {
+    try {
+      const [recentInteractionsRaw, unreadCount] = await Promise.all([
+        prisma.petLobbyInteraction.findMany({
+          where: { petId: { in: myPetIds } },
+          orderBy: { createdAt: "desc" },
+          take: 15,
+          include: {
+            pet: { select: { id: true, name: true, avatarUrl: true } },
+          },
+        }),
+        prisma.petLobbyInteraction.count({
+          where: { petId: { in: myPetIds }, isRead: false },
+        }),
+      ]);
+
+      unreadInteractionCount = unreadCount;
+      recentInteractions = recentInteractionsRaw.map((item) => ({
+        id: item.id,
+        petId: item.petId,
+        petName: item.pet.name,
+        petAvatarUrl: item.pet.avatarUrl || BRAND.logoPhoto,
+        actorName: item.actorName || "暖心鄰居",
+        actorCity: item.actorCity || "",
+        action:
+          item.action === "TREAT" || item.action === "CHAT"
+            ? item.action
+            : "PAT",
+        message: item.message || "",
+        isRead: item.isRead,
+        createdAt: item.createdAt.toISOString(),
+      }));
+    } catch {
+      // 尚未建立互動表時優雅降級，不影響大廳主畫面
+    }
+  }
+
   return NextResponse.json({
     isLoggedIn: Boolean(userId),
     isGuest,
@@ -133,7 +187,34 @@ export async function GET() {
     maji: withGreeting(MAJI_PET),
     myPets,
     neighborPets,
+    recentInteractions,
+    unreadInteractionCount,
   });
+}
+
+/**
+ * PATCH /api/lobby
+ * 飼主將「鄰居摸摸／零食／打招呼」溫馨通知全部標記為已讀
+ */
+export async function PATCH() {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const myPets = await prisma.pet.findMany({
+    where: { ownerId: userId },
+    select: { id: true },
+  });
+  const myPetIds = myPets.map((p) => p.id);
+  if (myPetIds.length > 0) {
+    await prisma.petLobbyInteraction.updateMany({
+      where: { petId: { in: myPetIds }, isRead: false },
+      data: { isRead: true },
+    });
+  }
+  return NextResponse.json({ ok: true });
 }
 
 /**
@@ -195,6 +276,40 @@ export async function POST(req: NextRequest) {
     };
   }
 
+  // 輔助函式：當鄰居／訪客與別人的毛孩互動時，寫入溫馨通知給飼主
+  async function recordNeighborInteraction(
+    interactionAction: "PAT" | "TREAT" | "CHAT",
+    interactionMsg = ""
+  ) {
+    if (!dbPetId || profile.isOwner) return;
+    try {
+      let actorName = "暖心愛狗訪客";
+      let actorCity = "";
+      if (userId) {
+        const actor = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { displayName: true, city: true, district: true },
+        });
+        if (actor) {
+          actorName = actor.displayName || "暖心鄰居";
+          actorCity = `${actor.city || ""}${actor.district || ""}`.trim();
+        }
+      }
+      await prisma.petLobbyInteraction.create({
+        data: {
+          petId: dbPetId,
+          actorUserId: userId,
+          actorName,
+          actorCity,
+          action: interactionAction,
+          message: interactionMsg.slice(0, 48),
+        },
+      });
+    } catch {
+      // 通知寫入失敗不影響主互動體驗
+    }
+  }
+
   if (action === "PAT" || action === "TREAT") {
     if (dbPetId) {
       const updated = await prisma.pet.update({
@@ -207,6 +322,7 @@ export async function POST(req: NextRequest) {
       });
       patCount = updated.lobbyPatCount;
       treatCount = updated.lobbyTreatCount;
+      await recordNeighborInteraction(action);
     } else {
       if (action === "PAT") patCount += 1;
       if (action === "TREAT") treatCount += 1;
@@ -231,11 +347,14 @@ export async function POST(req: NextRequest) {
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "lobby-anon";
 
-  const result = await generateLobbyPetReply({
-    pet: profile,
-    userMessage: message,
-    actorKey,
-  });
+  const [result] = await Promise.all([
+    generateLobbyPetReply({
+      pet: profile,
+      userMessage: message,
+      actorKey,
+    }),
+    recordNeighborInteraction("CHAT", message),
+  ]);
 
   return NextResponse.json({
     reply: result.reply,
