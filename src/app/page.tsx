@@ -387,6 +387,12 @@ export default function HomePage() {
             認證良人
           </Link>
           <Link
+            href="/time-travel"
+            className="btn-3d-sm bg-rose-200 text-stone-950 text-[11px] font-black px-2.5 py-1 rounded-xl inline-flex items-center gap-1 shrink-0"
+          >
+            🕰️ 時空照相館
+          </Link>
+          <Link
             href="/creator"
             className="btn-3d-sm bg-orange-200 text-stone-950 text-[11px] font-black px-2.5 py-1 rounded-xl inline-flex items-center gap-1 shrink-0"
           >
@@ -439,16 +445,51 @@ export default function HomePage() {
           </button>
         )}
 
-        {/* 品牌溫度簡介 + 大廳毛孩接待處 + 固定位置 3×3 立體隔間總部導覽 */}
+        {/* 品牌精神主軸 + 大廳毛孩接待處 + 時空回憶照相館入口 + 3×3 立體隔間總部 */}
         <section className="space-y-3">
-          <div className="bg-white rounded-2xl border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] px-3.5 py-2.5">
-            <p className="text-xs font-extrabold text-stone-700 leading-relaxed">
-              🐾 <span className="text-stone-950 font-black">{BRAND.subtitle}</span>
-              ——先在大廳跟毛孩打聲招呼，再從下方 9 間專屬隔間一眼前往想去的地方！
+          <div className="bg-gradient-to-r from-[#fff8ec] via-white to-[#fff2e6] rounded-2xl border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] px-3.5 py-3 space-y-1">
+            <p className="text-[13px] font-black text-[#5c3d28] leading-snug">
+              💛 「{BRAND.spiritQuote}」
+            </p>
+            <p className="text-[11px] font-bold text-stone-600 leading-relaxed">
+              {BRAND.subtitle}
             </p>
           </div>
 
           <LobbyPetReception />
+
+          {/* 🕰️ 時空回憶照相館 — 品牌核心情感企劃入口 */}
+          <Link
+            href="/time-travel"
+            className="group block rounded-3xl border-2 border-stone-900 bg-gradient-to-r from-[#fff3df] via-[#fffaf2] to-[#ffeae6] shadow-[0_4px_0_0_#1c1917] overflow-hidden transition active:translate-y-0.5"
+          >
+            <div className="flex items-center gap-3 p-3">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-stone-900 shrink-0 bg-amber-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/time-travel/sample-childhood.jpg"
+                  alt="時空回憶照相館預覽"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                />
+              </div>
+              <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-black bg-rose-500 text-white px-2 py-0.5 rounded-full">
+                    NEW 靈魂主打
+                  </span>
+                  <span className="text-[10px] font-black text-amber-800">
+                    自由調整主人＆毛孩年紀
+                  </span>
+                </div>
+                <h2 className="text-sm font-black text-stone-950 leading-tight">
+                  🕰️ 時空回憶照相館・把愛永遠留存
+                </h2>
+                <p className="text-[11px] font-bold text-stone-600 leading-snug">
+                  讓 6 歲的你抱抱現在的牠，或再抱一次小奶狗時期的寶貝，生成專屬時空紀念照 →
+                </p>
+              </div>
+            </div>
+          </Link>
 
           <Suspense fallback={null}>
             <PetStationFloorplan

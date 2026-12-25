@@ -52,6 +52,7 @@ model User {
   petMemorials       PetMemorial[]
   memorialMessages   PetMemorialMessage[]
   charityOrders      CharityMerchOrder[]
+  timeTravelMemories TimeTravelMemory[]
 
   @@unique([provider, providerAccountId])
 }
@@ -225,6 +226,30 @@ model Pet {
   diaryEntries      PetDiaryEntry[]
   careRequests      PetCareRequest[]
   lobbyInteractions PetLobbyInteraction[]
+  timeTravelMemories TimeTravelMemory[]
+}
+
+model TimeTravelMemory {
+  id             String   @id @default(cuid())
+  userId         String
+  petId          String?
+  petName        String   @default("我的寶貝")
+  ownerAgeLabel  String   @default("7歲童年")
+  petAgeLabel    String   @default("3個月小奶狗")
+  sceneLabel     String   @default("台灣夕陽老巷口")
+  styleLabel     String   @default("溫暖繪本風")
+  caption        String   @default("")
+  aiWhisper      String   @default("")
+  imageUrl       String   // 合成拍立得或 AI 生成圖 (dataURL 或靜態路徑)
+  generationMode String   @default("POLAROID_HYBRID") // "AI_IMAGE" | "POLAROID_HYBRID"
+  isPublic       Boolean  @default(true)
+  likesCount     Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pet            Pet?     @relation(fields: [petId], references: [id], onDelete: SetNull)
+
+  @@index([isPublic, createdAt])
 }
 
 model PetLobbyInteraction {

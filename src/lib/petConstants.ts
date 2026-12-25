@@ -4,13 +4,42 @@ export const BRAND = {
   name: "台灣寵物終身陪伴總站",
   shortName: "寵物陪伴總站",
   englishName: "Taiwan Pet Forever",
+  spiritQuote:
+    "當你在愛寵物的時候，你也回到你小時候最單純的自己，重新把自己愛一遍。",
   subtitle: "用心延續寵物的愛 讓全台灣每一位飼主能更好地愛著身邊的寵物",
   directorName: "馬吉",
   directorPhoto: "/icons/maji-director.jpg",
   logoPhoto: "/icons/pet-station-logo.jpg",
   shareMessage:
-    "🐾 Hello! 我發現這個「台灣寵物終身陪伴總站」，全台灣各行政區飼主可以互相照顧毛孩、緊急 SOS 協尋、記錄每日一照，還有彩虹橋心靈專區，一起來守護毛孩吧！",
+    "🐾 當你在愛寵物的時候，你也回到小時候最單純的自己，重新把自己愛一遍。來「台灣寵物終身陪伴總站」一起互助照顧毛孩、體驗時空回憶照相館吧！",
 } as const;
+
+export const TIME_TRAVEL_OWNER_AGES = [
+  { id: "child_6", label: "6歲童年", emoji: "🎒", prompt: "a cute innocent 6-year-old Taiwanese child" },
+  { id: "teen_16", label: "16歲青春", emoji: "🎓", prompt: "a bright gentle 16-year-old Taiwanese teenager" },
+  { id: "now", label: "現在的我", emoji: "🌿", prompt: "the person at their current age as shown in the reference photo" },
+  { id: "elder_70", label: "70歲一起變老", emoji: "🤍", prompt: "a warm smiling 70-year-old silver-haired version of the person" },
+] as const;
+
+export const TIME_TRAVEL_PET_AGES = [
+  { id: "puppy_3m", label: "3個月小奶狗", emoji: "🍼", prompt: "a tiny adorable 3-month-old baby puppy version of this pet" },
+  { id: "adult", label: "活力壯年", emoji: "☀️", prompt: "a healthy joyful adult version of this pet" },
+  { id: "senior", label: "溫柔老寶貝", emoji: "🧣", prompt: "a gentle wise senior version of this pet with soft white muzzle fur" },
+  { id: "angel", label: "彩虹橋小天使", emoji: "🌈", prompt: "a serene glowing angel version of this pet with delicate translucent light wings" },
+] as const;
+
+export const TIME_TRAVEL_SCENES = [
+  { id: "alley", label: "台灣夕陽老巷口", emoji: "🌇", bgUrl: "/banners/neighborhood-care.jpg", prompt: "a nostalgic Taiwanese red-brick neighborhood corner with warm golden-hour sunset light" },
+  { id: "living", label: "溫暖木屋客廳", emoji: "🏡", bgUrl: "/banners/lobby-hero.jpg", prompt: "a sunlit cozy honey-wood cottage living room with a woven rug and potted plants" },
+  { id: "rainbow", label: "彩虹橋花海", emoji: "🌈", bgUrl: "/banners/rainbow-bridge.jpg", prompt: "a peaceful pastel rainbow arch over sunlit wildflower meadows and soft clouds" },
+  { id: "park", label: "童年公園夕陽", emoji: "🌳", bgUrl: "/banners/neighborhood-care.jpg", prompt: "a sunlit Taiwanese neighborhood park bench under big banyan trees at golden hour" },
+] as const;
+
+export const TIME_TRAVEL_STYLES = [
+  { id: "storybook", label: "溫暖繪本風", emoji: "🎨", prompt: "cozy Japanese/Taiwanese storybook gouache illustration, warm soft brush texture" },
+  { id: "polaroid", label: "復古底片拍立得", emoji: "📷", prompt: "warm nostalgic 1990s analog film photography, soft sunlight grain, authentic candid moment" },
+  { id: "watercolor", label: "夢幻療癒水彩", emoji: "✨", prompt: "soft dreamy pastel watercolor illustration, gentle glowing atmosphere" },
+] as const;
 
 export const TAIWAN_DISTRICTS: Record<string, string[]> = {
   台北市: [
