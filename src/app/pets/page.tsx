@@ -213,52 +213,67 @@ export default function PetsDiaryPage() {
 
   return (
     <main className="min-h-screen px-3.5 pt-4 pb-10 space-y-4">
-      {/* 標題與雙動作鍵 */}
-      <header className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-black text-stone-950 flex items-center gap-1.5">
-              <PawPrint className="w-5 h-5 text-amber-600" />
-              毛孩群組 ＆ 每日一照
-            </h1>
-            <p className="text-xs font-bold text-stone-600 mt-0.5">
-              幫家裡寶貝建立檔案，每天一張照片記錄成長與老化變化 💛
-            </p>
-          </div>
+      {/* 標題與雙動作鍵（搭配台灣鄰里遛狗繪本橫幅） */}
+      <header className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] overflow-hidden">
+        <div className="relative h-36 w-full overflow-hidden border-b-2 border-stone-900/15 bg-[#f6e8d2]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/banners/neighborhood-care.jpg"
+            alt="台灣社區鄰里毛孩散步互助繪本插畫"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent" />
+          <span className="absolute bottom-2.5 left-3 text-[11px] font-black text-amber-100 drop-shadow-sm">
+            📸 記錄毛孩每一天的成長、撒嬌與鄰里日常
+          </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => {
-              if (!isLoggedIn) {
-                window.location.href = "/login";
-                return;
-              }
-              setShowAddPet(true);
-            }}
-            className="btn-3d-sm bg-amber-300 text-stone-950 py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1"
-          >
-            <Plus className="w-4 h-4" />
-            建立我家毛孩檔案
-          </button>
-          <button
-            onClick={() => {
-              if (!isLoggedIn) {
-                window.location.href = "/login";
-                return;
-              }
-              if (myPets.length === 0) {
+        <div className="p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-lg font-black text-stone-950 flex items-center gap-1.5">
+                <PawPrint className="w-5 h-5 text-amber-600" />
+                毛孩群組 ＆ 每日一照
+              </h1>
+              <p className="text-xs font-bold text-stone-600 mt-0.5">
+                幫家裡寶貝建立檔案，每天一張照片記錄成長與老化變化 💛
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => {
+                if (!isLoggedIn) {
+                  window.location.href = "/login";
+                  return;
+                }
                 setShowAddPet(true);
-                return;
-              }
-              setDiaryPetId(myPets[0].id);
-              setShowAddDiary(true);
-            }}
-            className="btn-3d-sm bg-orange-400 text-stone-950 py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1"
-          >
-            <Camera className="w-4 h-4" />
-            發布今日一照
-          </button>
+              }}
+              className="btn-3d-sm bg-amber-300 text-stone-950 py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              建立我家毛孩檔案
+            </button>
+            <button
+              onClick={() => {
+                if (!isLoggedIn) {
+                  window.location.href = "/login";
+                  return;
+                }
+                if (myPets.length === 0) {
+                  setShowAddPet(true);
+                  return;
+                }
+                setDiaryPetId(myPets[0].id);
+                setShowAddDiary(true);
+              }}
+              className="btn-3d-sm bg-orange-400 text-stone-950 py-2.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1"
+            >
+              <Camera className="w-4 h-4" />
+              發布今日一照
+            </button>
+          </div>
         </div>
       </header>
 

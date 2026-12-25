@@ -403,16 +403,23 @@ export function LobbyPetReception() {
   return (
     <section
       aria-label="總站大廳毛孩接待處"
-      className="relative rounded-3xl border-[3px] border-[#5c3d28] bg-gradient-to-b from-[#fff7e8] via-[#fffdf7] to-[#f8efe0] shadow-[0_5px_0_0_#3b2416] p-3.5 space-y-3 overflow-hidden"
+      className="relative rounded-3xl border-[3px] border-[#5c3d28] bg-gradient-to-b from-[#fff7e8] via-[#fffdf7] to-[#f8efe0] shadow-[0_5px_0_0_#3b2416] overflow-hidden"
     >
-      {/* 頂部木質接待牌 + 切換毛孩按鈕 */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="bg-[#5c3d28] text-amber-100 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-sm shrink-0">
+      {/* 繪本風溫暖木屋大廳主視覺橫幅 */}
+      <div className="relative h-32 sm:h-36 w-full overflow-hidden border-b-2 border-[#5c3d28]/30 bg-[#f6e8d2]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/banners/lobby-hero.jpg"
+          alt="台灣寵物終身陪伴總站溫暖木屋大廳插畫"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#3b2416]/75 via-[#3b2416]/15 to-transparent" />
+        <div className="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
+          <span className="bg-[#5c3d28]/95 text-amber-100 text-[11px] font-black px-2.5 py-1 rounded-full shadow-sm border border-amber-200/40">
             🛎️ 大廳接待處
           </span>
           <span
-            className={`text-[10px] font-black px-2 py-0.5 rounded-full border border-stone-900/20 truncate ${
+            className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border border-stone-900/30 shadow-sm truncate ${
               activePet.isOwner
                 ? "bg-amber-200 text-stone-950"
                 : activePet.isMaji
@@ -423,8 +430,16 @@ export function LobbyPetReception() {
             {roleBadge}
           </span>
         </div>
+        <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2">
+          <p className="text-[11px] font-black text-amber-50 drop-shadow-sm leading-tight">
+            歡迎回到陪伴總站！點頭像摸摸毛孩，或直接聊天撒嬌 💛
+          </p>
+        </div>
+      </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+      <div className="p-3.5 space-y-3">
+        {/* 切換毛孩操作列 */}
+        <div className="flex items-center justify-end gap-1.5 flex-wrap">
           {hasOwnPet && (!activePet.isOwner || myPets.length > 1) && (
             <button
               type="button"
@@ -445,7 +460,6 @@ export function LobbyPetReception() {
             換鄰居毛孩
           </button>
         </div>
-      </div>
 
       {/* 主舞台：毛孩圓形大頭貼 + 撒嬌對話氣泡 */}
       <div className="flex items-start gap-3">
@@ -750,6 +764,7 @@ export function LobbyPetReception() {
           )}
         </div>
       )}
+      </div>
     </section>
   );
 }

@@ -168,31 +168,42 @@ export default function MemorialPage() {
 
   return (
     <main className="min-h-screen px-3.5 pt-4 pb-10 space-y-4">
-      {/* 彩虹橋主視覺卡片 */}
-      <header className="bg-gradient-to-br from-indigo-950 via-violet-900 to-slate-900 text-white rounded-3xl border-2 border-stone-900 shadow-[0_5px_0_0_#1c1917] p-5 space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-black text-amber-200">
-          <Sparkles className="w-3.5 h-3.5" />
-          彩虹橋・寵物離世心靈專區
+      {/* 彩虹橋主視覺卡片（柔美水彩繪本插畫） */}
+      <header className="bg-gradient-to-br from-indigo-950 via-violet-900 to-slate-900 text-white rounded-3xl border-2 border-stone-900 shadow-[0_5px_0_0_#1c1917] overflow-hidden">
+        <div className="relative h-44 w-full overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/banners/rainbow-bridge.jpg"
+            alt="彩虹橋寵物紀念花園水彩插畫"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-indigo-950 via-indigo-950/35 to-transparent" />
+          <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-950/75 backdrop-blur-sm border border-amber-200/40 text-xs font-black text-amber-200">
+            <Sparkles className="w-3.5 h-3.5" />
+            彩虹橋・寵物離世心靈專區
+          </div>
         </div>
-        <h1 className="text-xl font-black leading-snug">
-          🌈 讓思念的毛孩，在雲端永遠活著陪你說話
-        </h1>
-        <p className="text-xs text-indigo-100 leading-relaxed">
-          牠沒有真的離開，只是換了一種方式住在你的心裡與這裡。為去當小天使的寶貝建立專屬數位紀念屋，隨時點亮蠟燭、送牠最愛的零食，跟牠聊聊今天發生的事。
-        </p>
-        <button
-          onClick={() => {
-            if (!isLoggedIn) {
-              window.location.href = "/login";
-              return;
-            }
-            setShowCreate(true);
-          }}
-          className="btn-3d-sm w-full bg-amber-300 text-stone-950 py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5"
-        >
-          <Plus className="w-4 h-4" />
-          為我的小天使建立彩虹橋數位紀念屋
-        </button>
+        <div className="px-5 pb-5 pt-2 space-y-3">
+          <h1 className="text-xl font-black leading-snug">
+            🌈 讓思念的毛孩，在雲端永遠活著陪你說話
+          </h1>
+          <p className="text-xs text-indigo-100 leading-relaxed">
+            牠沒有真的離開，只是換了一種方式住在你的心裡與這裡。為去當小天使的寶貝建立專屬數位紀念屋，隨時點亮蠟燭、送牠最愛的零食，跟牠聊聊今天發生的事。
+          </p>
+          <button
+            onClick={() => {
+              if (!isLoggedIn) {
+                window.location.href = "/login";
+                return;
+              }
+              setShowCreate(true);
+            }}
+            className="btn-3d-sm w-full bg-amber-300 text-stone-950 py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            為我的小天使建立彩虹橋數位紀念屋
+          </button>
+        </div>
       </header>
 
       {/* 彩虹橋數位永生毛孩列表 */}

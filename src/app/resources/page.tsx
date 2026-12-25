@@ -228,21 +228,31 @@ function ResourcesContent() {
       {/* 公益狗狗周邊義賣分頁 */}
       {tab === "MERCH" ? (
         <section className="space-y-3.5">
-          <div className="bg-gradient-to-br from-rose-100 via-amber-50 to-orange-100 rounded-3xl border-2 border-stone-900 p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-black text-stone-950 flex items-center gap-1.5">
-                <ShoppingBag className="w-4 h-4 text-rose-600" />
-                可愛狗狗周邊 × 公益團體聯名義賣
-              </span>
-              <span className="text-xs font-black bg-white px-2.5 py-0.5 rounded-full border border-stone-900">
+          <div className="bg-gradient-to-br from-rose-100 via-amber-50 to-orange-100 rounded-3xl border-2 border-stone-900 overflow-hidden shadow-[0_4px_0_0_#1c1917]">
+            <div className="relative h-48 w-full overflow-hidden border-b-2 border-stone-900/20 bg-[#fff7ec]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/banners/charity-merch.jpg"
+                alt="可愛狗狗公益聯名周邊插畫展示"
+                className="w-full h-full object-cover object-center"
+              />
+              <span className="absolute top-3 right-3 text-xs font-black bg-white/95 px-2.5 py-1 rounded-full border-2 border-stone-900 shadow-sm">
                 已應援 {merchStats.totalOrders} 份
               </span>
             </div>
-            <p className="text-xs font-bold text-stone-700 leading-relaxed">
-              每一件可愛狗狗周邊都搭配合作合法動保公益團體進行義賣，慢慢累積<strong>「急難救助與浪浪飼料急救費」</strong>，讓毛孩在緊急時刻多一份希望！
-            </p>
-            <div className="bg-white/90 rounded-2xl p-2.5 border border-stone-300 text-xs font-black text-rose-800">
-              💛 目前累計愛心登記金額：NT$ {merchStats.totalAmount.toLocaleString()}
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-black text-stone-950 flex items-center gap-1.5">
+                  <ShoppingBag className="w-4 h-4 text-rose-600" />
+                  可愛狗狗周邊 × 公益團體聯名義賣
+                </span>
+              </div>
+              <p className="text-xs font-bold text-stone-700 leading-relaxed">
+                每一件可愛狗狗周邊都搭配合作合法動保公益團體進行義賣，慢慢累積<strong>「急難救助與浪浪飼料急救費」</strong>，讓毛孩在緊急時刻多一份希望！
+              </p>
+              <div className="bg-white/90 rounded-2xl p-2.5 border border-stone-300 text-xs font-black text-rose-800">
+                💛 目前累計愛心登記金額：NT$ {merchStats.totalAmount.toLocaleString()}
+              </div>
             </div>
           </div>
 
