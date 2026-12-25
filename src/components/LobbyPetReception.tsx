@@ -461,15 +461,15 @@ export function LobbyPetReception() {
           </button>
         </div>
 
-      {/* 主舞台：毛孩圓形大頭貼 + 撒嬌對話氣泡 */}
-      <div className="flex items-start gap-3">
+      {/* 主舞台：超大毛孩圓形大頭貼（放大 2 倍，清楚看見毛孩神情！） + 撒嬌對話氣泡 */}
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3.5">
         <div className="relative shrink-0">
           <button
             type="button"
             onClick={() => handleQuickAction("PAT")}
             title={`摸摸 ${activePet.name} 的頭`}
-            className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-[3px] border-stone-900 shadow-[0_3px_0_0_#1c1917] bg-white transition-transform active:scale-95 ${
-              floatingBurst ? "scale-110" : "hover:scale-105"
+            className={`relative w-32 h-32 sm:w-36 sm:h-36 rounded-full overflow-hidden border-[4px] border-stone-900 shadow-[0_5px_0_0_#1c1917] bg-white transition-transform active:scale-95 ${
+              floatingBurst ? "scale-105" : "hover:scale-105"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -481,19 +481,19 @@ export function LobbyPetReception() {
           </button>
 
           {/* 心情小氣泡 */}
-          <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border-2 border-stone-900 flex items-center justify-center text-xs shadow-sm">
+          <span className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-white border-2 border-stone-900 flex items-center justify-center text-base shadow-md">
             {moodEmoji}
           </span>
 
           {/* 互動愛心／骨頭噴發動畫 */}
           {floatingBurst && (
-            <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 text-xl animate-bounce">
+            <span className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 text-3xl animate-bounce">
               {floatingBurst}
             </span>
           )}
         </div>
 
-        <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="w-full flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-sm font-black text-stone-950 truncate">
@@ -741,7 +741,7 @@ export function LobbyPetReception() {
                         <img
                           src={item.petAvatarUrl || BRAND.logoPhoto}
                           alt={item.petName}
-                          className="w-7 h-7 rounded-full object-cover border border-stone-900 shrink-0 mt-0.5"
+                          className="w-14 h-14 rounded-full object-cover border-2 border-stone-900 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <p className="text-[11px] font-extrabold text-stone-800 leading-snug">

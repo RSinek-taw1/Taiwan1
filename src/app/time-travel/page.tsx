@@ -596,7 +596,7 @@ export default function TimeTravelStudioPage() {
                   <img
                     src={p.avatarUrl}
                     alt={p.name}
-                    className="w-6 h-6 rounded-full object-cover border border-stone-900"
+                    className="w-12 h-12 rounded-full object-cover border-2 border-stone-900"
                   />
                   {p.name}
                 </button>

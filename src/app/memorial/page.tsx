@@ -318,7 +318,7 @@ export default function MemorialPage() {
           <div className="bg-[#FAF6F0] w-full max-w-md h-[84vh] rounded-3xl border-2 border-stone-900 shadow-[0_8px_0_0_#1c1917] flex flex-col overflow-hidden">
             <div className="bg-indigo-950 text-white px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-amber-300">
+                <div className="w-20 h-20 rounded-full overflow-hidden border-[3px] border-amber-300 shrink-0 shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={activeMemorial.photoUrl || BRAND.directorPhoto}

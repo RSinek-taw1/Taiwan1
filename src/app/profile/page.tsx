@@ -218,7 +218,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setEditingAvatar((v) => !v)}
-              className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] bg-white shrink-0 group"
+              className="relative w-32 h-32 rounded-full overflow-hidden border-[3px] border-stone-900 shadow-[0_4px_0_0_#1c1917] bg-white shrink-0 group"
               title="點此更換個人大頭貼"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -336,7 +336,7 @@ export default function ProfilePage() {
                   }}
                   className="flex items-center gap-2 bg-white border-2 border-stone-900 rounded-2xl px-2.5 py-1.5 shrink-0 hover:bg-amber-100 transition"
                 >
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-stone-900 bg-white">
+                  <div className="w-[72px] h-[72px] rounded-full overflow-hidden border-2 border-stone-900 bg-white shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={p.avatarUrl || BRAND.logoPhoto}

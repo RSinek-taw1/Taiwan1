@@ -17,19 +17,19 @@ export function Avatar({
 }: AvatarProps) {
   const sizeClass =
     size === "sm"
-      ? "w-7 h-7 text-xs"
+      ? "w-14 h-14 text-base"
       : size === "lg"
-      ? "w-16 h-16 text-2xl"
-      : "w-9 h-9 text-sm";
+      ? "w-32 h-32 text-4xl"
+      : "w-[72px] h-[72px] text-xl";
 
   if (isAnonymous) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src="/icons/logo.png"
+        src="/icons/pet-station-logo.jpg"
         alt="匿名夥伴"
         title="匿名夥伴"
-        className={`${sizeClass} rounded-full object-cover shrink-0 border border-stone-300 bg-white`}
+        className={`${sizeClass} rounded-full object-cover shrink-0 border-2 border-stone-900 bg-white`}
       />
     );
   }
@@ -40,7 +40,7 @@ export function Avatar({
       <img
         src={image}
         alt={displayName}
-        className={`${sizeClass} rounded-full object-cover shrink-0 border border-stone-200`}
+        className={`${sizeClass} rounded-full object-cover shrink-0 border-2 border-stone-900 bg-white`}
       />
     );
   }

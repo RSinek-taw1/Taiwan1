@@ -56,7 +56,7 @@ function buildAvatarPinHtml(pin: RadarPin, isSelected: boolean) {
       : pin.kind === "CARE"
       ? "#f59e0b"
       : "#059669";
-  const size = isSelected ? 54 : 46;
+  const size = isSelected ? 88 : 74;
 
   const avatarContent = `<img src="${escapeHtml(
     pin.avatarUrl || "/icons/pet-station-logo.jpg"
@@ -367,7 +367,7 @@ export function PetRadarMap({
         {selectedPin && (
           <div className="absolute bottom-3 left-3 right-16 z-[410] bg-white rounded-2xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-3 space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
             <div className="flex items-start gap-2.5">
-              <div className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-stone-900 shrink-0 bg-amber-100 flex items-center justify-center text-xl">
+              <div className="w-24 h-24 rounded-2xl overflow-hidden border-[3px] border-stone-900 shrink-0 bg-amber-100 flex items-center justify-center text-3xl shadow-sm">
                 {selectedPin.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

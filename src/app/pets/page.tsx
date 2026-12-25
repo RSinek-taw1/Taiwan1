@@ -302,13 +302,13 @@ export default function PetsDiaryPage() {
                 <button
                   key={p.id}
                   onClick={() => setSelectedPetId(active ? "" : p.id)}
-                  className={`flex flex-col items-center gap-1 shrink-0 w-20 p-2 rounded-2xl border-2 transition ${
+                  className={`flex flex-col items-center gap-1.5 shrink-0 w-32 p-2.5 rounded-3xl border-2 transition ${
                     active
                       ? "bg-amber-200 border-stone-900 shadow-[0_3px_0_0_#1c1917]"
                       : "bg-white border-stone-200"
                   }`}
                 >
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-stone-900 bg-amber-50">
+                  <div className="w-24 h-24 rounded-full overflow-hidden border-[3px] border-stone-900 bg-amber-50 shadow-sm">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={p.avatarUrl || BRAND.logoPhoto}
@@ -370,7 +370,7 @@ export default function PetsDiaryPage() {
             >
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-stone-900 bg-amber-100">
+                  <div className="w-20 h-20 rounded-full overflow-hidden border-[3px] border-stone-900 bg-amber-100 shrink-0 shadow-sm">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={entry.pet.avatarUrl || BRAND.directorPhoto}
