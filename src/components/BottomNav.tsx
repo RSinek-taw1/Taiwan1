@@ -47,7 +47,7 @@ export function BottomNav() {
           onClick={() => setFloorplanOpen(false)}
         >
           <div
-            className="w-full max-w-md bg-[#FAF6F0] rounded-3xl border-2 border-stone-900 p-4 space-y-2 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
+            className="w-full max-w-md bg-[#F4F1EA] rounded-3xl border-2 border-stone-900 p-4 space-y-2 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -73,7 +73,7 @@ export function BottomNav() {
         </div>
       )}
 
-      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white/95 backdrop-blur-md border-t-2 border-stone-200 shadow-[0_-6px_20px_rgba(0,0,0,0.06)] z-40 pb-safe">
+      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-[#FAF8F3]/95 backdrop-blur-md border-t-2 border-stone-300/80 shadow-[0_-6px_20px_rgba(43,43,43,0.06)] z-40 pb-safe">
         <div className="grid grid-cols-5 items-center px-1 pt-2 pb-1 gap-0.5">
           <Link
             href="/"

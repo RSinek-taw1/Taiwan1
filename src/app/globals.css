@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --bg-warm: #faf6f0;
+  /* 最護眼羊皮紙配色：背景 #F4F1EA × 深炭灰文字 #2B2B2B（11:1 黃金舒適對比度） */
+  --bg-warm: #F4F1EA;
+  --bg-paper-card: #FAF8F3;
+  --text-eye-care: #2B2B2B;
   --brand-orange: #fb923c;
   --brand-violet: #a78bfa;
 }
@@ -9,9 +12,20 @@
 html,
 body {
   background-color: var(--bg-warm);
-  color: #292524;
+  color: var(--text-eye-care);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+}
+
+/* 全站柔化高反差純黑與刺眼純白：統一對齊 #2B2B2B 深炭灰與柔和紙感米白 */
+.text-stone-950,
+.text-stone-900,
+.text-black {
+  color: #2B2B2B;
+}
+
+.bg-white {
+  background-color: var(--bg-paper-card);
 }
 
 /* Hide scrollbar for horizontal filter pills */

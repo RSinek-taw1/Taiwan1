@@ -114,7 +114,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fb923c",
+  themeColor: "#F4F1EA",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -146,14 +146,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-Hant-TW">
-      <body className={`${notoSansTC.className} antialiased min-h-screen bg-[#f2ede4]`}>
+      <body className={`${notoSansTC.className} antialiased min-h-screen bg-[#EBE6DC] text-[#2B2B2B]`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <AdSenseScript />
         <PwaRegister />
-        <div className="mx-auto min-h-screen max-w-lg bg-[#faf6f0] shadow-[0_0_40px_rgba(0,0,0,0.06)] relative pb-24">
+        <div className="mx-auto min-h-screen max-w-lg bg-[#F4F1EA] text-[#2B2B2B] shadow-[0_0_40px_rgba(43,43,43,0.06)] relative pb-24">
           {children}
           <BottomNav />
         </div>

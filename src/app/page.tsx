@@ -318,7 +318,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen">
       {/* 頂部固定導覽欄 */}
-      <header className="sticky top-0 z-30 bg-[#faf6f0]/95 backdrop-blur-md border-b-2 border-stone-200 px-3 py-2.5 space-y-2">
+      <header className="sticky top-0 z-30 bg-[#F4F1EA]/95 backdrop-blur-md border-b-2 border-stone-300/80 px-3 py-2.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <Link href="/creator" className="flex items-center gap-2.5 min-w-0">
             <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-stone-900 shadow-[0_3px_0_0_#1c1917] shrink-0 bg-white">
