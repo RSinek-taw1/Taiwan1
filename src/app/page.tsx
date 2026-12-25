@@ -23,6 +23,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
 import { LobbyPetReception } from "@/components/LobbyPetReception";
 import { PetStationFloorplan, type RoomId } from "@/components/PetStationFloorplan";
+import { PageVisualHero } from "@/components/PageVisualHero";
 import type { RadarPin } from "@/components/PetRadarMap";
 
 const PetRadarMap = dynamic(
@@ -523,6 +524,42 @@ export default function HomePage() {
               }}
             />
           </Suspense>
+
+          {/* 當前功能室的溫馨水彩視覺導引 */}
+          {activeHomeRoom === "SOS" ? (
+            <PageVisualHero
+              compact
+              imageSrc="/rooms/sos.jpg"
+              imageAlt="緊急救援室插畫"
+              badge="🚨 緊急救援室"
+              title="狗狗走失協尋・急難現場通報"
+              description="發現受傷浪浪或家中毛孩走失？一鍵通報全區鄰居與愛狗夥伴即時支援協尋。"
+              accentClass="from-rose-50 via-[#FAF8F3] to-orange-50/70"
+              badgeClass="bg-rose-200 text-rose-950"
+            />
+          ) : activeHomeRoom === "RADAR" ? (
+            <PageVisualHero
+              compact
+              imageSrc="/rooms/radar.jpg"
+              imageAlt="街道雷達室插畫"
+              badge="📍 街道雷達室"
+              title="300m 生活圈・看看附近毛孩鄰居"
+              description="保護飼主隱私不暴露門牌，只顯示約 300 公尺內的大略生活圈，找最近能順路遛狗的好鄰居。"
+              accentClass="from-emerald-50 via-[#FAF8F3] to-teal-50/70"
+              badgeClass="bg-emerald-200 text-emerald-950"
+            />
+          ) : (
+            <PageVisualHero
+              compact
+              imageSrc="/rooms/care.jpg"
+              imageAlt="互助照顧廳插畫"
+              badge="🤝 互助照顧廳"
+              title="臨時有事免擔心・認證良人到府接力"
+              description="找同行政區值得信任的飼主幫忙遛狗、餵食、陪看醫生，也可多人分天數接力照顧。"
+              accentClass="from-amber-50 via-[#FAF8F3] to-orange-50/70"
+              badgeClass="bg-amber-200 text-stone-900"
+            />
+          )}
         </section>
 
         {/* 雙層互動地圖：台灣向量總覽 / 附近毛孩街道雷達（300m 隱私生活圈） */}

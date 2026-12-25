@@ -17,6 +17,7 @@ import { BRAND, TAIWAN_DISTRICTS } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { LoginPromptModal } from "@/components/LoginPromptModal";
+import { PageVisualHero } from "@/components/PageVisualHero";
 
 const CITIES = Object.keys(TAIWAN_DISTRICTS);
 
@@ -211,6 +212,17 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen px-3.5 pt-4 pb-10 space-y-4">
+      <PageVisualHero
+        compact
+        imageSrc="/rooms/director.jpg"
+        imageAlt="飼主個人中心與認證良人插畫"
+        badge="🐾 飼主個人中心"
+        title="我的毛孩名片・認證良人專區"
+        description="管理你與毛孩的大頭貼、開啟大廳 AI 迎賓互動，並申請「認證良人」徽章幫鄰居照顧毛孩！"
+        accentClass="from-amber-50 via-[#FAF8F3] to-emerald-50/60"
+        badgeClass="bg-amber-200 text-stone-900"
+      />
+
       {/* 飼主身分卡片（含更換個人大頭貼與一鍵套用 Logo） */}
       <section className="bg-white rounded-3xl border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] p-5 space-y-3">
         <div className="flex items-start justify-between gap-3">

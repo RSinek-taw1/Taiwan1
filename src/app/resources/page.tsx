@@ -20,6 +20,39 @@ import {
 } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { PageVisualHero } from "@/components/PageVisualHero";
+
+const RESOURCE_TAB_VISUALS: Record<
+  string,
+  { image: string; accent: string; badgeClass: string; wide?: boolean }
+> = {
+  VET: {
+    image: "/banners/vet-guide.jpg",
+    accent: "from-sky-50 via-[#FAF8F3] to-amber-50/70",
+    badgeClass: "bg-sky-200 text-sky-950",
+    wide: true,
+  },
+  FOOD: {
+    image: "/banners/neighborhood-care.jpg",
+    accent: "from-amber-50 via-[#FAF8F3] to-orange-50/70",
+    badgeClass: "bg-amber-200 text-stone-950",
+  },
+  HOME: {
+    image: "/banners/lobby-hero.jpg",
+    accent: "from-orange-50 via-[#FAF8F3] to-amber-50/70",
+    badgeClass: "bg-orange-200 text-stone-950",
+  },
+  ADOPT: {
+    image: "/rooms/adopt.jpg",
+    accent: "from-emerald-50 via-[#FAF8F3] to-lime-50/70",
+    badgeClass: "bg-emerald-200 text-emerald-950",
+  },
+  FUNDRAISE: {
+    image: "/rooms/sos.jpg",
+    accent: "from-rose-50 via-[#FAF8F3] to-amber-50/70",
+    badgeClass: "bg-rose-200 text-rose-950",
+  },
+};
 
 const CITIES = ["全台灣", ...Object.keys(TAIWAN_DISTRICTS)];
 
@@ -303,11 +336,42 @@ function ResourcesContent() {
       ) : (
         /* 情報 / 領養 / 急難救助討論分頁 */
         <section className="space-y-3">
-          {currentSection && (
-            <div className="bg-white rounded-2xl border-2 border-stone-900 p-3.5 space-y-2.5">
-              <p className="text-xs font-bold text-stone-700">
-                {currentSection.emoji} {currentSection.desc}
-              </p>
+          {currentSection && (() => {
+            const visual = RESOURCE_TAB_VISUALS[currentSection.id] || RESOURCE_TAB_VISUALS.VET;
+            return (
+              <div className="space-y-3">
+                {visual.wide ? (
+                  <div className="bg-gradient-to-br from-sky-50 via-[#FAF8F3] to-amber-50 rounded-3xl border-2 border-stone-900 overflow-hidden shadow-[0_4px_0_0_#1c1917]">
+                    <div className="relative h-44 w-full overflow-hidden border-b-2 border-stone-900/20 bg-[#FAF8F3]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={visual.image}
+                        alt={currentSection.label}
+                        className="w-full h-full object-cover object-center"
+                      />
+                      <span className="absolute top-3 left-3 text-xs font-black bg-white/95 text-[#2B2B2B] px-2.5 py-1 rounded-full border-2 border-stone-900 shadow-sm">
+                        {currentSection.emoji} {currentSection.label}
+                      </span>
+                    </div>
+                    <div className="p-3.5">
+                      <p className="text-xs font-bold text-stone-700 leading-relaxed">
+                        {currentSection.desc}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <PageVisualHero
+                    imageSrc={visual.image}
+                    imageAlt={currentSection.label}
+                    badge={`${currentSection.emoji} ${currentSection.label}`}
+                    title={currentSection.label}
+                    description={currentSection.desc}
+                    accentClass={visual.accent}
+                    badgeClass={visual.badgeClass}
+                  />
+                )}
+
+                <div className="bg-[#FAF8F3] rounded-2xl border-2 border-stone-900 p-3.5 space-y-2.5">
 
               {tab === "FUNDRAISE" && (
                 <div className="bg-amber-50 border border-amber-400 rounded-xl p-2.5 text-[11px] font-bold text-stone-800 flex items-start gap-2">
@@ -344,8 +408,10 @@ function ResourcesContent() {
                   分享{currentSection.label}
                 </button>
               </div>
-            </div>
-          )}
+                </div>
+              </div>
+            );
+          })()}
 
           {loading ? (
             <div className="bg-white rounded-3xl border-2 border-stone-200 p-8 text-center text-sm font-bold text-stone-500">

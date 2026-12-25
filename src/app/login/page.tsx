@@ -12,7 +12,15 @@ function LoginContent() {
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   return (
-    <main className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#F4F1EA] flex flex-col items-center justify-center p-4 gap-4">
+      <div className="w-full max-w-sm rounded-3xl overflow-hidden border-2 border-stone-900 shadow-[0_4px_0_0_#1c1917] bg-[#FAF8F3]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/banners/lobby-hero.jpg"
+          alt="台灣寵物終身陪伴總站歡迎插畫"
+          className="w-full h-36 object-cover object-center"
+        />
+      </div>
       <LoginPromptModal
         open={true}
         onClose={() => router.push("/")}

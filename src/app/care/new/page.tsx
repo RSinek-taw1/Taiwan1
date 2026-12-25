@@ -10,6 +10,7 @@ import {
   TAIWAN_DISTRICTS,
 } from "@/lib/petConstants";
 import { ImageUploader } from "@/components/ImageUploader";
+import { PageVisualHero } from "@/components/PageVisualHero";
 
 const LocationPinPicker = dynamic(
   () => import("@/components/LocationPinPicker").then((m) => m.LocationPinPicker),
@@ -119,6 +120,33 @@ export default function NewCareRequestPage() {
           🐾 飼主互助 / 緊急 SOS
         </span>
       </div>
+
+      {/* 依所選類型動態切換溫馨水彩插畫 */}
+      <PageVisualHero
+        imageSrc={isEmergency ? "/rooms/sos.jpg" : "/rooms/care.jpg"}
+        imageAlt={isEmergency ? "緊急救援協尋插畫" : "鄰居互助照顧插畫"}
+        badge={isEmergency ? "🚨 緊急 SOS 模式" : "🤝 鄰居互助照顧"}
+        title={
+          isEmergency
+            ? "發起全區緊急協尋／救援通報"
+            : "找附近認證良人幫你照顧毛孩"
+        }
+        description={
+          isEmergency
+            ? "填寫走失或發現地點與特徵照片，立刻推播給同行政區的愛狗夥伴一起幫忙找！"
+            : "臨時加班、出差或需要人陪看醫生？勾選需要幫忙的日期，讓周邊安心鄰居來接力。"
+        }
+        accentClass={
+          isEmergency
+            ? "from-rose-50 via-[#FAF8F3] to-orange-50/70"
+            : "from-amber-50 via-[#FAF8F3] to-orange-50/70"
+        }
+        badgeClass={
+          isEmergency
+            ? "bg-rose-200 text-rose-950"
+            : "bg-amber-200 text-stone-900"
+        }
+      />
 
       <form
         onSubmit={handleSubmit}
