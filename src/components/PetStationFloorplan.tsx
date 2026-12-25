@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RoomIllustration } from "@/components/RoomIllustrations";
 
 export type RoomId =
   | "SOS"
@@ -38,12 +37,10 @@ interface RoomDef {
   name: string;
   sub: string;
   href: string;
+  imageUrl: string;
   floorBg: string;
   rugBorder: string;
   pillBg: string;
-  sceneEmoji: string;
-  propLeft: string;
-  propRight: string;
   bubbleBg: string;
   bubbleIcon: string;
   statKey?: keyof StationStats;
@@ -62,12 +59,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "緊急救援室",
     sub: "走失協尋急救",
     href: "/?room=SOS",
+    imageUrl: "/rooms/sos.jpg",
     floorBg: "bg-[#FFE5E8]",
     rugBorder: "border-[#F8B4BD]",
     pillBg: "bg-[#D93848] text-white",
-    sceneEmoji: "🐕‍🦺",
-    propLeft: "🚨",
-    propRight: "📣",
     bubbleBg: "bg-[#E03131] text-white",
     bubbleIcon: "🚨",
     statKey: "sos",
@@ -77,12 +72,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "互助照顧廳",
     sub: "遛狗餵食接力",
     href: "/?room=CARE",
+    imageUrl: "/rooms/care.jpg",
     floorBg: "bg-[#FFF0DB]",
     rugBorder: "border-[#F6C891]",
     pillBg: "bg-[#C96B28] text-white",
-    sceneEmoji: "🦮",
-    propLeft: "🥣",
-    propRight: "📹",
     bubbleBg: "bg-[#E8590C] text-white",
     bubbleIcon: "✋",
     statKey: "care",
@@ -92,12 +85,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "街道雷達室",
     sub: "300m附近毛孩",
     href: "/?room=RADAR",
+    imageUrl: "/rooms/radar.jpg",
     floorBg: "bg-[#DEF7EC]",
     rugBorder: "border-[#9CE0C2]",
     pillBg: "bg-[#2F855A] text-white",
-    sceneEmoji: "🐶",
-    propLeft: "🗺️",
-    propRight: "📍",
     bubbleBg: "bg-[#2B8A3E] text-white",
     bubbleIcon: "✓",
     staticBubble: "300m",
@@ -107,12 +98,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "毛孩寫真館",
     sub: "每日一照日記",
     href: "/pets",
+    imageUrl: "/rooms/pets.jpg",
     floorBg: "bg-[#FEF5D4]",
     rugBorder: "border-[#F3D57C]",
     pillBg: "bg-[#B7791F] text-white",
-    sceneEmoji: "📸",
-    propLeft: "🦴",
-    propRight: "🪴",
     bubbleBg: "bg-[#D97706] text-white",
     bubbleIcon: "🐾",
     statKey: "pets",
@@ -122,12 +111,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "醫院飼料館",
     sub: "24H醫院評測",
     href: "/resources?tab=VET",
+    imageUrl: "/rooms/vets.jpg",
     floorBg: "bg-[#E2F1FD]",
     rugBorder: "border-[#A5D3F5]",
     pillBg: "bg-[#2B6CB0] text-white",
-    sceneEmoji: "🏥",
-    propLeft: "🩺",
-    propRight: "🥫",
     bubbleBg: "bg-[#1C7ED6] text-white",
     bubbleIcon: "🏥",
     statKey: "vets",
@@ -137,12 +124,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "領養愛心屋",
     sub: "送養急難募款",
     href: "/resources?tab=ADOPT",
+    imageUrl: "/rooms/adopt.jpg",
     floorBg: "bg-[#E6F7E2]",
     rugBorder: "border-[#A7DFA0]",
     pillBg: "bg-[#388E3C] text-white",
-    sceneEmoji: "🏡",
-    propLeft: "💚",
-    propRight: "🐶",
     bubbleBg: "bg-[#2F9E44] text-white",
     bubbleIcon: "💚",
     statKey: "adopt",
@@ -152,12 +137,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "公益義賣舖",
     sub: "可愛周邊義賣",
     href: "/resources?tab=MERCH",
+    imageUrl: "/rooms/merch.jpg",
     floorBg: "bg-[#FCE6F0]",
     rugBorder: "border-[#F4B4D1]",
     pillBg: "bg-[#B83280] text-white",
-    sceneEmoji: "🎁",
-    propLeft: "🛍️",
-    propRight: "🧸",
     bubbleBg: "bg-[#C2255C] text-white",
     bubbleIcon: "🛍️",
     statKey: "merch",
@@ -167,12 +150,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "彩虹橋花園",
     sub: "離世數位陪伴",
     href: "/memorial",
+    imageUrl: "/rooms/memorial.jpg",
     floorBg: "bg-[#EEE8FD]",
     rugBorder: "border-[#C7B6F5]",
     pillBg: "bg-[#5B47B0] text-white",
-    sceneEmoji: "🌈",
-    propLeft: "🕯️",
-    propRight: "☁️",
     bubbleBg: "bg-[#6741D9] text-white",
     bubbleIcon: "✨",
     statKey: "memorials",
@@ -182,12 +163,10 @@ const FIXED_ROOMS: RoomDef[] = [
     name: "站長馬吉室",
     sub: "認證良人/專頁",
     href: "/creator",
+    imageUrl: "/rooms/director.jpg",
     floorBg: "bg-[#F5EDE2]",
     rugBorder: "border-[#D8C3A5]",
     pillBg: "bg-[#6D4C3D] text-white",
-    sceneEmoji: "🏅",
-    propLeft: "☕",
-    propRight: "🐾",
     bubbleBg: "bg-[#8C5A3C] text-white",
     bubbleIcon: "🏅",
     staticBubble: "馬吉",
@@ -335,9 +314,19 @@ export function PetStationFloorplan({
                   </div>
                 )}
 
-                {/* 房間內部統一繪本風立體小場景 */}
-                <div className="w-full flex items-center justify-center pt-1.5 pb-0.5">
-                  <RoomIllustration roomId={room.id} compact={compact} />
+                {/* 房間內部統一繪本水彩手繪插畫（與時空回憶照相館一致風格） */}
+                <div
+                  className={`w-full ${
+                    compact ? "h-16" : "aspect-square"
+                  } rounded-xl overflow-hidden border-[1.5px] border-[#5c3d28]/30 bg-[#FAF8F3] mb-1.5 shadow-inner`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={room.imageUrl}
+                    alt={`${room.name}繪本插畫`}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
                 </div>
 
                 {/* 房間門牌膠囊（完全比照參考圖底部彩色圓角名牌！） */}
